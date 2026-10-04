@@ -7,7 +7,6 @@ import com.soldierskull.eclipse.entity.supernatural.ashghoul.AshGhoulEntity;
 import com.soldierskull.eclipse.entity.supernatural.bloodworm.BloodWormEntity;
 import com.soldierskull.eclipse.entity.supernatural.emberimp.EmberImpEntity;
 import com.soldierskull.eclipse.entity.supernatural.ghost.GhostEntity;
-import com.soldierskull.eclipse.entity.supernatural.voidobserver.VoidBoltEntity;
 import com.soldierskull.eclipse.entity.supernatural.voidobserver.VoidObserverEntity;
 import net.minecraft.entity.EntityClassification;
 import net.minecraft.entity.EntityType;
@@ -70,11 +69,6 @@ public class ModSupernaturalEntities {
                     .sized(0.8F, 0.8F)
                     .build(new ResourceLocation(Eclipse.MOD_ID, "void_observer").toString()));
 
-    public static final RegistryObject<EntityType<VoidBoltEntity>> VOID_BOLT =
-            ENTITY_TYPES.register("void_bolt", () -> EntityType.Builder
-                    .<VoidBoltEntity>of(VoidBoltEntity::new, EntityClassification.MISC)
-                    .sized(0.25F, 0.25F)
-                    .build(new ResourceLocation(Eclipse.MOD_ID, "void_bolt").toString()));
 
     public static final RegistryObject<EntityType<EmberImpEntity>> EMBER_IMP =
             ENTITY_TYPES.register("ember_imp", () -> EntityType.Builder

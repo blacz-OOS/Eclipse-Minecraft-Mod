@@ -5,6 +5,8 @@ import com.soldierskull.eclipse.entity.supernatural.SupernaturalOrigin;
 import com.soldierskull.eclipse.entity.supernatural.SupernaturalRank;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ai.RandomPositionGenerator;
 import net.minecraft.entity.ai.attributes.AttributeModifierMap;
 import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
@@ -23,27 +25,37 @@ import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.math.vector.Vector3d;
 import net.minecraft.world.World;
 
+import java.util.UUID;
+
 /**
- * Saci Corrompido (item 16.3). A cada 10s tenta roubar a off-hand do
- * jogador (nao rouba livros/tomos), foge 10s atacando por 2 de dano
- * enquanto foge, dropa o item roubado ao morrer.
+ * Saci Corrompido (item 16.3). A cada 10s fica "pronto pra roubar": persegue
+ * o jogador, e SO rouba quando estiver encostado (e com linha de visao) a
+ * MAO PRINCIPAL dele (nao rouba livros/tomos). Depois foge 10s atacando por
+ * 2 de dano se o jogador chegar perto, e dropa o item roubado ao morrer.
+ *
+ * MALDICAO: enquanto o saci estiver vivo carregando o item, o jogador
+ * roubado sofre 1 coracao (2.0) de dano a cada segundo. Termina quando o
+ * saci morre (item devolvido) ou o jogador morre.
  *
  * "Tomos" no Eclipse sao itens dedicados do mod (ver quests/QuestBookItem)
  * - a checagem abaixo cobre tanto livros vanilla quanto qualquer item cujo
- * registry name contenha "tome"/"book", pra nao depender de importar cada
- * classe de tomo individualmente.
+ * registry name contenha "tome"/"book".
  *
  * ANIMACAO: FLEEING/HOLDING_ITEM/STEAL_PULSE sincronizados pro
- * CorruptedSaciModel diferenciar idle/roubo/fuga (fleeTicksRemaining e
- * stolenItem so existiam server-side).
+ * CorruptedSaciModel diferenciar idle/roubo/fuga.
  */
 public class CorruptedSaciEntity extends MonsterEntity implements ISupernaturalMob {
 
     private static final int STEAL_INTERVAL_TICKS = 10 * 20;
     private static final int FLEE_DURATION_TICKS = 10 * 20;
     private static final int STEAL_PULSE_DURATION = 10; // ~0.5s de animacao do roubo em si
+    private static final double STEAL_REACH_SQR = 2.5D * 2.5D; // precisa estar encostado
+    private static final int FLEE_ATTACK_INTERVAL = 20;
+    private static final int CURSE_INTERVAL_TICKS = 20;  // 1s
+    private static final float CURSE_DAMAGE = 1.0F;      // 1 coracao
 
     private static final DataParameter<Boolean> FLEEING =
             EntityDataManager.defineId(CorruptedSaciEntity.class, DataSerializers.BOOLEAN);
@@ -54,7 +66,11 @@ public class CorruptedSaciEntity extends MonsterEntity implements ISupernaturalM
 
     private int stealTimer = 0;
     private int fleeTicksRemaining = 0;
+    private int fleeRepathTimer = 0;
+    private int fleeAttackCooldown = 0;
+    private int curseTimer = 0;
     private ItemStack stolenItem = ItemStack.EMPTY;
+    private UUID victimId = null;
 
     public CorruptedSaciEntity(EntityType<? extends MonsterEntity> type, World world) {
         super(type, world);
@@ -71,7 +87,7 @@ public class CorruptedSaciEntity extends MonsterEntity implements ISupernaturalM
 
     public static AttributeModifierMap.MutableAttribute createAttributes() {
         return MonsterEntity.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 14.0D)
+                .add(Attributes.MAX_HEALTH, 24.0D)
                 .add(Attributes.ATTACK_DAMAGE, 2.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.36D)
                 .add(Attributes.FOLLOW_RANGE, 20.0D);
@@ -79,8 +95,24 @@ public class CorruptedSaciEntity extends MonsterEntity implements ISupernaturalM
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.2D, true));
-        this.goalSelector.addGoal(2, new WaterAvoidingRandomWalkingGoal(this, 1.0D));
+        // nao persegue nem anda aleatoriamente enquanto foge
+        this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.2D, true) {
+            @Override
+            public boolean canUse() {
+                return fleeTicksRemaining <= 0 && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return fleeTicksRemaining <= 0 && super.canContinueToUse();
+            }
+        });
+        this.goalSelector.addGoal(2, new WaterAvoidingRandomWalkingGoal(this, 1.0D) {
+            @Override
+            public boolean canUse() {
+                return fleeTicksRemaining <= 0 && super.canUse();
+            }
+        });
         this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, PlayerEntity.class, true));
     }
 
@@ -93,40 +125,101 @@ public class CorruptedSaciEntity extends MonsterEntity implements ISupernaturalM
             this.entityData.set(STEAL_PULSE, this.entityData.get(STEAL_PULSE) - 1);
         }
 
+        tickCurse();
+
         if (fleeTicksRemaining > 0) {
-            fleeTicksRemaining--;
-            this.entityData.set(FLEEING, true);
-            net.minecraft.entity.LivingEntity target = this.getTarget();
-            if (target != null) {
-                // continua "atacando enquanto foge" - o MeleeAttackGoal ja cuida do dano
-                // via doHurtTarget; aqui so garantimos que ele nao para de se mover pra longe
-                double dx = this.getX() - target.getX();
-                double dz = this.getZ() - target.getZ();
-                this.getNavigation().moveTo(this.getX() + dx, this.getY(), this.getZ() + dz, 1.3D);
-            }
-            if (fleeTicksRemaining <= 0) {
-                this.entityData.set(FLEEING, false);
-            }
+            tickFlee();
             return;
         }
 
-        stealTimer++;
-        if (stealTimer >= STEAL_INTERVAL_TICKS && stolenItem.isEmpty()) {
+        tickSteal();
+    }
+
+    /** Espera o timer, persegue (MeleeAttackGoal) e so rouba quando encostar no alvo. */
+    private void tickSteal() {
+        if (!stolenItem.isEmpty()) return;
+
+        if (stealTimer < STEAL_INTERVAL_TICKS) {
+            stealTimer++;
+            return;
+        }
+
+        LivingEntity target = this.getTarget();
+        if (!(target instanceof PlayerEntity)) return;
+        PlayerEntity player = (PlayerEntity) target;
+
+        if (this.distanceToSqr(player) > STEAL_REACH_SQR || !this.getSensing().canSee(player)) return;
+
+        if (tryStealFrom(player)) {
             stealTimer = 0;
-            for (PlayerEntity player : this.level.getEntitiesOfClass(PlayerEntity.class,
-                    this.getBoundingBox().inflate(6))) {
-                if (tryStealFrom(player)) break;
-            }
+        } else {
+            // mao vazia ou item protegido: tenta de novo em 1s
+            stealTimer = STEAL_INTERVAL_TICKS - 20;
         }
     }
 
-    private boolean tryStealFrom(PlayerEntity player) {
-        ItemStack offhand = player.getItemBySlot(EquipmentSlotType.OFFHAND);
-        if (offhand.isEmpty() || isProtected(offhand)) return false;
+    /** Foge pra longe do jogador, atacando se ele estiver colado. */
+    private void tickFlee() {
+        fleeTicksRemaining--;
+        this.entityData.set(FLEEING, true);
 
-        this.stolenItem = offhand.copy();
-        player.setItemSlot(EquipmentSlotType.OFFHAND, ItemStack.EMPTY);
+        LivingEntity target = this.getTarget();
+        if (target != null) {
+            if (--fleeRepathTimer <= 0 || this.getNavigation().isDone()) {
+                fleeRepathTimer = 10;
+                Vector3d dest = RandomPositionGenerator.getPosAvoid(this, 16, 7, target.position());
+                if (dest != null) {
+                    this.getNavigation().moveTo(dest.x, dest.y, dest.z, 1.4D);
+                }
+            }
+
+            // ataca enquanto foge (dano fixo de 2 em doHurtTarget)
+            if (fleeAttackCooldown > 0) {
+                fleeAttackCooldown--;
+            } else if (this.distanceToSqr(target) <= STEAL_REACH_SQR) {
+                this.doHurtTarget(target);
+                fleeAttackCooldown = FLEE_ATTACK_INTERVAL;
+            }
+        }
+
+        if (fleeTicksRemaining <= 0) {
+            this.entityData.set(FLEEING, false);
+            fleeRepathTimer = 0;
+        }
+    }
+
+    /** 1 coracao por segundo na vitima, enquanto o saci estiver vivo com o item. */
+    private void tickCurse() {
+        if (victimId == null) return;
+        if (stolenItem.isEmpty()) {
+            victimId = null;
+            return;
+        }
+
+        PlayerEntity victim = this.level.getPlayerByUUID(victimId);
+        if (victim == null) return; // offline / outra dimensao: pausa
+        if (!victim.isAlive()) {
+            victimId = null;        // jogador morreu: maldição cumprida
+            return;
+        }
+
+        if (--curseTimer > 0) return;
+        curseTimer = CURSE_INTERVAL_TICKS;
+        victim.hurt(DamageSource.MAGIC, CURSE_DAMAGE); // MAGIC ignora armadura
+    }
+
+    private boolean tryStealFrom(PlayerEntity player) {
+        ItemStack held = player.getItemBySlot(EquipmentSlotType.MAINHAND);
+        if (held.isEmpty() || isProtected(held)) return false;
+
+        this.stolenItem = held.copy();
+        player.setItemSlot(EquipmentSlotType.MAINHAND, ItemStack.EMPTY);
+        this.victimId = player.getUUID();
+        this.curseTimer = CURSE_INTERVAL_TICKS;
         this.fleeTicksRemaining = FLEE_DURATION_TICKS;
+        this.fleeRepathTimer = 0;
+        this.fleeAttackCooldown = 0;
+        this.setPersistenceRequired(); // nao despawna carregando o item
         this.entityData.set(HOLDING_ITEM, true);
         this.entityData.set(STEAL_PULSE, STEAL_PULSE_DURATION);
         this.playSound(net.minecraft.util.SoundEvents.FOX_SCREECH, 1.0F, 1.4F);
@@ -146,9 +239,9 @@ public class CorruptedSaciEntity extends MonsterEntity implements ISupernaturalM
 
     @Override
     public boolean doHurtTarget(Entity target) {
-        if (fleeTicksRemaining > 0 && target instanceof net.minecraft.entity.LivingEntity) {
+        if (fleeTicksRemaining > 0 && target instanceof LivingEntity) {
             // dano fixo de 2 mesmo fugindo (nao usa o attack damage attribute pra manter exatamente o valor da spec)
-            return target.hurt(DamageSource.mobAttack(this), 2.0F);
+            return target.hurt(DamageSource.mobAttack(this), 1.0F);
         }
         return super.doHurtTarget(target);
     }
@@ -161,6 +254,7 @@ public class CorruptedSaciEntity extends MonsterEntity implements ISupernaturalM
             stolenItem = ItemStack.EMPTY;
             this.entityData.set(HOLDING_ITEM, false);
         }
+        victimId = null; // maldição termina com a morte do saci
         super.die(source);
     }
 
@@ -170,6 +264,9 @@ public class CorruptedSaciEntity extends MonsterEntity implements ISupernaturalM
         if (!stolenItem.isEmpty()) {
             compound.put("StolenItem", stolenItem.save(new CompoundNBT()));
         }
+        if (victimId != null) {
+            compound.putUUID("CurseVictim", victimId);
+        }
     }
 
     @Override
@@ -177,6 +274,9 @@ public class CorruptedSaciEntity extends MonsterEntity implements ISupernaturalM
         super.readAdditionalSaveData(compound);
         if (compound.contains("StolenItem")) {
             stolenItem = ItemStack.of(compound.getCompound("StolenItem"));
+        }
+        if (compound.hasUUID("CurseVictim")) {
+            victimId = compound.getUUID("CurseVictim");
         }
     }
 

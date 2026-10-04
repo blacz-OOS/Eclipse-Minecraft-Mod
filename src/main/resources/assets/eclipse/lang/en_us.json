@@ -199,6 +199,61 @@
   "quest.eclipse.cultistas_primeiro_sacrificio.desc": "Deliver 1 Corrupted Bone as an offering.",
   "quest.eclipse.cultistas_primeiro_sacrificio.obj.0": "Deliver 1 Corrupted Bone",
 
+
+    "quest.eclipse.cacadores_extermino_basico.title": "Basic Extermination",
+    "quest.eclipse.cacadores_extermino_basico.desc": "The camp wants the roads clear of skeletons before anyone goes further out. Simple work, but it needs doing.",
+    "quest.eclipse.cacadores_extermino_basico.obj.0": "Kill 13 Skeletons",
+
+    "quest.eclipse.cacadores_pragas_da_noite.title": "Plagues of the Night",
+    "quest.eclipse.cacadores_pragas_da_noite.desc": "Zombies keep piling up near the camp's perimeter. Thin out their numbers before they draw something worse.",
+    "quest.eclipse.cacadores_pragas_da_noite.obj.0": "Kill 15 Zombies",
+
+    "quest.eclipse.cacadores_matilha_de_chofre.title": "The Sulfur Pack",
+    "quest.eclipse.cacadores_matilha_de_chofre.desc": "A pack of Sulfur Hounds has been seen hunting together at the forest's edge. Hunt them before they hunt someone else.",
+    "quest.eclipse.cacadores_matilha_de_chofre.obj.0": "Kill 6 Sulfur Hounds",
+
+    "quest.eclipse.cacadores_saci_travesso.title": "The Mischievous Saci",
+    "quest.eclipse.cacadores_saci_travesso.desc": "Corrupted Sacis have been stealing supplies from travelers. Put a stop to it.",
+    "quest.eclipse.cacadores_saci_travesso.obj.0": "Kill Corrupted 3 Sacis",
+
+    "quest.eclipse.cacadores_nevoa_da_meia_noite.title": "Midnight Fog",
+    "quest.eclipse.cacadores_nevoa_da_meia_noite.desc": "Mist Ghoulins only show themselves after dark, dragging a cold fog with them. Clear them out.",
+    "quest.eclipse.cacadores_nevoa_da_meia_noite.obj.0": "Kill 4 Mist Ghoulins",
+
+    "quest.eclipse.cacadores_espectros_da_mata.title": "Specters of the Forest",
+    "quest.eclipse.cacadores_espectros_da_mata.desc": "Forest Specters have been luring hunters off the trail with their cries. Put them to rest.",
+    "quest.eclipse.cacadores_espectros_da_mata.obj.0": "Kill 3 Forest Specters",
+
+    "quest.eclipse.cacadores_cinzas_que_ouvem.title": "The Ashes That Listen",
+    "quest.eclipse.cacadores_cinzas_que_ouvem.desc": "Ash Ghouls can't see, but they hear everything. Track them down before they track you.",
+    "quest.eclipse.cacadores_cinzas_que_ouvem.obj.0": "Kill 4 Ash Ghouls",
+
+    "quest.eclipse.cacadores_vermes_de_sangue.title": "Blood Worms",
+    "quest.eclipse.cacadores_vermes_de_sangue.desc": "Blood Worms have been burrowing closer to the camp. Dig them out before they strike first.",
+    "quest.eclipse.cacadores_vermes_de_sangue.obj.0": "Kill 5 Blood Worms",
+
+    "quest.eclipse.cacadores_armamento_do_exterminador.title": "Exterminator's Arsenal",
+    "quest.eclipse.cacadores_armamento_do_exterminador.desc": "Void Observers and Aether Parasites have been swarming the outskirts. Clear them out and earn proper equipment for it.",
+    "quest.eclipse.cacadores_armamento_do_exterminador.obj.0": "Kill 3 Void Observers",
+    "quest.eclipse.cacadores_armamento_do_exterminador.obj.1": "Kill 9 Aether Parasites",
+
+    "quest.eclipse.cacadores_maos_do_abismo.title": "Hands of the Abyss",
+    "quest.eclipse.cacadores_maos_do_abismo.desc": "Abyssal Hands have been reaching up where they shouldn't. Sever the threat before it spreads.",
+    "quest.eclipse.cacadores_maos_do_abismo.obj.0": "Kill 4 Abyssal Hands",
+
+    "quest.eclipse.cacadores_lobo_voraz.title": "The Ravenous Wendigo",
+    "quest.eclipse.cacadores_lobo_voraz.desc": "A Wendigo has been stalking the taiga, growing stronger with every victim. Only a seasoned Hunter stands a chance against it.",
+    "quest.eclipse.cacadores_lobo_voraz.obj.0": "Kill the Wendigo",
+
+    "quest.eclipse.cacadores_abate_do_mapinguari.title": "The Mapinguari's Fall",
+    "quest.eclipse.cacadores_abate_do_mapinguari.desc": "The Mapinguari has claimed too many lives. Bring it down and earn your place among the camp's finest.",
+    "quest.eclipse.cacadores_abate_do_mapinguari.obj.0": "Kill the Mapinguari",
+
+    "quest.eclipse.cacadores_recompensa_do_mapinguari.title": "Mapinguari Bounty",
+    "quest.eclipse.cacadores_recompensa_do_mapinguari.desc": "Another Mapinguari has emerged. The camp still pays well for its tongue.",
+    "quest.eclipse.cacadores_recompensa_do_mapinguari.obj.0": "Kill the Mapinguari",
+
+
   "grimoire.eclipse.cover.1": "§c§lGRIMOIRE OF THE ECLIPSE\n \n§0RECORD OF OBSERVATIONS ON THE SUPERNATURAL",
   "grimoire.eclipse.cover.2": "§0This tome contains observations on the §5Abyss§0, its manifestations, and the main supernatural lineages found in the known world.\n§8Author's Note: §0These records were compiled from accounts, experiments, encounters, and field observations \n",
   "grimoire.eclipse.cover.3": "in the field. Some conclusions remain provisional. §0The distinction between supernatural phenomenon, organism, and entity remains unsatisfactory. In many cases, the same principle appears to produce manifestations",
@@ -445,7 +500,4 @@
 
   "skill.eclipse.cultistas_ritual_do_eclipse.name": "Ritual of the Eclipse",
   "skill.eclipse.cultistas_ritual_do_eclipse.description": "Consumes the Eclipse Essence in your hand and all Corruption to trigger the Global Eclipse, forcing a storm and keeping the world at night for 15 minutes."
-
-
-
 }

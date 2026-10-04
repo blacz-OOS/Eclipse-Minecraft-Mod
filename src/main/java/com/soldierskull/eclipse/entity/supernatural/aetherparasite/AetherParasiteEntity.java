@@ -4,6 +4,7 @@ import com.soldierskull.eclipse.entity.supernatural.ISupernaturalMob;
 import com.soldierskull.eclipse.entity.supernatural.SupernaturalOrigin;
 import com.soldierskull.eclipse.entity.supernatural.SupernaturalRank;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.attributes.AttributeModifierMap;
 import net.minecraft.entity.ai.attributes.Attributes;
@@ -18,10 +19,6 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.math.vector.Vector3d;
 import net.minecraft.world.World;
 
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-
 /**
  * Parasita de Éter.
  *
@@ -32,40 +29,58 @@ import java.util.concurrent.ConcurrentHashMap;
  * - Ao chegar a 1,5 bloco, tenta se fixar.
  * - Cada jogador pode ter no máximo 3 parasitas fixados simultaneamente.
  * - Cada parasita fixado causa 0,5 HP de dano por segundo.
- * - O parasita permanece preso até ser acertado (não precisa matá-lo -
- *   qualquer golpe que ele sobreviva já solta e faz fugir; um golpe
- *   letal remove normalmente via die()).
+ * - Qualquer golpe que ele sobreviva solta e faz fugir; um golpe letal
+ *   remove normalmente via die().
  *
- * ATUALIZADO (animação, item 3.6 da spec): antes só soltava ao MORRER.
- * Agora um golpe não-letal também solta e dispara uma fuga rápida
- * ("corpo contrai; solta; recua rapidamente; volta ao voo"). ATTACHED e
- * RECOIL_TICKS sincronizados via SynchedEntityData pro AetherParasiteModel
- * animar corretamente no cliente.
+ * ATUALIZADO (hitbox acertavel quando preso): antes o parasita era colocado
+ * no CENTRO do jogador (dentro do corpo dele). A hitbox ficava abaixo da
+ * linha dos olhos, entao so dava pra acerta-lo olhando quase reto pra baixo.
+ * Agora ele se fixa em um de 3 pontos na frente do peito/ombros (-40, 0 e
+ * +40 graus em relacao ao corpo do jogador), com a hitbox fora do jogador
+ * e a cabeca virada pra dentro (mordendo). O jogador acerta olhando pro
+ * ponto onde o parasita aparece.
+ *
+ * Outras correcoes:
+ * - Posicao do parasita tambem e atualizada no CLIENTE (id do jogador e slot
+ *   sincronizados), pra ele nao ficar tremendo/atrasado no corpo do jogador.
+ * - Preso, ele nao empurra mais o jogador (isPushable/doPush).
+ * - Depois de acertado, foge e ganha um cooldown antes de poder grudar de
+ *   novo (antes recolava no tick seguinte, ainda a menos de 1,5 bloco).
+ * - Solta se o jogador sair do mundo/dimensao/mudar pra criativo.
+ * - Removido o mapa estatico de contagem (vazava vagas ao descarregar
+ *   chunks ou reabrir o mundo): os slots ocupados agora sao calculados
+ *   olhando os parasitas proximos.
  */
 public class AetherParasiteEntity extends MonsterEntity implements ISupernaturalMob {
 
     private static final int MAX_ATTACHED_PER_PLAYER = 3;
     private static final int RECOIL_DURATION = 6; // ~0.3s de fuga rapida apos ser acertado
+    private static final int REATTACH_COOLDOWN = 60; // 3s ate poder grudar de novo
+
+    /** Angulos (graus, relativos ao corpo do jogador) dos pontos de fixacao. */
+    private static final float[] SLOT_ANGLES = {-40.0F, 0.0F, 40.0F};
+    /** Distancia do centro do jogador ate o centro do parasita (cabeca fica "enterrada"). */
+    private static final double ANCHOR_RADIUS = 0.55D;
+    /** Altura de fixacao como fracao da altura do jogador (~ombro/peito). */
+    private static final double ANCHOR_HEIGHT_FACTOR = 0.72D;
+    /** O centro do modelo fica ~0.2 bloco acima da origem da entidade. */
+    private static final double MODEL_CENTER_OFFSET = 0.2D;
 
     private static final DataParameter<Boolean> ATTACHED =
             EntityDataManager.defineId(AetherParasiteEntity.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Integer> RECOIL_TICKS =
             EntityDataManager.defineId(AetherParasiteEntity.class, DataSerializers.INT);
+    private static final DataParameter<Integer> ATTACHED_TO_ID =
+            EntityDataManager.defineId(AetherParasiteEntity.class, DataSerializers.INT);
+    private static final DataParameter<Integer> ATTACH_SLOT =
+            EntityDataManager.defineId(AetherParasiteEntity.class, DataSerializers.INT);
 
-    /**
-     * Jogador -> quantidade de parasitas atualmente presos nele.
-     */
-    private static final Map<UUID, Integer> ATTACHED_COUNT =
-            new ConcurrentHashMap<>();
-
-    /**
-     * Jogador ao qual este parasita está atualmente preso.
-     */
+    /** Jogador ao qual este parasita está atualmente preso (so no servidor). */
     private PlayerEntity attachedTo = null;
+    private int attachSlot = 0;
+    private int reattachCooldown = 0;
 
-    /**
-     * Controla o intervalo entre mudanças de destino durante o voo aleatório.
-     */
+    /** Controla o intervalo entre mudanças de destino durante o voo aleatório. */
     private int randomFlightTimer = 0;
 
     public AetherParasiteEntity(
@@ -88,6 +103,8 @@ public class AetherParasiteEntity extends MonsterEntity implements ISupernatural
         super.defineSynchedData();
         this.entityData.define(ATTACHED, false);
         this.entityData.define(RECOIL_TICKS, 0);
+        this.entityData.define(ATTACHED_TO_ID, -1);
+        this.entityData.define(ATTACH_SLOT, 0);
     }
 
     /**
@@ -102,21 +119,24 @@ public class AetherParasiteEntity extends MonsterEntity implements ISupernatural
     }
 
     /**
-     * Goals utilizados pela entidade.
-     *
      * Não utilizamos RandomFlyingGoal porque essa Goal não existe
      * na API utilizada pelo Forge 1.16.5 deste projeto.
-     *
      * O voo é controlado manualmente pelo método aiStep().
      */
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(
-                5,
-                new LookRandomlyGoal(
-                        this
-                )
-        );
+        // preso ao jogador, nao olha pra lugares aleatorios (mexeria na rotacao fixada)
+        this.goalSelector.addGoal(5, new LookRandomlyGoal(this) {
+            @Override
+            public boolean canUse() {
+                return attachedTo == null && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return attachedTo == null && super.canContinueToUse();
+            }
+        });
     }
 
     /**
@@ -127,17 +147,21 @@ public class AetherParasiteEntity extends MonsterEntity implements ISupernatural
         super.aiStep();
 
         /*
-         * A lógica de movimentação e dano deve ser executada
-         * somente no servidor.
+         * No cliente so acompanhamos a posicao do jogador (suave, sem
+         * depender dos pacotes de posicao do servidor).
          */
         if (this.level.isClientSide) {
+            followPlayerOnClient();
             return;
         }
 
-        if (this.entityData.get(RECOIL_TICKS) > 0) {
-            this.entityData.set(RECOIL_TICKS, this.entityData.get(RECOIL_TICKS) - 1);
-            // durante o recoil, afasta rapidamente do ultimo ponto conhecido (ja sem attachedTo)
-            this.setDeltaMovement(this.getDeltaMovement().scale(1.0D).add(0, 0.02D, 0));
+        if (reattachCooldown > 0) {
+            reattachCooldown--;
+        }
+
+        int recoil = this.entityData.get(RECOIL_TICKS);
+        if (recoil > 0) {
+            this.entityData.set(RECOIL_TICKS, recoil - 1);
         }
 
         /*
@@ -145,48 +169,26 @@ public class AetherParasiteEntity extends MonsterEntity implements ISupernatural
          * PARASITA PRESO AO JOGADOR
          * =========================================================
          */
-
         if (attachedTo != null) {
 
-            /*
-             * Se o jogador morreu, o parasita se solta.
-             */
-            if (attachedTo.isDeadOrDying()) {
+            // jogador morreu, saiu do mundo/dimensao ou virou criativo/espectador
+            if (attachedTo.isDeadOrDying()
+                    || attachedTo.removed
+                    || attachedTo.level != this.level
+                    || attachedTo.isSpectator()
+                    || attachedTo.isCreative()) {
                 detach();
                 return;
             }
 
-            /*
-             * Mantém o parasita fisicamente sobre o jogador.
-             */
-            Vector3d targetPosition = attachedTo.position().add(
-                    0.0D,
-                    attachedTo.getBbHeight() * 0.6D,
-                    0.0D
-            );
+            updateAttachedTransform(attachedTo, attachSlot);
 
-            this.setPos(
-                    targetPosition.x,
-                    targetPosition.y,
-                    targetPosition.z
-            );
-
-            /*
-             * Causa 0,5 HP de dano a cada segundo.
-             *
-             * Minecraft executa 20 ticks por segundo.
-             */
+            // 0,5 HP por segundo (20 ticks)
             if (this.tickCount % 20 == 0) {
-                attachedTo.hurt(
-                        DamageSource.mobAttack(this),
-                        0.5F
-                );
+                attachedTo.hurt(DamageSource.mobAttack(this), 0.5F);
             }
 
-            /*
-             * Enquanto estiver preso, não executa a lógica
-             * normal de perseguição.
-             */
+            // preso, nao executa a logica normal de perseguicao
             return;
         }
 
@@ -195,47 +197,29 @@ public class AetherParasiteEntity extends MonsterEntity implements ISupernatural
          * PROCURA POR JOGADORES
          * =========================================================
          */
-
-        PlayerEntity nearestPlayer =
-                this.level.getNearestPlayer(this, 10);
-
-        /*
-         * =========================================================
-         * JOGADOR ENCONTRADO
-         * =========================================================
-         */
+        PlayerEntity nearestPlayer = this.level.getNearestPlayer(this, 10);
 
         if (nearestPlayer != null
                 && !nearestPlayer.isSpectator()
                 && !nearestPlayer.isCreative()) {
 
-            double distanceSquared =
-                    this.distanceToSqr(nearestPlayer);
+            // acabou de ser acertado: foge em vez de recolar na hora
+            if (recoil > 0 || reattachCooldown > 0) {
+                fleeFrom(nearestPlayer);
+                return;
+            }
 
-            /*
-             * Se estiver suficientemente próximo,
-             * tenta se fixar.
-             */
+            double distanceSquared = this.distanceToSqr(nearestPlayer);
+
             if (distanceSquared < 1.5D * 1.5D) {
-
                 tryAttach(nearestPlayer);
-
             } else {
-
-                /*
-                 * Continua voando em direção ao jogador.
-                 */
                 this.getMoveControl().setWantedPosition(
                         nearestPlayer.getX(),
                         nearestPlayer.getY() + 1.0D,
                         nearestPlayer.getZ(),
                         1.0D
                 );
-
-                /*
-                 * Reinicia o contador do voo aleatório,
-                 * pois agora o destino é o jogador.
-                 */
                 randomFlightTimer = 0;
             }
 
@@ -246,10 +230,65 @@ public class AetherParasiteEntity extends MonsterEntity implements ISupernatural
          * =========================================================
          * NENHUM JOGADOR ENCONTRADO
          * =========================================================
-         *
-         * O parasita passa a voar aleatoriamente.
          */
         randomFlight();
+    }
+
+    /**
+     * Posiciona o parasita no ponto de fixacao do jogador, virado pra ele.
+     * Chamado nos dois lados (servidor e cliente) com os mesmos dados.
+     */
+    private void updateAttachedTransform(PlayerEntity player, int slot) {
+        int s = Math.max(0, Math.min(slot, SLOT_ANGLES.length - 1));
+        float angle = player.yBodyRot + SLOT_ANGLES[s];
+        double rad = Math.toRadians(angle);
+
+        double x = player.getX() - Math.sin(rad) * ANCHOR_RADIUS;
+        double z = player.getZ() + Math.cos(rad) * ANCHOR_RADIUS;
+        double y = player.getY() + player.getBbHeight() * ANCHOR_HEIGHT_FACTOR - MODEL_CENTER_OFFSET;
+
+        this.setPos(x, y, z);
+        this.setDeltaMovement(Vector3d.ZERO);
+
+        // cabeca virada pra dentro do jogador (mordendo)
+        float yaw = angle + 180.0F;
+        this.yRot = yaw;
+        this.yRotO = yaw;
+        this.yBodyRot = yaw;
+        this.yBodyRotO = yaw;
+        this.yHeadRot = yaw;
+        this.yHeadRotO = yaw;
+        this.xRot = 0.0F;
+    }
+
+    private void followPlayerOnClient() {
+        int id = this.entityData.get(ATTACHED_TO_ID);
+        if (id < 0) return;
+        Entity e = this.level.getEntity(id);
+        if (e instanceof PlayerEntity) {
+            updateAttachedTransform((PlayerEntity) e, this.entityData.get(ATTACH_SLOT));
+        }
+    }
+
+    /** Foge horizontalmente do jogador (apos ser acertado). */
+    private void fleeFrom(PlayerEntity player) {
+        Vector3d away = new Vector3d(
+                this.getX() - player.getX(),
+                0.0D,
+                this.getZ() - player.getZ()
+        );
+        if (away.lengthSqr() < 1.0E-4D) {
+            away = new Vector3d(1.0D, 0.0D, 0.0D);
+        }
+        away = away.normalize().scale(5.0D);
+
+        this.getMoveControl().setWantedPosition(
+                this.getX() + away.x,
+                this.getY() + 1.0D,
+                this.getZ() + away.z,
+                1.6D
+        );
+        randomFlightTimer = 0;
     }
 
     /**
@@ -260,148 +299,72 @@ public class AetherParasiteEntity extends MonsterEntity implements ISupernatural
 
         randomFlightTimer++;
 
-        /*
-         * Escolhe um novo destino aproximadamente a cada
-         * 30 ticks = 1,5 segundo.
-         */
+        // novo destino a cada 30 ticks = 1,5 segundo
         if (randomFlightTimer < 30) {
             return;
         }
 
         randomFlightTimer = 0;
 
-        /*
-         * Distância horizontal máxima aproximada:
-         * 4 blocos para cada lado.
-         */
-        double targetX =
-                this.getX()
-                        + (this.random.nextDouble() - 0.5D) * 8.0D;
+        double targetX = this.getX() + (this.random.nextDouble() - 0.5D) * 8.0D;
+        double targetY = this.getY() + (this.random.nextDouble() - 0.5D) * 5.0D;
+        double targetZ = this.getZ() + (this.random.nextDouble() - 0.5D) * 8.0D;
 
-        /*
-         * Distância vertical máxima aproximada:
-         * 2,5 blocos para cada lado.
-         */
-        double targetY =
-                this.getY()
-                        + (this.random.nextDouble() - 0.5D) * 5.0D;
+        // mantém a entidade dentro dos limites verticais normais do mundo
+        targetY = Math.max(1.0D, Math.min(targetY, 255.0D));
 
-        /*
-         * Distância horizontal máxima aproximada:
-         * 4 blocos para cada lado.
-         */
-        double targetZ =
-                this.getZ()
-                        + (this.random.nextDouble() - 0.5D) * 8.0D;
+        this.getMoveControl().setWantedPosition(targetX, targetY, targetZ, 0.8D);
+    }
 
-        /*
-         * Mantém a entidade dentro dos limites verticais
-         * normais do mundo.
-         */
-        targetY = Math.max(
-                1.0D,
-                Math.min(targetY, 255.0D)
-        );
-
-        /*
-         * Define o novo destino.
-         */
-        this.getMoveControl().setWantedPosition(
-                targetX,
-                targetY,
-                targetZ,
-                0.8D
-        );
+    /**
+     * Primeiro slot livre do jogador (-1 se ja tem 3 parasitas presos).
+     * Calculado olhando os parasitas proximos, sem estado estatico.
+     */
+    private int findFreeSlot(PlayerEntity player) {
+        boolean[] used = new boolean[MAX_ATTACHED_PER_PLAYER];
+        for (AetherParasiteEntity other : this.level.getEntitiesOfClass(
+                AetherParasiteEntity.class, player.getBoundingBox().inflate(3.0D))) {
+            if (other != this && other.attachedTo == player
+                    && other.attachSlot >= 0 && other.attachSlot < used.length) {
+                used[other.attachSlot] = true;
+            }
+        }
+        for (int i = 0; i < used.length; i++) {
+            if (!used[i]) return i;
+        }
+        return -1;
     }
 
     /**
      * Tenta prender o parasita ao jogador.
      */
     private void tryAttach(PlayerEntity player) {
-
-        UUID playerUUID = player.getUUID();
-
-        int currentCount =
-                ATTACHED_COUNT.getOrDefault(
-                        playerUUID,
-                        0
-                );
-
-        /*
-         * Limite máximo de 3 parasitas por jogador.
-         */
-        if (currentCount >= MAX_ATTACHED_PER_PLAYER) {
-            return;
+        int slot = findFreeSlot(player);
+        if (slot < 0) {
+            return; // limite de 3 parasitas por jogador
         }
 
-        /*
-         * Registra mais um parasita preso.
-         */
-        ATTACHED_COUNT.put(
-                playerUUID,
-                currentCount + 1
-        );
-
-        /*
-         * Registra o jogador como alvo deste parasita.
-         */
         this.attachedTo = player;
+        this.attachSlot = slot;
         this.entityData.set(ATTACHED, true);
-
-        /*
-         * Garante que o parasita continue sem gravidade.
-         */
+        this.entityData.set(ATTACHED_TO_ID, player.getId());
+        this.entityData.set(ATTACH_SLOT, slot);
         this.setNoGravity(true);
     }
 
-    /**
-     * Remove este parasita da contagem do jogador
-     * ao qual estava preso.
-     */
+    /** Solta o jogador. */
     private void detach() {
-
-        if (attachedTo != null) {
-
-            UUID playerUUID = attachedTo.getUUID();
-
-            int currentCount =
-                    ATTACHED_COUNT.getOrDefault(
-                            playerUUID,
-                            1
-                    );
-
-            int newCount =
-                    Math.max(
-                            0,
-                            currentCount - 1
-                    );
-
-            if (newCount == 0) {
-
-                /*
-                 * Remove a entrada quando não há mais
-                 * parasitas presos ao jogador.
-                 */
-                ATTACHED_COUNT.remove(playerUUID);
-
-            } else {
-
-                ATTACHED_COUNT.put(
-                        playerUUID,
-                        newCount
-                );
-            }
-        }
-
         attachedTo = null;
+        attachSlot = 0;
         this.entityData.set(ATTACHED, false);
+        this.entityData.set(ATTACHED_TO_ID, -1);
+        this.entityData.set(ATTACH_SLOT, 0);
     }
 
     /**
      * Recebe dano normalmente. Se estiver preso e SOBREVIVER ao golpe
      * (item 3.6 da spec de animação: "corpo contrai; solta o jogador;
-     * recua rapidamente; volta ao voo"), solta na hora - não precisa
-     * matar o parasita pra ele se soltar, so acerta-lo.
+     * recua rapidamente; volta ao voo"), solta na hora e foge.
      */
     @Override
     public boolean hurt(
@@ -410,11 +373,25 @@ public class AetherParasiteEntity extends MonsterEntity implements ISupernatural
     ) {
         boolean wasAttached = attachedTo != null;
         boolean result = super.hurt(source, amount);
-        if (result && wasAttached && this.isAlive()) {
+        if (result && wasAttached && this.isAlive() && !this.level.isClientSide) {
             detach();
             this.entityData.set(RECOIL_TICKS, RECOIL_DURATION);
+            this.reattachCooldown = REATTACH_COOLDOWN;
         }
         return result;
+    }
+
+    /** Preso ao jogador, nao e empurrado nem empurra (a hitbox encosta no jogador). */
+    @Override
+    public boolean isPushable() {
+        return !isAttached();
+    }
+
+    @Override
+    protected void doPush(Entity entity) {
+        if (!isAttached()) {
+            super.doPush(entity);
+        }
     }
 
     // ---------- Consultado pelo AetherParasiteModel (cliente) ----------
@@ -432,40 +409,21 @@ public class AetherParasiteEntity extends MonsterEntity implements ISupernatural
     }
 
     /**
-     * Quando o parasita morre, libera sua vaga no contador
-     * do jogador.
+     * Quando o parasita morre, solta o jogador.
      */
     @Override
     public void die(DamageSource source) {
-
-        detach();
-
+        if (!this.level.isClientSide) {
+            detach();
+        }
         super.die(source);
     }
 
-    /**
-     * Garante que o contador seja liberado durante a morte
-     * da entidade.
-     */
-    @Override
-    protected void tickDeath() {
-
-        detach();
-
-        super.tickDeath();
-    }
-
-    /**
-     * Origem sobrenatural da entidade.
-     */
     @Override
     public SupernaturalOrigin getSupernaturalOrigin() {
         return SupernaturalOrigin.ABYSSAL;
     }
 
-    /**
-     * Rank sobrenatural da entidade.
-     */
     @Override
     public SupernaturalRank getSupernaturalRank() {
         return SupernaturalRank.TRIVIAL;

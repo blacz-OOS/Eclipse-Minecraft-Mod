@@ -10,7 +10,21 @@ import net.minecraft.util.math.MathHelper;
  * Modelo real da Mao Abissal, baseado no Blockbench exportado pelo
  * usuario (model_abyssal_hand.java). CORRIGIDO: o Blockbench exportou
  * um campo chamado "mindinho 3" (com espaco), que nao compila em Java -
- * renomeado para "mindinho3", unica mudanca estrutural no modelo em si.
+ * renomeado para "mindinho3".
+ *
+ * CORRECAO DO PISCA (z-fighting): varias caixas do modelo ocupavam o mesmo
+ * espaco com faces na MESMA profundidade, entao a GPU alternava qual
+ * desenhar a cada frame:
+ *  - punho x palma: as duas tem z de -4 a 4 e se sobrepoem em y 9..15
+ *  - segmentos de cada dedo: cada segmento entra 1px no anterior com a
+ *    mesma secao (4x6), faces coplanares
+ *  - base de indicador/mindinho: face lateral na mesma posicao x da palma
+ *  - cube_r1 x cube_r2 (polegar): mesma rotacao e mesma espessura em z
+ * Solucao: o parametro "delta" do addBox (antes 0.0F) agora encolhe cada
+ * caixa filha um pouco mais que a mae (-0.04F por nivel), de modo que as
+ * faces nunca fiquem no mesmo plano. A diferenca (fracoes de pixel) e
+ * invisivel. Os UVs nao mudam (o delta nao altera o mapeamento) e as
+ * regioes de textura das caixas ja nao se sobrepunham.
  *
  * Arvore (conforme exportado, pivos preservados como vieram do Blockbench):
  * hand_all
@@ -29,6 +43,13 @@ import net.minecraft.util.math.MathHelper;
  * cube_r1/cube_r2 diretamente.
  */
 public class AbyssalHandModel extends EntityModel<AbyssalHandEntity> {
+
+    // anti z-fighting: quanto cada nivel de caixa e encolhido (em pixels)
+    private static final float PUNHO_DELTA = -0.05F;   // punho fica "dentro" da palma
+    private static final float SEG1_DELTA = -0.04F;    // 1o segmento do dedo (sobre a palma)
+    private static final float SEG2_DELTA = -0.08F;    // 2o segmento (dentro do 1o)
+    private static final float SEG3_DELTA = -0.12F;    // 3o segmento (dentro do 2o)
+    private static final float THUMB2_DELTA = -0.10F;  // cube_r2 dentro de cube_r1
 
     private final ModelRenderer handAll;
     private final ModelRenderer punho;
@@ -77,7 +98,7 @@ public class AbyssalHandModel extends EntityModel<AbyssalHandEntity> {
         punho = new ModelRenderer(this);
         punho.setPos(2.0F, 16.0F, 0.0F);
         handAll.addChild(punho);
-        punho.texOffs(0, 22).addBox(-9.0F, -15.0F, -4.0F, 15.0F, 15.0F, 8.0F, 0.0F, false);
+        punho.texOffs(0, 22).addBox(-9.0F, -15.0F, -4.0F, 15.0F, 15.0F, 8.0F, PUNHO_DELTA, false);
 
         palma = new ModelRenderer(this);
         palma.setPos(1.0F, 7.0F, 0.0F);
@@ -107,7 +128,7 @@ public class AbyssalHandModel extends EntityModel<AbyssalHandEntity> {
         cubeR2.setPos(0.0F, 3.0F, 0.0F);
         polegar2.addChild(cubeR2);
         setRotationAngle(cubeR2, 0.0F, 0.0F, 0.3927F);
-        cubeR2.texOffs(46, 33).addBox(-9.0F, -5.0F, -3.0F, 10.0F, 5.0F, 6.0F, 0.0F, false);
+        cubeR2.texOffs(46, 33).addBox(-9.0F, -5.0F, -3.0F, 10.0F, 5.0F, 6.0F, THUMB2_DELTA, false);
 
         // ---- indicador ----
         indicador = new ModelRenderer(this);
@@ -117,17 +138,17 @@ public class AbyssalHandModel extends EntityModel<AbyssalHandEntity> {
         indicador1 = new ModelRenderer(this);
         indicador1.setPos(0.0F, 0.0F, 0.0F);
         indicador.addChild(indicador1);
-        indicador1.texOffs(0, 49).addBox(-3.0F, -9.0F, -3.0F, 4.0F, 10.0F, 6.0F, 0.0F, false);
+        indicador1.texOffs(0, 49).addBox(-3.0F, -9.0F, -3.0F, 4.0F, 10.0F, 6.0F, SEG1_DELTA, false);
 
         indicador2 = new ModelRenderer(this);
         indicador2.setPos(-1.0F, -7.0F, 0.0F);
         indicador1.addChild(indicador2);
-        indicador2.texOffs(40, 61).addBox(-2.0F, -9.0F, -3.0F, 4.0F, 8.0F, 6.0F, 0.0F, false);
+        indicador2.texOffs(40, 61).addBox(-2.0F, -9.0F, -3.0F, 4.0F, 8.0F, 6.0F, SEG2_DELTA, false);
 
         indicador3 = new ModelRenderer(this);
         indicador3.setPos(0.0F, -9.0F, 0.0F);
         indicador2.addChild(indicador3);
-        indicador3.texOffs(20, 65).addBox(-2.0F, -4.0F, -3.0F, 4.0F, 5.0F, 6.0F, 0.0F, false);
+        indicador3.texOffs(20, 65).addBox(-2.0F, -4.0F, -3.0F, 4.0F, 5.0F, 6.0F, SEG3_DELTA, false);
 
         // ---- medio ----
         medio = new ModelRenderer(this);
@@ -137,17 +158,17 @@ public class AbyssalHandModel extends EntityModel<AbyssalHandEntity> {
         medio1 = new ModelRenderer(this);
         medio1.setPos(0.0F, 0.0F, 0.0F);
         medio.addChild(medio1);
-        medio1.texOffs(46, 44).addBox(-2.0F, -10.0F, -3.0F, 4.0F, 11.0F, 6.0F, 0.0F, false);
+        medio1.texOffs(46, 44).addBox(-2.0F, -10.0F, -3.0F, 4.0F, 11.0F, 6.0F, SEG1_DELTA, false);
 
         medio2 = new ModelRenderer(this);
         medio2.setPos(0.0F, -10.0F, 0.0F);
         medio1.addChild(medio2);
-        medio2.texOffs(54, 0).addBox(-2.0F, -8.0F, -3.0F, 4.0F, 9.0F, 6.0F, 0.0F, false);
+        medio2.texOffs(54, 0).addBox(-2.0F, -8.0F, -3.0F, 4.0F, 9.0F, 6.0F, SEG2_DELTA, false);
 
         medio3 = new ModelRenderer(this);
         medio3.setPos(0.0F, -8.0F, 0.0F);
         medio2.addChild(medio3);
-        medio3.texOffs(66, 44).addBox(-2.0F, -4.0F, -3.0F, 4.0F, 5.0F, 6.0F, 0.0F, false);
+        medio3.texOffs(66, 44).addBox(-2.0F, -4.0F, -3.0F, 4.0F, 5.0F, 6.0F, SEG3_DELTA, false);
 
         // ---- anelar ----
         anelar = new ModelRenderer(this);
@@ -157,17 +178,17 @@ public class AbyssalHandModel extends EntityModel<AbyssalHandEntity> {
         anelar1 = new ModelRenderer(this);
         anelar1.setPos(0.0F, 0.0F, 0.0F);
         anelar.addChild(anelar1);
-        anelar1.texOffs(20, 49).addBox(-2.0F, -10.0F, -3.0F, 4.0F, 10.0F, 6.0F, 0.0F, false);
+        anelar1.texOffs(20, 49).addBox(-2.0F, -10.0F, -3.0F, 4.0F, 10.0F, 6.0F, SEG1_DELTA, false);
 
         anelar2 = new ModelRenderer(this);
         anelar2.setPos(0.0F, -10.0F, 0.0F);
         anelar1.addChild(anelar2);
-        anelar2.texOffs(60, 61).addBox(-2.0F, -7.0F, -3.0F, 4.0F, 8.0F, 6.0F, 0.0F, false);
+        anelar2.texOffs(60, 61).addBox(-2.0F, -7.0F, -3.0F, 4.0F, 8.0F, 6.0F, SEG2_DELTA, false);
 
         anelar3 = new ModelRenderer(this);
         anelar3.setPos(0.0F, -6.0F, 0.0F);
         anelar2.addChild(anelar3);
-        anelar3.texOffs(74, 0).addBox(-2.0F, -5.0F, -3.0F, 4.0F, 5.0F, 6.0F, 0.0F, false);
+        anelar3.texOffs(74, 0).addBox(-2.0F, -5.0F, -3.0F, 4.0F, 5.0F, 6.0F, SEG3_DELTA, false);
 
         // ---- mindinho ----
         mindinho = new ModelRenderer(this);
@@ -177,17 +198,17 @@ public class AbyssalHandModel extends EntityModel<AbyssalHandEntity> {
         mindinho1 = new ModelRenderer(this);
         mindinho1.setPos(0.0F, 0.0F, 0.0F);
         mindinho.addChild(mindinho1);
-        mindinho1.texOffs(0, 65).addBox(-2.0F, -7.0F, -3.0F, 4.0F, 8.0F, 6.0F, 0.0F, false);
+        mindinho1.texOffs(0, 65).addBox(-2.0F, -7.0F, -3.0F, 4.0F, 8.0F, 6.0F, SEG1_DELTA, false);
 
         mindinho2 = new ModelRenderer(this);
         mindinho2.setPos(0.0F, -6.0F, 0.0F);
         mindinho1.addChild(mindinho2);
-        mindinho2.texOffs(74, 11).addBox(-2.0F, -5.0F, -3.0F, 4.0F, 5.0F, 6.0F, 0.0F, false);
+        mindinho2.texOffs(74, 11).addBox(-2.0F, -5.0F, -3.0F, 4.0F, 5.0F, 6.0F, SEG2_DELTA, false);
 
         mindinho3 = new ModelRenderer(this); // CORRIGIDO: era "mindinho 3" (nome ilegal em Java)
         mindinho3.setPos(0.0F, -4.0F, 0.0F);
         mindinho2.addChild(mindinho3);
-        mindinho3.texOffs(40, 75).addBox(-2.0F, -4.0F, -3.0F, 4.0F, 4.0F, 6.0F, 0.0F, false);
+        mindinho3.texOffs(40, 75).addBox(-2.0F, -4.0F, -3.0F, 4.0F, 4.0F, 6.0F, SEG3_DELTA, false);
     }
 
     @Override
@@ -259,7 +280,7 @@ public class AbyssalHandModel extends EntityModel<AbyssalHandEntity> {
      * nos primeiros ticks, depois tremores sustentados de "segurando".
      */
     private void animateGrabbing(float progress, float ageInTicks) {
-        // janela de fechamento: primeiros 20% do agarrao (~1s de 5s)
+        // janela de fechamento: primeiros 20% do agarrao (~0.8s de 4s)
         float closeWindow = Math.min(1.0F, progress / 0.20F);
 
         float polegarClose = MathHelper.clamp(closeWindow * 1.4F, 0.0F, 1.0F);

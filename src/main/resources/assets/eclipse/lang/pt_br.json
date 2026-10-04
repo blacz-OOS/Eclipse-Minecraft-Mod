@@ -26,7 +26,7 @@
   "advancements.eclipse.o_corrompido.title": "O Corrompido",
   "advancements.eclipse.o_corrompido.description": "Complete a transformação sobrenatural sem sair do Abismo nenhuma vez",
   "item.eclipse.spectral_shroud": "Mortalha Espectral",
-  "item.eclipse.ectoplasmic_dust": "Poeira Ectoplásmico",
+  "item.eclipse.ectoplasmic_dust": "Poeira Ectoplásmica",
   "item.eclipse.sanguine_gland": "Glândula Sanguínea",
   "item.eclipse.abyss_dust": "Poeira do Abismo",
   "item.eclipse.abyss_crystal": "Cristal do Abismo",
@@ -203,6 +203,61 @@
   "quest.eclipse.cultistas_primeiro_sacrificio.title": "Primeiro Sacrifício",
   "quest.eclipse.cultistas_primeiro_sacrificio.desc": "Entregue 1 Osso Corrompido como oferenda.",
   "quest.eclipse.cultistas_primeiro_sacrificio.obj.0": "Entregar 1 Osso Corrompido",
+
+
+    "quest.eclipse.cacadores_extermino_basico.title": "Extermínio Básico",
+    "quest.eclipse.cacadores_extermino_basico.desc": "O acampamento quer as estradas livres de esqueletos antes que alguém vá mais longe. Trabalho simples, mas precisa ser feito.",
+    "quest.eclipse.cacadores_extermino_basico.obj.0": "Matar 13 Esqueletos",
+
+    "quest.eclipse.cacadores_pragas_da_noite.title": "Pragas da Noite",
+    "quest.eclipse.cacadores_pragas_da_noite.desc": "Zumbis continuam se acumulando perto do perímetro do acampamento. Reduza o número deles antes que atraiam algo pior.",
+    "quest.eclipse.cacadores_pragas_da_noite.obj.0": "Matar 15 Zumbis",
+
+    "quest.eclipse.cacadores_matilha_de_chofre.title": "A Matilha de Enxofre",
+    "quest.eclipse.cacadores_matilha_de_chofre.desc": "Uma matilha de Cães de Enxofre foi vista caçando junta na borda da floresta. Cace-os antes que caçem outra pessoa.",
+    "quest.eclipse.cacadores_matilha_de_chofre.obj.0": "Matar 6 Cães de Enxofre",
+
+    "quest.eclipse.cacadores_saci_travesso.title": "O Saci Travesso",
+    "quest.eclipse.cacadores_saci_travesso.desc": "Sacis Corrompidos estão roubando suprimentos de viajantes. Ponha um fim nisso.",
+    "quest.eclipse.cacadores_saci_travesso.obj.0": "Matar 3 Sacis Corrompidos",
+
+    "quest.eclipse.cacadores_nevoa_da_meia_noite.title": "Névoa da Meia-Noite",
+    "quest.eclipse.cacadores_nevoa_da_meia_noite.desc": "Ghoulins da Névoa só aparecem após o anoitecer, trazendo uma névoa gélida com eles. Elimine-os.",
+    "quest.eclipse.cacadores_nevoa_da_meia_noite.obj.0": "Matar 4 Ghoulins da Névoa",
+
+    "quest.eclipse.cacadores_espectros_da_mata.title": "Espectros da Floresta",
+    "quest.eclipse.cacadores_espectros_da_mata.desc": "Espectros da Floresta estão atraindo caçadores para fora da trilha com seus gritos. Ponha-os para descansar.",
+    "quest.eclipse.cacadores_espectros_da_mata.obj.0": "Matar 3 Espectros da Floresta",
+
+    "quest.eclipse.cacadores_cinzas_que_ouvem.title": "As Cinzas Que Ouvem",
+    "quest.eclipse.cacadores_cinzas_que_ouvem.desc": "Ghouls de Cinza não conseguem ver, mas ouvem tudo. Rastreie-os antes que eles rastreiem você.",
+    "quest.eclipse.cacadores_cinzas_que_ouvem.obj.0": "Matar 4 Ghouls de Cinza",
+
+    "quest.eclipse.cacadores_vermes_de_sangue.title": "Vermes de Sangue",
+    "quest.eclipse.cacadores_vermes_de_sangue.desc": "Vermes de Sangue estão cavando cada vez mais perto do acampamento. Desenterre-os antes que ataquem primeiro.",
+    "quest.eclipse.cacadores_vermes_de_sangue.obj.0": "Matar 5 Vermes de Sangue",
+
+    "quest.eclipse.cacadores_armamento_do_exterminador.title": "Armamento do Exterminador",
+    "quest.eclipse.cacadores_armamento_do_exterminador.desc": "Observadores do Vazio e Parasitas do Éter estão infestando os arredores. Elimine-os e ganhe equipamentos adequados para isso.",
+    "quest.eclipse.cacadores_armamento_do_exterminador.obj.0": "Matar 3 Observadores do Vazio",
+    "quest.eclipse.cacadores_armamento_do_exterminador.obj.1": "Matar 9 Parasitas do Éter",
+
+    "quest.eclipse.cacadores_maos_do_abismo.title": "Mãos do Abismo",
+    "quest.eclipse.cacadores_maos_do_abismo.desc": "Mãos Abissais estão se projetando onde não deveriam. Corte a ameaça antes que ela se espalhe.",
+    "quest.eclipse.cacadores_maos_do_abismo.obj.0": "Matar 4 Mãos Abissais",
+
+    "quest.eclipse.cacadores_lobo_voraz.title": "O Wendigo Voraz",
+    "quest.eclipse.cacadores_lobo_voraz.desc": "Um Wendigo está espreitando a taiga, ficando mais forte a cada vítima. Apenas um Caçador experiente tem chance contra ele.",
+    "quest.eclipse.cacadores_lobo_voraz.obj.0": "Matar o Wendigo",
+
+    "quest.eclipse.cacadores_abate_do_mapinguari.title": "A Queda do Mapinguari",
+    "quest.eclipse.cacadores_abate_do_mapinguari.desc": "O Mapinguari já tirou vidas demais. Derrote-o e conquiste seu lugar entre os melhores do acampamento.",
+    "quest.eclipse.cacadores_abate_do_mapinguari.obj.0": "Matar o Mapinguari",
+
+    "quest.eclipse.cacadores_recompensa_do_mapinguari.title": "Recompensa do Mapinguari",
+    "quest.eclipse.cacadores_recompensa_do_mapinguari.desc": "Outro Mapinguari surgiu. O acampamento ainda paga bem pela sua língua.",
+    "quest.eclipse.cacadores_recompensa_do_mapinguari.obj.0": "Matar o Mapinguari",
+
 
   "grimoire.eclipse.cover.1": "§c§lGRIMÓRIO DO ECLIPSE\n \n§0REGISTRO DE OBSERVAÇÕES SOBRE O SOBRENATURAL",
   "grimoire.eclipse.cover.2": "§0Este tomo reúne observações sobre o §5Abismo§0, suas manifestações e as principais linhagens sobrenaturais encontradas no mundo conhecido.\n§8Nota do autor: §0Os registros foram compilados a partir de relatos, experimentos, confrontos e observações \n",

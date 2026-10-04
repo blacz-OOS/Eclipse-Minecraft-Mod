@@ -1,3 +1,6 @@
 {
-    "parent": "eclipse:block/ritual_chalk_sun"
+    "parent": "minecraft:item/generated",
+    "textures": {
+        "layer0": "eclipse:item/ritual_chalk"
+    }
 }

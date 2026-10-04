@@ -81,7 +81,7 @@ public class AetherParasiteModel extends EntityModel<AetherParasiteEntity> {
         patas.texOffs(16, 20).addBox(-4.0F, -9.0F, 0.0F, 1.0F, 3.0F, 1.0F, 0.0F, false);
         patas.texOffs(20, 8).addBox(-3.0F, -9.0F, 0.0F, 2.0F, 1.0F, 1.0F, 0.0F, false);
         patas.texOffs(20, 20).addBox(1.0F, -9.0F, 0.0F, 2.0F, 1.0F, 1.0F, 0.0F, false);
-    }
+   }
 
     @Override
     public void setupAnim(AetherParasiteEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {

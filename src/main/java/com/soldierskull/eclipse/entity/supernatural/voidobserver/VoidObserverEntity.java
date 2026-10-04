@@ -14,6 +14,9 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
+import net.minecraft.util.DamageSource;
+import net.minecraft.util.math.RayTraceContext;
+import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.vector.Vector3d;
 import net.minecraft.world.World;
 import net.minecraft.world.server.ServerWorld;
@@ -24,20 +27,20 @@ import java.util.EnumSet;
 /**
  * Vazio Observador (item 13.5). Voa, mantem distancia 8-12 blocos do
  * jogador (recua se < 8, aproxima se > 12), precisa de linha de visao
- * pra atacar, dispara VoidBoltEntity a cada ~3s.
+ * pra atacar, dispara um laser a cada ~3s.
  *
- * ATUALIZADO (animacao): o disparo era instantaneo assim que o cooldown
- * zerava - a spec (5.5) pede uma preparacao visivel (pupila contrai,
- * brilho intensifica, tentaculos rigidos, pequena pausa) ANTES do tiro.
- * Adicionei essa janela de windup, mais o pulso de "travou no alvo"
- * (5.3) e um breve relaxamento pos-tiro (5.6) - tudo sincronizado via
- * SynchedEntityData pro VoidObserverModel animar no cliente.
+ *
+ * Animacao: windup, pulso de "travou no alvo" e relaxamento pos-tiro
+ * sincronizados via SynchedEntityData pro VoidObserverModel.
  */
 public class VoidObserverEntity extends MonsterEntity implements ISupernaturalMob {
 
     private static final int WINDUP_DURATION = 6;   // ~0.3s de preparacao antes do tiro
     private static final int POST_FIRE_DURATION = 6; // ~0.3s de relaxamento apos o tiro
     private static final int LOCK_PULSE_DURATION = 6;
+
+    private static final float LASER_DAMAGE = 4.0F;
+    private static final float LASER_KNOCKBACK = 1.4F;
 
     private static final DataParameter<Boolean> TARGET_LOCKED =
             EntityDataManager.defineId(VoidObserverEntity.class, DataSerializers.BOOLEAN);
@@ -200,20 +203,35 @@ public class VoidObserverEntity extends MonsterEntity implements ISupernaturalMo
             }
         }
 
+        /**
+         * O laser E o dano: instantaneo (hitscan), sem projetil fisico.
+         * O feixe termina no primeiro bloco no caminho; se algo bloquear,
+         * nao ha dano.
+         */
         private void shoot(LivingEntity target) {
-            VoidBoltEntity bolt = new VoidBoltEntity(mob.level, mob);
-            double dx = target.getX() - mob.getX();
-            double dy = target.getY(0.5) - bolt.getY();
-            double dz = target.getZ() - mob.getZ();
-            bolt.shoot(dx, dy, dz, 1.2F, 1.0F);
-            mob.level.addFreshEntity(bolt);
+            Vector3d from = mob.getEyePosition(1.0F);
+            Vector3d to = new Vector3d(target.getX(), target.getY(0.5D), target.getZ());
+
+            RayTraceResult blockHit = mob.level.clip(new RayTraceContext(
+                    from, to,
+                    RayTraceContext.BlockMode.COLLIDER,
+                    RayTraceContext.FluidMode.NONE,
+                    mob));
+            boolean blocked = blockHit.getType() != RayTraceResult.Type.MISS;
+            Vector3d end = blocked ? blockHit.getLocation() : to;
+
+            if (!blocked) {
+                target.hurt(DamageSource.mobAttack(mob), LASER_DAMAGE);
+                // empurra o alvo para LONGE do observador
+                target.knockback(LASER_KNOCKBACK,
+                        mob.getX() - target.getX(),
+                        mob.getZ() - target.getZ());
+            }
+
             mob.playSound(net.minecraft.util.SoundEvents.ILLUSIONER_CAST_SPELL, 1.0F, 1.0F);
 
-            // efeito visual do laser - feixe de particulas do Void Observer ate o alvo,
-            // gerado so neste instante do disparo (nunca a cada tick)
-            spawnLaserBeam(mob.level,
-                    new Vector3d(mob.getX(), bolt.getY(), mob.getZ()),
-                    new Vector3d(target.getX(), target.getY(0.5), target.getZ()));
+            // feixe de particulas ate o ponto final, gerado so neste instante
+            spawnLaserBeam(mob.level, from, end);
         }
 
         /**
@@ -242,8 +260,7 @@ public class VoidObserverEntity extends MonsterEntity implements ISupernaturalMo
                 double pz = from.z + dz * t;
 
                 // count = 0 manda exatamente 1 particula parada (sem espalhamento
-                // aleatorio) na posicao exata - e assim que o vanilla envia uma
-                // particula precisa em vez de uma nuvem
+                // aleatorio) na posicao exata
                 serverWorld.sendParticles(ModParticleTypes.LASER.get(), px, py, pz, 0, 0.0D, 0.0D, 0.0D, 0.0D);
             }
         }

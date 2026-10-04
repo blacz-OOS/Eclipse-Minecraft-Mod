@@ -1,3 +1,6 @@
 {
-    "parent": "eclipse:block/blood_chalk_sun"
+    "parent": "minecraft:item/generated",
+    "textures": {
+        "layer0": "eclipse:item/blood_chalk"
+    }
 }

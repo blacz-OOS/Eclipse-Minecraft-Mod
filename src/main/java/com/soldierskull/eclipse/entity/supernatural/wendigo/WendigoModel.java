@@ -25,6 +25,20 @@ import net.minecraft.util.math.MathHelper;
  */
 public class WendigoModel extends EntityModel<WendigoEntity> {
 
+    // ANTI Z-FIGHTING: varias caixas do export ocupavam o mesmo espaco com faces
+    // no MESMO plano (a GPU alternava qual desenhar a cada frame = textura
+    // piscando). O delta do addBox (antes sempre 0.0F) agora separa essas
+    // faces em frações de pixel, invisivel a olho nu:
+    //  - ZF1..ZF3: encolhe a caixa (nivel 1 = -0.04px, 2 = -0.08px, 3 = -0.12px),
+    //    de modo que caixas que se sobrepoem nunca fiquem no mesmo plano
+    //  - ZP1: planos de espessura 0 (dentes, bochechas) que se sobrepoem a outro
+    //    plano ganham 0.04px de espessura pra sair do plano do vizinho
+    // Os UVs nao mudam (o delta nao altera o mapeamento de textura).
+    private static final float ZF1 = -0.04F;
+    private static final float ZF2 = -0.08F;
+    private static final float ZF3 = -0.12F;
+    private static final float ZP1 = 0.04F;
+
     private final ModelRenderer tudo;
     private final ModelRenderer corpo;
     private final ModelRenderer legRight; // era "perna direita"
@@ -59,18 +73,18 @@ public class WendigoModel extends EntityModel<WendigoEntity> {
         cubeR5.setPos(2.0F, -17.0F, -2.0F);
         corpo.addChild(cubeR5);
         setRotationAngle(cubeR5, 0.0F, 0.2618F, 0.0F);
-        cubeR5.texOffs(50, 15).addBox(0.0F, -1.0F, -1.0F, 1.0F, 1.0F, 2.0F, 0.0F, false);
-        cubeR5.texOffs(58, 5).addBox(0.0F, 1.0F, -1.0F, 1.0F, 1.0F, 2.0F, 0.0F, false);
+        cubeR5.texOffs(50, 15).addBox(0.0F, -1.0F, -1.0F, 1.0F, 1.0F, 2.0F, ZF1, false);
+        cubeR5.texOffs(58, 5).addBox(0.0F, 1.0F, -1.0F, 1.0F, 1.0F, 2.0F, ZF1, false);
 
-        addStatic(corpo, 2.0F, -19.0F, -3.0F, 0.0F, 0.2618F, 0.0F, 34, 51, 0, -1, -1, 1, 1, 2);
-        addStatic(corpo, -3.0F, -19.0F, -2.0F, 0.0F, -0.2182F, 0.0F, 52, 39, 0, -1, -3, 1, 1, 3);
+        addStatic(corpo, 2.0F, -19.0F, -3.0F, 0.0F, 0.2618F, 0.0F, 34, 51, 0, -1, -1, 1, 1, 2, ZF1);
+        addStatic(corpo, -3.0F, -19.0F, -2.0F, 0.0F, -0.2182F, 0.0F, 52, 39, 0, -1, -3, 1, 1, 3, ZF1);
 
         ModelRenderer cubeR8 = new ModelRenderer(this);
         cubeR8.setPos(-3.0F, -15.0F, -1.0F);
         corpo.addChild(cubeR8);
         setRotationAngle(cubeR8, 0.0F, -0.2182F, 0.0F);
-        cubeR8.texOffs(52, 35).addBox(0.0F, -1.0F, -3.0F, 1.0F, 1.0F, 3.0F, 0.0F, false);
-        cubeR8.texOffs(52, 31).addBox(0.0F, -3.0F, -3.0F, 1.0F, 1.0F, 3.0F, 0.0F, false);
+        cubeR8.texOffs(52, 35).addBox(0.0F, -1.0F, -3.0F, 1.0F, 1.0F, 3.0F, ZF1, false);
+        cubeR8.texOffs(52, 31).addBox(0.0F, -3.0F, -3.0F, 1.0F, 1.0F, 3.0F, ZF1, false);
 
         addStatic(corpo, 0.0F, -19.0F, -2.0F, 0.1309F, 0.0F, 0.0F, 0, 0, -4, -7, -1, 8, 7, 5);
         addStatic(corpo, -2.0F, -10.0F, 6.0F, 0.5672F, 0.0F, 0.0F, 58, 0, 1, -6, -1, 2, 4, 1);
@@ -147,9 +161,9 @@ public class WendigoModel extends EntityModel<WendigoEntity> {
         armRight.addChild(bd2);
         bd2.texOffs(46, 53).addBox(-6.0F, -21.0F, -14.0F, 2.0F, 2.0F, 2.0F, 0.0F, false);
         bd2.texOffs(54, 53).addBox(-5.0F, -17.0F, -17.0F, 1.0F, 1.0F, 3.0F, 0.0F, false);
-        addStatic(bd2, -5.0F, -16.0F, -14.0F, -0.48F, 0.0F, 0.0F, 58, 8, 0, -4, -1, 1, 4, 1);
+        addStatic(bd2, -5.0F, -16.0F, -14.0F, -0.48F, 0.0F, 0.0F, 58, 8, 0, -4, -1, 1, 4, 1, ZF1);
         addStatic(bd2, -8.0F, -19.0F, -17.0F, 0.6545F, 0.3927F, 0.0F, 8, 55, 0, -1, -1, 1, 1, 3);
-        addStatic(bd2, -7.0F, -20.0F, -15.0F, 0.0F, 0.3927F, 0.0F, 0, 54, 0, -1, -1, 1, 1, 3);
+        addStatic(bd2, -7.0F, -20.0F, -15.0F, 0.0F, 0.3927F, 0.0F, 0, 54, 0, -1, -1, 1, 1, 3, ZF1);
         ModelRenderer cubeR26 = new ModelRenderer(this);
         cubeR26.setPos(-3.0F, -18.0F, -7.0F);
         bd2.addChild(cubeR26);
@@ -157,7 +171,7 @@ public class WendigoModel extends EntityModel<WendigoEntity> {
         cubeR26.texOffs(0, 34).addBox(-1.0F, -2.0F, -6.0F, 1.0F, 1.0F, 7.0F, 0.0F, false);
         cubeR26.texOffs(20, 33).addBox(-4.0F, -2.0F, -6.0F, 1.0F, 1.0F, 7.0F, 0.0F, false);
         addStatic(bd2, -3.0F, -19.0F, -17.0F, 0.6545F, -0.3927F, 0.0F, 16, 55, 0, -1, -1, 1, 1, 3);
-        addStatic(bd2, -4.0F, -20.0F, -15.0F, 0.0F, -0.4363F, 0.0F, 52, 43, 0, -1, -1, 1, 1, 3);
+        addStatic(bd2, -4.0F, -20.0F, -15.0F, 0.0F, -0.4363F, 0.0F, 52, 43, 0, -1, -1, 1, 1, 3, ZF1);
 
         // ---------------- BRAÇO ESQUERDO ----------------
         armLeft = new ModelRenderer(this);
@@ -174,9 +188,9 @@ public class WendigoModel extends EntityModel<WendigoEntity> {
         armLeft.addChild(be2);
         be2.texOffs(56, 15).addBox(-6.0F, -21.0F, -14.0F, 2.0F, 2.0F, 2.0F, 0.0F, false);
         be2.texOffs(56, 27).addBox(-5.0F, -17.0F, -17.0F, 1.0F, 1.0F, 3.0F, 0.0F, false);
-        addStatic(be2, -5.0F, -16.0F, -14.0F, -0.48F, 0.0F, 0.0F, 8, 59, 0, -4, -1, 1, 4, 1);
+        addStatic(be2, -5.0F, -16.0F, -14.0F, -0.48F, 0.0F, 0.0F, 8, 59, 0, -4, -1, 1, 4, 1, ZF1);
         addStatic(be2, -8.0F, -19.0F, -17.0F, 0.6545F, 0.3927F, 0.0F, 56, 23, 0, -1, -1, 1, 1, 3);
-        addStatic(be2, -7.0F, -20.0F, -15.0F, 0.0F, 0.3927F, 0.0F, 56, 19, 0, -1, -1, 1, 1, 3);
+        addStatic(be2, -7.0F, -20.0F, -15.0F, 0.0F, 0.3927F, 0.0F, 56, 19, 0, -1, -1, 1, 1, 3, ZF1);
         ModelRenderer cubeR33 = new ModelRenderer(this);
         cubeR33.setPos(-3.0F, -18.0F, -7.0F);
         be2.addChild(cubeR33);
@@ -184,7 +198,7 @@ public class WendigoModel extends EntityModel<WendigoEntity> {
         cubeR33.texOffs(40, 23).addBox(-1.0F, -2.0F, -6.0F, 1.0F, 1.0F, 7.0F, 0.0F, false);
         cubeR33.texOffs(36, 33).addBox(-4.0F, -2.0F, -6.0F, 1.0F, 1.0F, 7.0F, 0.0F, false);
         addStatic(be2, -3.0F, -19.0F, -17.0F, 0.6545F, -0.3927F, 0.0F, 32, 55, 0, -1, -1, 1, 1, 3);
-        addStatic(be2, -4.0F, -20.0F, -15.0F, 0.0F, -0.4363F, 0.0F, 24, 55, 0, -1, -1, 1, 1, 3);
+        addStatic(be2, -4.0F, -20.0F, -15.0F, 0.0F, -0.4363F, 0.0F, 24, 55, 0, -1, -1, 1, 1, 3, ZF1);
 
         // ---------------- CABEÇA + CHIFRES ----------------
         // BUGFIX (pivo): este container era criado em y=0 (nivel do chao/quadril
@@ -210,13 +224,13 @@ public class WendigoModel extends EntityModel<WendigoEntity> {
         cubeR36.texOffs(26, 0).addBox(-6.0F, 0.0F, -5.0F, 4.0F, 0.0F, 6.0F, 0.0F, false);
         cubeR36.texOffs(0, 42).addBox(-2.0F, -1.0F, -5.0F, 0.0F, 1.0F, 6.0F, 0.0F, false);
         cubeR36.texOffs(40, 31).addBox(-6.0F, -1.0F, -5.0F, 4.0F, 1.0F, 0.0F, 0.0F, false);
-        cubeR36.texOffs(48, 61).addBox(-2.0F, -2.0F, -3.0F, 0.0F, 2.0F, 1.0F, 0.0F, false);
+        cubeR36.texOffs(48, 61).addBox(-2.0F, -2.0F, -3.0F, 0.0F, 2.0F, 1.0F, ZP1, false);
         cubeR36.texOffs(46, 61).addBox(-6.0F, -2.0F, -3.0F, 0.0F, 2.0F, 1.0F, 0.0F, false);
         cubeR36.texOffs(44, 60).addBox(-6.0F, -2.0F, -5.0F, 0.0F, 2.0F, 1.0F, 0.0F, false);
-        cubeR36.texOffs(40, 41).addBox(-6.0F, -1.0F, -5.0F, 0.0F, 1.0F, 6.0F, 0.0F, false);
+        cubeR36.texOffs(40, 41).addBox(-6.0F, -1.0F, -5.0F, 0.0F, 1.0F, 6.0F, ZP1, false);
 
         addStatic(cabecaGeo, 2.0F, -30.0F, -6.0F, 1.0036F, 0.0F, 0.0F, 60, 61, -3, -1, -5, 1, 2, 0);
-        addStatic(cabecaGeo, 4.0F, -27.0F, -5.0F, 0.7418F, 0.0F, 0.0F, 50, 61, -2, -2, -3, 0, 2, 1);
+        addStatic(cabecaGeo, 4.0F, -27.0F, -5.0F, 0.7418F, 0.0F, 0.0F, 50, 61, -2, -2, -3, 0, 2, 1, ZP1);
 
         ModelRenderer cubeR39 = new ModelRenderer(this);
         cubeR39.setPos(0.0F, -29.0F, -5.0F);
@@ -225,42 +239,48 @@ public class WendigoModel extends EntityModel<WendigoEntity> {
         cubeR39.texOffs(2, 62).addBox(1.0F, -1.0F, -5.0F, 1.0F, 3.0F, 0.0F, 0.0F, false);
         cubeR39.texOffs(0, 62).addBox(-2.0F, -1.0F, -5.0F, 1.0F, 3.0F, 0.0F, 0.0F, false);
         cubeR39.texOffs(58, 61).addBox(-2.0F, -1.0F, -4.0F, 0.0F, 2.0F, 1.0F, 0.0F, false);
-        cubeR39.texOffs(56, 61).addBox(-2.0F, -1.0F, -2.0F, 0.0F, 2.0F, 1.0F, 0.0F, false);
+        cubeR39.texOffs(56, 61).addBox(-2.0F, -1.0F, -2.0F, 0.0F, 2.0F, 1.0F, ZP1, false);
         cubeR39.texOffs(54, 61).addBox(2.0F, -1.0F, -2.0F, 0.0F, 2.0F, 1.0F, 0.0F, false);
         cubeR39.texOffs(52, 61).addBox(2.0F, -1.0F, -4.0F, 0.0F, 2.0F, 1.0F, 0.0F, false);
-        cubeR39.texOffs(26, 6).addBox(-2.0F, -1.0F, -5.0F, 4.0F, 1.0F, 5.0F, 0.0F, false);
+        cubeR39.texOffs(26, 6).addBox(-2.0F, -1.0F, -5.0F, 4.0F, 1.0F, 5.0F, ZF2, false);
 
         addStatic(cabecaGeo, 4.0F, -40.0F, 0.0F, -0.1135F, 0.0653F, -2.6217F, 20, 59, 1, -4, -5, 1, 4, 1);
         addStatic(cabecaGeo, 2.0F, -39.0F, 0.0F, -0.1106F, -0.0702F, 2.5782F, 16, 59, 1, -4, -5, 1, 4, 1);
         addStatic(cabecaGeo, 7.0F, -36.0F, -6.0F, 1.693F, 0.3489F, 1.4076F, 28, 59, 1, -4, -5, 1, 4, 1);
-        addStatic(cabecaGeo, 7.0F, -37.0F, -4.0F, 1.6865F, -0.1278F, 1.3508F, 24, 59, 1, -4, -5, 1, 4, 1);
+        addStatic(cabecaGeo, 7.0F, -37.0F, -4.0F, 1.6865F, -0.1278F, 1.3508F, 24, 59, 1, -4, -5, 1, 4, 1, ZF2);
         addStatic(cabecaGeo, 2.0F, -36.0F, 1.0F, 0.0285F, -0.1278F, 1.3508F, 12, 59, 1, -4, -5, 1, 4, 1);
         addStatic(cabecaGeo, 0.0F, -33.0F, 1.0F, 0.1231F, 0.0447F, -0.3463F, 12, 42, -2, -5, -5, 1, 5, 1);
         addStatic(cabecaGeo, -2.0F, -36.0F, 1.0F, 0.0285F, 0.1278F, -1.3508F, 32, 59, -2, -4, -5, 1, 4, 1);
         addStatic(cabecaGeo, -2.0F, -39.0F, 0.0F, -0.1106F, 0.0702F, -2.5782F, 36, 59, -2, -4, -5, 1, 4, 1);
         addStatic(cabecaGeo, -4.0F, -40.0F, 0.0F, -0.1135F, -0.0653F, 2.6217F, 60, 31, -2, -4, -5, 1, 4, 1);
         addStatic(cabecaGeo, -7.0F, -37.0F, -4.0F, 1.6865F, 0.1278F, -1.3508F, 60, 36, -2, -4, -5, 1, 4, 1);
-        addStatic(cabecaGeo, -7.0F, -36.0F, -6.0F, 1.693F, -0.3489F, -1.4076F, 40, 60, -2, -4, -5, 1, 4, 1);
+        addStatic(cabecaGeo, -7.0F, -36.0F, -6.0F, 1.693F, -0.3489F, -1.4076F, 40, 60, -2, -4, -5, 1, 4, 1, ZF2);
         addStatic(cabecaGeo, 0.0F, -33.0F, 1.0F, 0.1231F, -0.0447F, 0.3463F, 16, 34, 1, -5, -5, 1, 5, 1);
-        addStatic(cabecaGeo, 0.0F, -29.0F, -1.0F, 0.1309F, 0.0F, 0.0F, 20, 23, -2, -4, -5, 4, 4, 6);
+        addStatic(cabecaGeo, 0.0F, -29.0F, -1.0F, 0.1309F, 0.0F, 0.0F, 20, 23, -2, -4, -5, 4, 4, 6, ZF3);
 
         ModelRenderer cubeR53 = new ModelRenderer(this);
         cubeR53.setPos(0.0F, -26.0F, 0.0F);
         cabecaGeo.addChild(cubeR53);
         setRotationAngle(cubeR53, 0.2618F, 0.0F, 0.0F);
-        cubeR53.texOffs(46, 0).addBox(-1.0F, -3.0F, -1.0F, 2.0F, 1.0F, 4.0F, 0.0F, false);
-        cubeR53.texOffs(44, 18).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 1.0F, 4.0F, 0.0F, false);
+        cubeR53.texOffs(46, 0).addBox(-1.0F, -3.0F, -1.0F, 2.0F, 1.0F, 4.0F, ZF1, false);
+        cubeR53.texOffs(44, 18).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 1.0F, 4.0F, ZF1, false);
         cubeR53.texOffs(50, 5).addBox(-1.0F, -4.0F, -1.0F, 2.0F, 4.0F, 2.0F, 0.0F, false);
     }
 
     /** Cria uma peça "cube_r" (curvatura estatica) filha de parent - reduz repeticao no construtor. */
     private void addStatic(ModelRenderer parent, float px, float py, float pz, float rx, float ry, float rz,
-                            int u, int v, float bx, float by, float bz, float bw, float bh, float bd) {
+                           int u, int v, float bx, float by, float bz, float bw, float bh, float bd) {
+        addStatic(parent, px, py, pz, rx, ry, rz, u, v, bx, by, bz, bw, bh, bd, 0.0F);
+    }
+
+    /** Igual ao anterior, com "delta" (inflate do addBox) pra separar faces coplanares (anti z-fighting). */
+    private void addStatic(ModelRenderer parent, float px, float py, float pz, float rx, float ry, float rz,
+                           int u, int v, float bx, float by, float bz, float bw, float bh, float bd, float delta) {
         ModelRenderer piece = new ModelRenderer(this);
         piece.setPos(px, py, pz);
         parent.addChild(piece);
         setRotationAngle(piece, rx, ry, rz);
-        piece.texOffs(u, v).addBox(bx, by, bz, bw, bh, bd, 0.0F, false);
+        piece.texOffs(u, v).addBox(bx, by, bz, bw, bh, bd, delta, false);
     }
 
     @Override

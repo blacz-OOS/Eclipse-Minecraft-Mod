@@ -218,18 +218,7 @@ public class Eclipse {
                 com.soldierskull.eclipse.entity.supernatural.ModSupernaturalEntities.EMBER_IMP.get(),
                 com.soldierskull.eclipse.entity.supernatural.emberimp.EmberImpRenderer::new
         );
-
-        RenderingRegistry.registerEntityRenderingHandler(
-                com.soldierskull.eclipse.entity.supernatural.ModSupernaturalEntities.VOID_BOLT.get(),
-                manager -> new net.minecraft.client.renderer.entity.SpriteRenderer<>(
-                        manager,
-                        net.minecraft.client.Minecraft.getInstance().getItemRenderer()
-                )
-        );
-
-        // IMPORTANTE:
-        // O registro da factory da particula NAO fica mais aqui.
-        // Ele foi movido para ParticleFactoryRegisterEvent abaixo.
+        
 
         // NPCs
         RenderingRegistry.registerEntityRenderingHandler(

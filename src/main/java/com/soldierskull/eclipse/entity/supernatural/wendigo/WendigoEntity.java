@@ -124,11 +124,10 @@ public class WendigoEntity extends MonsterEntity implements ISupernaturalMob {
         return super.doHurtTarget(target);
     }
 
-    /** Elite nunca foge (secao 26) - sobrescreve qualquer chance de fuga por dano/HP baixo. */
-    @Override
-    public boolean shouldDespawnInPeaceful() {
-        return false;
-    }
+    // Elite nunca foge (secao 26): nao ha nenhum goal de fuga registrado em registerGoals().
+    // shouldDespawnInPeaceful() NAO e sobrescrito de proposito: o padrao do MonsterEntity (true)
+    // e o que remove o mob quando a dificuldade e Pacifico. Antes este metodo retornava false
+    // (confundido com "nunca foge") e o Wendigo ficava no mundo no modo pacifico.
 
     @Override
     public void die(DamageSource source) {
