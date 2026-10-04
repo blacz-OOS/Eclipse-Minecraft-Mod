@@ -17,7 +17,10 @@ public class ModItems {
 
     //drops de mobs
 
-
+    public static final RegistryObject<Item> BAT_WING = ITEMS.register("bat_wing",
+            () -> new Item(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
+    public static final RegistryObject<Item> BLOOD_BOWL = ITEMS.register("blood_bowl",
+            () -> new Item(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
     public static final RegistryObject<Item> SANGUINE_GLAND = ITEMS.register("sanguine_gland",
             () -> new Item(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
     public static final RegistryObject<Item> ECTOPLASMIC_DUST = ITEMS.register("ectoplasmic_dust",

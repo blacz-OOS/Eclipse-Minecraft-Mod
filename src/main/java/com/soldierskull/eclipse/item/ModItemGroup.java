@@ -16,12 +16,6 @@ public class ModItemGroup {
             return new ItemStack((IItemProvider)ModItems.RAW_SILVER.get());
         }
 
-        /** Grimório do Eclipse (mesmo conteúdo do /eclipse book) aparece aqui também, sem precisar de comando/OP. */
-        @Override
-        public void fillItemList(NonNullList<ItemStack> items) {
-            super.fillItemList(items);
-            items.add(com.soldierskull.eclipse.commands.subcommands.BookCommand.createBook());
-        }
     };
 
     public ModItemGroup() {

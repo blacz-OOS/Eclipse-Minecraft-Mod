@@ -218,7 +218,7 @@ public class Eclipse {
                 com.soldierskull.eclipse.entity.supernatural.ModSupernaturalEntities.EMBER_IMP.get(),
                 com.soldierskull.eclipse.entity.supernatural.emberimp.EmberImpRenderer::new
         );
-        
+
 
         // NPCs
         RenderingRegistry.registerEntityRenderingHandler(

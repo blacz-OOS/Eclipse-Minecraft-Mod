@@ -6,23 +6,6 @@ import net.minecraft.client.renderer.entity.model.EntityModel;
 import net.minecraft.client.renderer.model.ModelRenderer;
 import net.minecraft.util.math.MathHelper;
 
-/**
- * Modelo real do Wendigo (wendigo.java). CORRIGIDO: "perna direita",
- * "perna esquerda", "braço direito", "braço esquerdo" (nomes com
- * espaço - ilegal em Java) renomeados.
- *
- * Pernas e braços foram exportados como pecas RIGIDAS (varios cube_r
- * de curvatura estatica, todos irmãos sem encadeamento pai->filho
- * sequencial) - mesmo padrao ja visto no Dried Corpse/Mapinguari.
- * Animo os containers inteiros (legRight/legLeft/armRight/armLeft,
- * cabeca) a partir do quadril/ombro/pescoco.
- *
- * NAO ANIMADO (fora do escopo combinado): a mandibula do estagio 5
- * (spec 13.5) nao tem bone proprio nesse export - "cube_r53" (o
- * focinho/mandibula) e uma unica caixa com rotacao estatica baked,
- * igual aos chifres. Se quiser a mandibula abrindo, precisa separar
- * essa peca no Blockbench.
- */
 public class WendigoModel extends EntityModel<WendigoEntity> {
 
     // ANTI Z-FIGHTING: varias caixas do export ocupavam o mesmo espaco com faces
@@ -41,10 +24,10 @@ public class WendigoModel extends EntityModel<WendigoEntity> {
 
     private final ModelRenderer tudo;
     private final ModelRenderer corpo;
-    private final ModelRenderer legRight; // era "perna direita"
-    private final ModelRenderer legLeft;  // era "perna esquerda"
-    private final ModelRenderer armRight; // era "braço direito"
-    private final ModelRenderer armLeft;  // era "braço esquerdo"
+    private final ModelRenderer legRight;
+    private final ModelRenderer legLeft;
+    private final ModelRenderer armRight;
+    private final ModelRenderer armLeft;
     private final ModelRenderer cabeca;
 
     public WendigoModel() {
