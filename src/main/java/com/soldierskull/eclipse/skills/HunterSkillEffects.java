@@ -12,21 +12,10 @@ import net.minecraft.entity.player.ServerPlayerEntity;
 /**
  * Efeitos reais das habilidades da árvore de facção Caçadores.
  *
- * O QUE NÃO ESTÁ AQUI (registrado, sem efeito ainda):
- *   - Conhecimento de Monstros, Rastreador: precisam de detecção +
- *     renderização (ícone sobre a cabeça / partículas de rastro) -
- *     mesmo sistema de render que falta pro Vampiro.
- *   - Treinamento com Prata: precisa de identificar "arma/ferramenta de
- *     prata" - o Eclipse já tem itens de prata (Silver Sword/Dagger),
- *     mas não verifiquei se há uma tag/interface comum pra "é de prata"
- *     que eu possa checar de forma genérica; me diga qual usar.
- *   - Armadilha de Caçador / Armadilha de Prata: precisam de uma
- *     entidade ou bloco de armadilha no mundo (sistema de armadilhas que
- *     não existe).
- *   - Preparação Alquímica, Munição Especial: desbloqueiam receitas /
- *     itens / trocas de vilager que ainda não existem.
- *   - Mestre Caçador: só bonifica mecânicas de outras habilidades que
- *     ainda não estão implementadas (marca, prata, rastreamento).
+ * ONDE ESTAO AS PASSIVAS (nao precisam de SkillEffect proprio):
+ *   - Conhecimento de Monstros, Rastreador: DetectionEvents.
+ *   - Treinamento com Prata, Conhecimento Anatômico, Mestre Caçador: CombatEvents.
+ *   - Marca do Caçador: aqui (efeitos) + CombatEvents (bonus de dano no alvo marcado).
  */
 public final class HunterSkillEffects {
 
@@ -64,11 +53,30 @@ public final class HunterSkillEffects {
      */
     public static final SkillEffect ARMADILHA = new SkillEffect() {
         @Override
+        public boolean canActivate(ServerPlayerEntity player, PlayerStats stats) {
+            return TrapRegistry.canPlace((net.minecraft.world.server.ServerWorld) player.level, player.blockPosition())
+                    || SkillUtil.fail(player, "Não há espaço livre aqui para a armadilha.");
+        }
+
+        @Override
         public void onActivate(ServerPlayerEntity player, PlayerStats stats) {
-            com.soldierskull.eclipse.skills.TrapRegistry.place(
-                    (net.minecraft.world.server.ServerWorld) player.level,
-                    player.blockPosition(),
-                    60_000L);
+            TrapRegistry.place((net.minecraft.world.server.ServerWorld) player.level,
+                    player.blockPosition(), 60_000L, false);
+        }
+    };
+
+    /** 8. Armadilha de Prata: mesma mecanica, mais forte (Fraqueza + dano de prata ao disparar, Lentidao por mais tempo). */
+    public static final SkillEffect ARMADILHA_DE_PRATA = new SkillEffect() {
+        @Override
+        public boolean canActivate(ServerPlayerEntity player, PlayerStats stats) {
+            return TrapRegistry.canPlace((net.minecraft.world.server.ServerWorld) player.level, player.blockPosition())
+                    || SkillUtil.fail(player, "Não há espaço livre aqui para a armadilha.");
+        }
+
+        @Override
+        public void onActivate(ServerPlayerEntity player, PlayerStats stats) {
+            TrapRegistry.place((net.minecraft.world.server.ServerWorld) player.level,
+                    player.blockPosition(), 60_000L, true);
         }
     };
 
@@ -98,13 +106,25 @@ public final class HunterSkillEffects {
      */
     public static final SkillEffect MARCA_DO_CACADOR = new SkillEffect() {
         @Override
+        public boolean canActivate(ServerPlayerEntity player, PlayerStats stats) {
+            return VampireSkillEffects.raytraceEntity(player, 8.0D) != null
+                    || SkillUtil.fail(player, "Nenhum alvo na mira.");
+        }
+
+        @Override
         public void onActivate(ServerPlayerEntity player, PlayerStats stats) {
             LivingEntity target = VampireSkillEffects.raytraceEntity(player, 8.0D);
             if (target == null) {
                 return;
             }
-            target.addEffect(new EffectInstance(Effects.WEAKNESS, 600, 0));
-            target.addEffect(new EffectInstance(Effects.MOVEMENT_SLOWDOWN, 600, 0));
+            // Mestre Caçador: "faz as marcas durarem 2x mais"
+            int ticks = stats.hasUnlockedSkill("cacadores_mestre_cacador") ? 1200 : 600;
+            target.addEffect(new EffectInstance(Effects.WEAKNESS, ticks, 0));
+            target.addEffect(new EffectInstance(Effects.MOVEMENT_SLOWDOWN, ticks, 0));
+            // "dano aumentado contra o alvo marcado": quem marcou + validade. O bonus e aplicado em CombatEvents.
+            CombatEvents.markTarget(target, player.getUUID(), ticks * 50L);
+            // brilho so durante a marca = o "icone visual" da marca
+            target.addEffect(new EffectInstance(Effects.GLOWING, ticks, 0, false, false));
         }
     };
 

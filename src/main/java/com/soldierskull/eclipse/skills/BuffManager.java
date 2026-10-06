@@ -68,8 +68,11 @@ public final class BuffManager {
         // aplica sobre (base + ADDITION) - ver AttributeModifier.Operation.
         instance.addTransientModifier(new AttributeModifier(modifierId, name, multiplier - 1D, AttributeModifier.Operation.MULTIPLY_TOTAL));
 
-        ACTIVE.computeIfAbsent(entity.getUUID(), k -> new ArrayList<>())
-                .add(new ActiveBuff(attribute, modifierId, System.currentTimeMillis() + durationMillis));
+        List<ActiveBuff> list = ACTIVE.computeIfAbsent(entity.getUUID(), k -> new ArrayList<>());
+        // Reativar enquanto ainda esta ativo (ex.: Furia Lunar, que nao tem cooldown):
+        // sem remover a entrada antiga, o vencimento dela removia o modificador NOVO antes da hora.
+        list.removeIf(b -> b.modifierId.equals(modifierId));
+        list.add(new ActiveBuff(attribute, modifierId, System.currentTimeMillis() + durationMillis));
     }
 
     /** Remove imediatamente (ex.: ao sair da Forma de Névoa antes do tempo, se algum dia for necessário). */

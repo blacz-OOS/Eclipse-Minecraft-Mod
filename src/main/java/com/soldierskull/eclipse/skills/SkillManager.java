@@ -29,7 +29,9 @@ public final class SkillManager {
         SKILL_INEXISTENTE,
         NAO_E_ATIVA,
         EM_COOLDOWN,
-        ENERGIA_INSUFICIENTE
+        ENERGIA_INSUFICIENTE,
+        /** A pre-condicao da habilidade falhou (sem alvo, sem corrupcao, etc.) - nada foi gasto. */
+        CONDICAO_NAO_ATENDIDA
     }
 
     public static Result unlock(ServerPlayerEntity player, PlayerStats stats, String skillId) {
@@ -95,6 +97,11 @@ public final class SkillManager {
 
         if (skill.getEnergyCost() > 0 && stats.getCommonEnergy() < skill.getEnergyCost()) {
             return Result.ENERGIA_INSUFICIENTE;
+        }
+
+        // Pre-condicao propria da habilidade (alvo, corrupcao, item...). Falhou = nada e gasto.
+        if (skill.getEffect() != null && !skill.getEffect().canActivate(player, stats)) {
+            return Result.CONDICAO_NAO_ATENDIDA;
         }
 
         if (skill.getEnergyCost() > 0) {

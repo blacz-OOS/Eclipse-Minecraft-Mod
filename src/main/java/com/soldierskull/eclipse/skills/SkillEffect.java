@@ -31,4 +31,15 @@ public interface SkillEffect {
     default void onActivate(ServerPlayerEntity player, PlayerStats stats) {
         // sem efeito por padrao - so relevante para skills ACTIVE.
     }
+
+    /**
+     * Pre-condicao da ativacao, checada pelo SkillManager ANTES de debitar
+     * energia e iniciar o cooldown. Antes disso, uma ativacao que nao
+     * fazia nada (sem alvo mirado, sem corrupcao suficiente, sem essencia
+     * na mao, de dia na Furia Lunar...) ja gastava energia e cooldown.
+     * Quem retorna false deve avisar o jogador (action bar).
+     */
+    default boolean canActivate(ServerPlayerEntity player, PlayerStats stats) {
+        return true;
+    }
 }

@@ -16,7 +16,7 @@ public final class ClientStatsCache {
 
     public static int level = 1;
     public static int currentXp = 0;
-    public static int maxXp = 100;
+    public static int maxXp = 250;
     public static int points = 0;
     public static int[] attributes = new int[AttributeType.values().length];
     public static int commonEnergy = 0;

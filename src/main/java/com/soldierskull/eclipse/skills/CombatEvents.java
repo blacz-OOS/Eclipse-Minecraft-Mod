@@ -17,9 +17,9 @@ import net.minecraftforge.fml.common.Mod;
  * AttributeModifier) - mais simples e sem risco de ficar "preso" um
  * modificador por bug de remoção. Cobre só as skills fraseadas como
  * "reduz/aumenta O DANO" diretamente; skills fraseadas como "aumenta
- * RESISTÊNCIA em Nx" viram multiplicador na attribute ARMOR (ver
- * SkillAttributeHandler/BuffManager) e reaproveitam a fórmula de
- * armadura do próprio Minecraft, então não duplicam lógica aqui.
+ * RESISTÊNCIA em Nx" agora tambem sao REDUCAO DIRETA DE DANO (ver
+ * DamageReduction): o jogador recebe 1/N do dano. Antes eram um
+ * multiplicador na attribute ARMOR, que nao fazia nada sem armadura.
  *
  * Valores sem número exato no documento (ex.: bônus de "Golpe Preciso")
  * usam um placeholder claramente marcado - ajuste quando definir o
@@ -33,8 +33,28 @@ public class CombatEvents {
     /** PLACEHOLDER: bônus de dano do Golpe Preciso não tem valor numérico definido no documento. */
     private static final float GOLPE_PRECISO_BONUS_DAMAGE = 3.0F;
 
+    private static final String MARK_OWNER_KEY = "eclipse_hunter_mark_owner";
+    private static final String MARK_UNTIL_KEY = "eclipse_hunter_mark_until";
+    /** PLACEHOLDER: "dano adicional" da Marca do Caçador nao tem valor definido. +25% nos golpes do Caçador que marcou. */
+    private static final float MARK_DAMAGE_MULTIPLIER = 1.25F;
+    /** Mestre Caçador (descricao): +1 de dano contra sobrenaturais e +1 de eficiencia de prata. */
+    private static final float MASTER_SUPERNATURAL_BONUS = 1.0F;
+    private static final float MASTER_SILVER_BONUS = 1.0F;
+
     public static void armGolpePreciso(UUID playerId, long windowMillis) {
         GOLPE_PRECISO_WINDOW.put(playerId, System.currentTimeMillis() + windowMillis);
+    }
+
+    /** Marca {@code target} para o Caçador {@code owner} por {@code durationMillis} (usado por Marca do Caçador). */
+    public static void markTarget(LivingEntity target, UUID owner, long durationMillis) {
+        target.getPersistentData().putUUID(MARK_OWNER_KEY, owner);
+        target.getPersistentData().putLong(MARK_UNTIL_KEY, System.currentTimeMillis() + durationMillis);
+    }
+
+    private static boolean isMarkedBy(LivingEntity target, UUID owner) {
+        return target.getPersistentData().hasUUID(MARK_OWNER_KEY)
+                && owner.equals(target.getPersistentData().getUUID(MARK_OWNER_KEY))
+                && System.currentTimeMillis() < target.getPersistentData().getLong(MARK_UNTIL_KEY);
     }
 
     @SubscribeEvent
@@ -53,6 +73,12 @@ public class CombatEvents {
                 }
                 if (stats.hasUnlockedSkill("lobisomem_resistencia_bestial")) {
                     amount *= 0.75F;
+                }
+
+                // "Resistencia xN" (Pele de Ferro, Predador Alfa e as ativas Furia, Pacto, Fome de Sangue...):
+                // reducao direta de dano. Queda no void / /kill nao sao reduzidos.
+                if (event.getSource() != net.minecraft.util.DamageSource.OUT_OF_WORLD) {
+                    amount = DamageReduction.reduce(amount, player.getUUID(), stats);
                 }
 
                 event.setAmount(amount);
@@ -84,10 +110,30 @@ public class CombatEvents {
                     amount *= 1.15F; // "+15% de dano contra criaturas sobrenaturais"
                 }
 
+                boolean master = stats.hasUnlockedSkill("cacadores_mestre_cacador");
+
+                // Marca do Caçador: dano aumentado contra o alvo que este Caçador marcou
+                if (isMarkedBy(victim, player.getUUID())) {
+                    amount *= MARK_DAMAGE_MULTIPLIER;
+                }
+
+                // Mestre Caçador: +1 de dano contra sobrenaturais e +1 de eficiencia de prata (arma de prata na mao)
+                if (master && SupernaturalEntities.isSupernatural(victim)) {
+                    amount += MASTER_SUPERNATURAL_BONUS;
+                    if (player.getMainHandItem().getItem() instanceof SilverWeapon) {
+                        amount += MASTER_SILVER_BONUS;
+                    }
+                }
+
+                // Golpe Preciso: so o proximo golpe CORPO A CORPO (antes qualquer dano do jogador, ate flecha, consumia a janela)
                 Long window = GOLPE_PRECISO_WINDOW.get(player.getUUID());
-                if (window != null && System.currentTimeMillis() < window) {
-                    amount += GOLPE_PRECISO_BONUS_DAMAGE;
-                    GOLPE_PRECISO_WINDOW.remove(player.getUUID()); // consome no primeiro golpe, como descrito no documento
+                if (window != null && event.getSource().getDirectEntity() == player) {
+                    if (System.currentTimeMillis() < window) {
+                        amount += GOLPE_PRECISO_BONUS_DAMAGE;
+                        GOLPE_PRECISO_WINDOW.remove(player.getUUID()); // consome no primeiro golpe, como descrito no documento
+                    } else {
+                        GOLPE_PRECISO_WINDOW.remove(player.getUUID());
+                    }
                 }
 
                 event.setAmount(amount);

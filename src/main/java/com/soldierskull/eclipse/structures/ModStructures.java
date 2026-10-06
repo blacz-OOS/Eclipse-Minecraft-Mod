@@ -50,6 +50,35 @@ public final class ModStructures {
                     )
             );
 
+    /**
+     * Abyssal Rift - entrada para a dimensao do Abismo.
+     */
+    public static final RegistryObject<Structure<NoFeatureConfig>> ABYSSAL_RIFT =
+            STRUCTURES.register(
+                    "abyssal_rift",
+                    () -> new AbyssalRiftStructure(
+                            NoFeatureConfig.CODEC
+                    )
+            );
+
+    /* Estruturas de superficie que existiam so como .nbt e nunca geravam. */
+
+    public static final RegistryObject<Structure<NoFeatureConfig>> ABYSSAL_SHRINE =
+            STRUCTURES.register("abyssal_shrine",
+                    () -> new SurfaceTemplateStructure(NoFeatureConfig.CODEC, "abyssal_shrine"));
+
+    public static final RegistryObject<Structure<NoFeatureConfig>> WEREWOLF_HUT =
+            STRUCTURES.register("werewolf_hut",
+                    () -> new SurfaceTemplateStructure(NoFeatureConfig.CODEC, "werewolf_hut"));
+
+    public static final RegistryObject<Structure<NoFeatureConfig>> CEMETERY =
+            STRUCTURES.register("cemetery",
+                    () -> new SurfaceTemplateStructure(NoFeatureConfig.CODEC, "cemetery"));
+
+    public static final RegistryObject<Structure<NoFeatureConfig>> BLOOD_ALTAR =
+            STRUCTURES.register("blood_altar",
+                    () -> new SurfaceTemplateStructure(NoFeatureConfig.CODEC, "blood_altar"));
+
     private ModStructures() {
         // Classe utilitária.
     }

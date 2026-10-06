@@ -1,23 +1,21 @@
 package com.soldierskull.eclipse.structures;
 
 import com.mojang.serialization.Codec;
-import com.soldierskull.eclipse.Eclipse;
 
-import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MutableBoundingBox;
 import net.minecraft.util.registry.DynamicRegistries;
-import net.minecraft.util.registry.Registry;
 
+import net.minecraft.block.BlockState;
+import net.minecraft.world.IBlockReader;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.ChunkGenerator;
 import net.minecraft.world.gen.GenerationStage;
 import net.minecraft.world.gen.feature.NoFeatureConfig;
-import net.minecraft.world.gen.feature.jigsaw.JigsawManager;
 import net.minecraft.world.gen.feature.structure.AbstractVillagePiece;
 import net.minecraft.world.gen.feature.structure.Structure;
+import net.minecraft.world.gen.feature.structure.StructurePiece;
 import net.minecraft.world.gen.feature.structure.StructureStart;
-import net.minecraft.world.gen.feature.structure.VillageConfig;
 import net.minecraft.world.gen.feature.template.TemplateManager;
 
 
@@ -59,12 +57,45 @@ public class AbyssalRuinsStructure extends Structure<NoFeatureConfig> {
         return Start::new;
     }
 
-    public static class Start extends StructureStart<NoFeatureConfig> {
+    public static class Start extends CarvingStart {
 
         /**
          * Profundidade máxima da geração Jigsaw.
          */
-        private static final int MAX_DEPTH = 15;
+        /** Raiz + 2-3 trechos de poco + sala de descida + ~8 pecas de corredor/salas. */
+        private static final int DEPTH = 14;
+
+        /** Chao do Abismo aceito para a entrada: acima do mar de lava (y<=32), abaixo do teto. */
+        private static final int GROUND_MIN = 64;
+        private static final int GROUND_MAX = 100;
+        private static final int MIN_Y = 34;
+
+        /** Altura do chao achada na primeira coluna; as demais colunas procuram perto dela. */
+        private int abyssRef = Integer.MIN_VALUE;
+
+        @Override
+        protected int sampleGround(ChunkGenerator generator, int x, int z) {
+            IBlockReader column = generator.getBaseColumn(x, z);
+            boolean first = abyssRef == Integer.MIN_VALUE;
+            int top = first ? GROUND_MAX : abyssRef + MAX_SLOPE;
+            int bottom = first ? GROUND_MIN : abyssRef - MAX_SLOPE - 1;
+            BlockPos.Mutable p = new BlockPos.Mutable();
+            for (int y = top; y >= bottom; y--) {
+                p.set(x, y, z);
+                BlockState here = column.getBlockState(p);
+                if (here.isAir() || !here.getFluidState().isEmpty()) {
+                    continue;
+                }
+                p.set(x, y + 1, z);
+                if (column.getBlockState(p).isAir()) {
+                    if (first) {
+                        abyssRef = y + 1;
+                    }
+                    return y + 1;
+                }
+            }
+            return first ? Integer.MIN_VALUE : abyssRef;
+        }
 
         public Start(
                 Structure<NoFeatureConfig> structure,
@@ -84,6 +115,23 @@ public class AbyssalRuinsStructure extends Structure<NoFeatureConfig> {
             );
         }
 
+        /** Subterranea: esvazia o volume inteiro de cada peca (salas e corredores ficam ocos). */
+        @Override
+        protected boolean underground() {
+            return true;
+        }
+
+        /**
+         * Na entrada do Abismo a peca 0 e a entrada de superficie (preserva o chao e ganha
+         * fundacao). Deduzido do nome do template, pois nada do Start e salvo.
+         */
+        @Override
+        protected boolean isSurfacePiece(StructurePiece piece) {
+            return !this.pieces.isEmpty() && piece == this.pieces.get(0)
+                    && piece instanceof AbstractVillagePiece
+                    && ((AbstractVillagePiece) piece).getElement().toString().contains("entrance_surface");
+        }
+
         @Override
         public void generatePieces(
                 DynamicRegistries dynamicRegistries,
@@ -94,65 +142,10 @@ public class AbyssalRuinsStructure extends Structure<NoFeatureConfig> {
                 Biome biome,
                 NoFeatureConfig config
         ) {
-
-            /*
-             * Converte as coordenadas do chunk para coordenadas do mundo.
-             *
-             * O centro aproximado do chunk é utilizado como ponto inicial
-             * da estrutura.
-             */
-            int x = (chunkX << 4) + 8;
-            int z = (chunkZ << 4) + 8;
-
-            /*
-             * Altura inicial da Abyssal Ruins.
-             *
-             * Como a estrutura é subterrânea, usamos Y=40.
-             */
-            BlockPos startPos = new BlockPos(x, 40, z);
-
-            /*
-             * Configuração do sistema Jigsaw.
-             *
-             * TEMPLATE_POOL_REGISTRY é o nome utilizado pelas
-             * Official Mappings de Minecraft 1.16.5.
-             */
-            VillageConfig jigsawConfig = new VillageConfig(
-                    () -> dynamicRegistries
-                            .registryOrThrow(Registry.TEMPLATE_POOL_REGISTRY)
-                            .get(
-                                    new ResourceLocation(
-                                            Eclipse.MOD_ID,
-                                            "abyssal_ruins/entrance"
-                                    )
-                            ),
-                    MAX_DEPTH
-            );
-
-            /*
-             * Gera todas as peças conectadas pelo sistema Jigsaw.
-             *
-             * func_242837_a é o nome disponível nessa API/build
-             * de Minecraft 1.16.5.
-             */
-            JigsawManager.addPieces(
-                    dynamicRegistries,
-                    jigsawConfig,
-                    AbstractVillagePiece::new,
-                    generator,
-                    templateManager,
-                    startPos,
-                    this.pieces,
-                    this.random,
-                    false,
-                    false
-            );
-
-            /*
-             * Calcula a bounding box final da estrutura depois
-             * que todas as peças foram adicionadas.
-             */
-            this.calculateBoundingBox();
+            // Entrada evidente no CHAO do Abismo + poco ate as salas subterraneas.
+            this.abyssRef = Integer.MIN_VALUE;
+            this.addGroundedPieces(dynamicRegistries, generator, templateManager,
+                    chunkX, chunkZ, "abyssal_ruins/entrance_surface", DEPTH, MIN_Y);
         }
     }
 }

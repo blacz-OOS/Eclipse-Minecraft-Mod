@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "item": "eclipse:cinderite_ore"
+  },
+  "result": "eclipse:cinderite_ingot",
+  "experience": 0.9,
+  "cookingtime": 100
+}

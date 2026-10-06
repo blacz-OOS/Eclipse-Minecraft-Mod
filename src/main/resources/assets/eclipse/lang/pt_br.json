@@ -5,10 +5,11 @@
   "item.eclipse.corrupted_leather": "Couro Corrompido",
   "item.eclipse.corrupted_bone": "Osso Corrompido",
   "item.eclipse.abyss_shard": "Fragmento do Abismo",
-  "item.eclipse.blood_bowl": "Tigela de Sangue",
+  "item.eclipse.blood_bowl": "Bacia de Sangue",
   "item.eclipse.bat_wing": "Asa de Morcego",
   "block.eclipse.deadwood_log": "Tora de Madeira Morta",
   "block.eclipse.deadwood_planks": "Tábuas de Madeira Morta",
+  "block.eclipse.deadwood_sapling": "Muda de Madeira Morta",
   "block.eclipse.silver_ore": "Minério de Prata",
   "item.eclipse.ghost_spawn_egg": "Ovo de Invocação: Fantasma",
   "itemGroup.EclipseTab": "Eclipse",
@@ -91,6 +92,34 @@
   "block.eclipse.blood_altar": "Altar de Sangue",
   "block.eclipse.moon_altar": "Altar da Lua",
   "block.eclipse.moon_altar_stone": "Pedra do Altar da Lua",
+  "block.eclipse.abyssal_rift": "Fenda Abissal",
+  "block.eclipse.tenebrium_ore": "Minério de Tenebrium",
+  "item.eclipse.tenebrium_ore": "Minério de Tenebrium",
+  "item.eclipse.raw_tenebrium": "Tenebrium Bruto",
+  "item.eclipse.tenebrium_ingot": "Lingote de Tenebrium",
+  "block.eclipse.cinderite_ore": "Minério de Cinderite",
+  "item.eclipse.cinderite_ore": "Minério de Cinderite",
+  "item.eclipse.raw_cinderite": "Cinderite Bruta",
+  "item.eclipse.cinderite_ingot": "Lingote de Cinderite",
+  "block.eclipse.aetherite_ore": "Minério de Aetherite",
+  "item.eclipse.aetherite_ore": "Minério de Aetherite",
+  "item.eclipse.raw_aetherite": "Aetherite Bruta",
+  "item.eclipse.aetherite_ingot": "Lingote de Aetherite",
+  "block.eclipse.lunar_ore": "Minério Lunar",
+  "item.eclipse.lunar_ore": "Minério Lunar",
+  "item.eclipse.raw_lunar": "Lunar Bruto",
+  "item.eclipse.lunar_ingot": "Lingote Lunar",
+  "block.eclipse.florium_ore": "Minério de Florium",
+  "item.eclipse.florium_ore": "Minério de Florium",
+  "item.eclipse.raw_florium": "Florium Bruto",
+  "item.eclipse.florium_ingot": "Lingote de Florium",
+  "block.eclipse.espectum_ore": "Minério de Espectum",
+  "item.eclipse.espectum_ore": "Minério de Espectum",
+  "item.eclipse.raw_espectum": "Espectum Bruto",
+  "item.eclipse.espectum_ingot": "Lingote de Espectum",
+  "block.eclipse.ruby_ore": "Minério de Rubi",
+  "item.eclipse.ruby_ore": "Minério de Rubi",
+  "item.eclipse.ruby": "Rubi",
   "block.eclipse.abyss_altar_core": "Núcleo do Altar do Abismo",
   "block.eclipse.abyssal_pillar": "Pilar Abissal",
   "block.eclipse.abyssal_rune": "Runa Abissal",
@@ -150,6 +179,7 @@
   "skill.eclipse.requires": "Requer",
   "skill.eclipse.unknown_prerequisite": "Desconhecido: %s",
   "skill.eclipse.prerequisite_locked": "(falta)",
+  "skill.eclipse.prerequisite_unlocked": "(desbloqueada)",
   "skill.eclipse.cooldown": "Recarga",
   "skill.eclipse.energy": "Energia",
   "skill.eclipse.on_cooldown": "Em cooldown",
@@ -369,7 +399,7 @@
   "skill.eclipse.vampiro_forma_de_nevoa.description": "Por 5s, atravessa blocos e criaturas, não recebe dano e causa 2,5 de dano a cada mob atravessado.",
 
   "skill.eclipse.vampiro_regeneracao_superior.name": "Regeneração Superior",
-  "skill.eclipse.vampiro_regeneracao_superior.description": "Dobra novamente a cura da Garrafa de Sangue Vampírico. A condição de fome cheia ainda não foi implementada.",
+  "skill.eclipse.vampiro_regeneracao_superior.description": "Dobra novamente a cura da Garrafa de Sangue Vampírico (4x no total). A condição de fome cheia ainda não foi implementada.",
 
   "skill.eclipse.vampiro_hipnose.name": "Hipnose",
   "skill.eclipse.vampiro_hipnose.description": "Humanoides próximos recebem Lentidão II e Fraqueza I por 5s. Durante esse período, o dano do jogador é multiplicado por 2.",
@@ -385,7 +415,7 @@
 
 
   "skill.eclipse.lobisomem_instinto_bestial.name": "Instinto Bestial",
-  "skill.eclipse.lobisomem_instinto_bestial.description": "Permite perceber criaturas próximas. O efeito ainda não está implementado e necessita de renderização.",
+  "skill.eclipse.lobisomem_instinto_bestial.description": "Permite perceber criaturas próximas: uma marca sobre cada uma em até 16 blocos, através de paredes. Vermelha para hostis, verde para as demais. Só você vê.",
 
   "skill.eclipse.lobisomem_garras_bestiais.name": "Garras Bestiais",
   "skill.eclipse.lobisomem_garras_bestiais.description": "Aumenta o dano de ataques corpo a corpo em 0,5.",
@@ -421,7 +451,7 @@
   "skill.eclipse.lobisomem_furia_lunar.description": "À noite, aplica um multiplicador de dano, velocidade e resistência de acordo com a fase lunar, de 2x na Lua Cheia a 0,5x na Lua Nova. A duração ainda não foi definida.",
 
   "skill.eclipse.lobisomem_pele_de_ferro.name": "Pele de Ferro",
-  "skill.eclipse.lobisomem_pele_de_ferro.description": "Aumenta a resistência em 2,5x.",
+  "skill.eclipse.lobisomem_pele_de_ferro.description": "Aumenta a resistência em 2,5x, reduzindo o dano recebido para 40%.",
 
   "skill.eclipse.lobisomem_predador_alfa.name": "Predador Alfa",
   "skill.eclipse.lobisomem_predador_alfa.description": "Concede dano 3x, velocidade 2x e resistência 2x. Os sentidos e o bônus contra criaturas mais fracas ainda não foram implementados.",
@@ -449,10 +479,10 @@
   "skill.eclipse.cacadores_preparacao_alquimica.description": "Concede 3 Águas Bentas ao desbloquear. A receita de Água Benta permanece disponível para fabricação.",
 
   "skill.eclipse.cacadores_marca_do_cacador.name": "Marca do Caçador",
-  "skill.eclipse.cacadores_marca_do_cacador.description": "Marca o alvo mirado, aplicando Fraqueza I e Lentidão I por 30s. O ícone visual e o dano adicional ainda não foram implementados.",
+  "skill.eclipse.cacadores_marca_do_cacador.description": "Marca o alvo mirado, aplicando Fraqueza I e Lentidão I por 30s e deixando-o brilhante. Seus golpes causam +25% de dano no alvo marcado.",
 
   "skill.eclipse.cacadores_armadilha_de_prata.name": "Armadilha de Prata",
-  "skill.eclipse.cacadores_armadilha_de_prata.description": "Utiliza a mesma base da Armadilha de Caçador. O dano extra e os efeitos específicos ainda não foram definidos.",
+  "skill.eclipse.cacadores_armadilha_de_prata.description": "Utiliza a mesma base da Armadilha de Caçador, mas aplica Lentidão extrema por 10s, Fraqueza II e 3 corações de dano de prata.",
 
   "skill.eclipse.cacadores_conhecimento_anatomico.name": "Conhecimento Anatômico",
   "skill.eclipse.cacadores_conhecimento_anatomico.description": "Aumenta o dano contra criaturas sobrenaturais em 15%.",
@@ -464,23 +494,23 @@
   "skill.eclipse.cacadores_ritual_de_contencao.description": "Afeta criaturas sobrenaturais em um raio de 5 blocos, aplicando Lentidão II e Fraqueza I por 10s.",
 
   "skill.eclipse.cacadores_mestre_cacador.name": "Mestre Caçador",
-  "skill.eclipse.cacadores_mestre_cacador.description": "Concede +1 de dano contra sobrenaturais, +1 de eficiência de prata e faz as marcas durarem 2x mais. Alguns efeitos ainda não foram implementados.",
+  "skill.eclipse.cacadores_mestre_cacador.description": "Concede +1 de dano contra sobrenaturais, +1 de eficiência de prata (armas de prata) e faz as marcas durarem 2x mais.",
 
   "skill.eclipse.cacadores_arsenal_do_exterminador.name": "Arsenal do Exterminador",
   "skill.eclipse.cacadores_arsenal_do_exterminador.description": "Por 30s, concede Força IV e Resistência III. Os bônus adicionais de prata, munição e dano contra sobrenaturais ainda não foram implementados.",
 
 
   "skill.eclipse.cultistas_conhecimento_proibido.name": "Conhecimento Proibido",
-  "skill.eclipse.cultistas_conhecimento_proibido.description": "Permite interagir com conteúdo oculto. O efeito ainda não foi implementado.",
+  "skill.eclipse.cultistas_conhecimento_proibido.description": "Ao mirar uma criatura sobrenatural a até 16 blocos, revela seu nome, rank e origem.",
 
   "skill.eclipse.cultistas_marca_do_culto.name": "Marca do Culto",
-  "skill.eclipse.cultistas_marca_do_culto.description": "Reconhece símbolos, locais e estruturas do culto. O efeito ainda não foi implementado.",
+  "skill.eclipse.cultistas_marca_do_culto.description": "Criaturas abissais deixam de escolher você como alvo, a menos que você as tenha ferido.",
 
   "skill.eclipse.cultistas_sussurros_do_abismo.name": "Sussurros do Abismo",
-  "skill.eclipse.cultistas_sussurros_do_abismo.description": "Permite perceber sinais do Abismo. O efeito ainda não foi implementado.",
+  "skill.eclipse.cultistas_sussurros_do_abismo.description": "Custa 3 de Corrupção. Faz brilhar por 10s as criaturas sobrenaturais em até 24 blocos.",
 
   "skill.eclipse.cultistas_pequeno_ritual.name": "Pequeno Ritual",
-  "skill.eclipse.cultistas_pequeno_ritual.description": "Concede um benefício temporário genérico. O efeito ainda não foi implementado.",
+  "skill.eclipse.cultistas_pequeno_ritual.description": "Custa 5 de Corrupção. Cura 3 corações e concede Regeneração I por 10s.",
 
   "skill.eclipse.cultistas_sacrificio.name": "Sacrifício",
   "skill.eclipse.cultistas_sacrificio.description": "Sacrifica 5 de vida para recuperar 100% da Energia Abissal ou Corrupção.",
@@ -489,22 +519,22 @@
   "skill.eclipse.cultistas_corrupcao_controlada.description": "Aumenta permanentemente o máximo de Energia Abissal ou Corrupção em 10.",
 
   "skill.eclipse.cultistas_ritual_de_invocacao.name": "Ritual de Invocação",
-  "skill.eclipse.cultistas_ritual_de_invocacao.description": "Custa 15 de Corrupção e invoca 3 zumbis fortalecidos por 15s, com 1,5x de vida e imunidade ao sol. Eles continuam hostis ao jogador.",
+  "skill.eclipse.cultistas_ritual_de_invocacao.description": "Custa 15 de Corrupção e invoca 3 zumbis aliados fortalecidos por 15s, com 1,5x de vida e imunidade ao sol. Eles não atacam você e lutam contra os hostis próximos.",
 
   "skill.eclipse.cultistas_pacto_abissal.name": "Pacto Abissal",
   "skill.eclipse.cultistas_pacto_abissal.description": "Custa 5 de Corrupção e concede dano, velocidade e resistência 3x por 20s.",
 
   "skill.eclipse.cultistas_ritual_maior.name": "Ritual Maior",
-  "skill.eclipse.cultistas_ritual_maior.description": "Um ritual de área mais poderoso. O efeito ainda não foi implementado.",
+  "skill.eclipse.cultistas_ritual_maior.description": "Custa 20 de Corrupção. Cura 5 corações e concede Regeneração II, Força I e Resistência I por 15s a todos os jogadores em até 8 blocos, incluindo você.",
 
   "skill.eclipse.cultistas_olho_do_abismo.name": "Olho do Abismo",
-  "skill.eclipse.cultistas_olho_do_abismo.description": "Permite perceber entidades, corrupção e fenômenos abissais. O efeito ainda não foi implementado.",
+  "skill.eclipse.cultistas_olho_do_abismo.description": "Concede Visão Noturna permanente e marca, através de paredes, as criaturas sobrenaturais em até 32 blocos.",
 
   "skill.eclipse.cultistas_invocacao_superior.name": "Invocação Superior",
-  "skill.eclipse.cultistas_invocacao_superior.description": "Custa 45 de Corrupção e invoca 2 Golems de Ferro por 10s. A IA aliada ainda não foi implementada.",
+  "skill.eclipse.cultistas_invocacao_superior.description": "Custa 45 de Corrupção e invoca 2 Golems de Ferro aliados por 10s. Eles não atacam você e lutam contra os hostis próximos.",
 
   "skill.eclipse.cultistas_voz_do_abismo.name": "Voz do Abismo",
-  "skill.eclipse.cultistas_voz_do_abismo.description": "Manipula criaturas e fenômenos do Abismo. O efeito ainda não foi implementado.",
+  "skill.eclipse.cultistas_voz_do_abismo.description": "Custa 30 de Corrupção. Criaturas abissais (que não sejam chefes) em até 16 blocos obedecem você por 15s: não te atacam e lutam contra os hostis próximos.",
 
   "skill.eclipse.cultistas_ritual_do_eclipse.name": "Ritual do Eclipse",
   "skill.eclipse.cultistas_ritual_do_eclipse.description": "Consome a Essência do Eclipse na mão e toda a Corrupção para iniciar o Eclipse Global, forçando uma tempestade e mantendo o mundo à noite por 15 minutos."

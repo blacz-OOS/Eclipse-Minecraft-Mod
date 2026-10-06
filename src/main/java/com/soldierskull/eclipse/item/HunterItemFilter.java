@@ -41,7 +41,7 @@ public final class HunterItemFilter {
             // HUNTER_JOURNAL foi removido (unificado no ECLIPSE_GRIMOIRE) - o
             // Badge agora aceita o grimório único em vez do diário exclusivo.
             hunterItems.add(ModItems.ECLIPSE_GRIMOIRE.get());
-            hunterItems.add(ModBlocks.SILVER_ORE_ITEM.get());
+            hunterItems.add(com.soldierskull.eclipse.block.ModOres.SILVER.oreItem.get());
         }
         return hunterItems;
     }

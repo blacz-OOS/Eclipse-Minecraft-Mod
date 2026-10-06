@@ -9,6 +9,7 @@
   "item.eclipse.bat_wing": "Bat Wing",
   "block.eclipse.deadwood_log": "Deadwood Log",
   "block.eclipse.deadwood_planks": "Deadwood Planks",
+  "block.eclipse.deadwood_sapling": "Deadwood Sapling",
   "block.eclipse.silver_ore": "Silver Ore",
   "item.eclipse.ghost_spawn_egg": "Ghost Spawn Egg",
   "itemGroup.EclipseTab": "Eclipse",
@@ -91,6 +92,34 @@
   "block.eclipse.blood_altar": "Blood Altar",
   "block.eclipse.moon_altar": "Moon Altar",
   "block.eclipse.moon_altar_stone": "Moon Altar Stone",
+  "block.eclipse.abyssal_rift": "Abyssal Rift",
+  "block.eclipse.tenebrium_ore": "Tenebrium Ore",
+  "item.eclipse.tenebrium_ore": "Tenebrium Ore",
+  "item.eclipse.raw_tenebrium": "Raw Tenebrium",
+  "item.eclipse.tenebrium_ingot": "Tenebrium Ingot",
+  "block.eclipse.cinderite_ore": "Cinderite Ore",
+  "item.eclipse.cinderite_ore": "Cinderite Ore",
+  "item.eclipse.raw_cinderite": "Raw Cinderite",
+  "item.eclipse.cinderite_ingot": "Cinderite Ingot",
+  "block.eclipse.aetherite_ore": "Aetherite Ore",
+  "item.eclipse.aetherite_ore": "Aetherite Ore",
+  "item.eclipse.raw_aetherite": "Raw Aetherite",
+  "item.eclipse.aetherite_ingot": "Aetherite Ingot",
+  "block.eclipse.lunar_ore": "Lunar Ore",
+  "item.eclipse.lunar_ore": "Lunar Ore",
+  "item.eclipse.raw_lunar": "Raw Lunar",
+  "item.eclipse.lunar_ingot": "Lunar Ingot",
+  "block.eclipse.florium_ore": "Florium Ore",
+  "item.eclipse.florium_ore": "Florium Ore",
+  "item.eclipse.raw_florium": "Raw Florium",
+  "item.eclipse.florium_ingot": "Florium Ingot",
+  "block.eclipse.espectum_ore": "Espectum Ore",
+  "item.eclipse.espectum_ore": "Espectum Ore",
+  "item.eclipse.raw_espectum": "Raw Espectum",
+  "item.eclipse.espectum_ingot": "Espectum Ingot",
+  "block.eclipse.ruby_ore": "Ruby Ore",
+  "item.eclipse.ruby_ore": "Ruby Ore",
+  "item.eclipse.ruby": "Ruby",
   "block.eclipse.abyss_altar_core": "Abyss Altar Core",
   "block.eclipse.abyssal_pillar": "Abyssal Pillar",
   "block.eclipse.abyssal_rune": "Abyssal Rune",
@@ -148,6 +177,7 @@
   "skill.eclipse.requires": "Requires",
   "skill.eclipse.unknown_prerequisite": "Unknown: %s",
   "skill.eclipse.prerequisite_locked": "(prerequisite)",
+  "skill.eclipse.prerequisite_unlocked": "(unlocked)",
   "skill.eclipse.cooldown": "Cooldown",
   "skill.eclipse.energy": "Energy",
   "skill.eclipse.on_cooldown": "In cooldown",
@@ -363,7 +393,7 @@
   "skill.eclipse.vampiro_forma_de_nevoa.description": "For 5s, you can pass through blocks and creatures, take no damage, and deal 2.5 damage to each mob you pass through.",
 
   "skill.eclipse.vampiro_regeneracao_superior.name": "Superior Regeneration",
-  "skill.eclipse.vampiro_regeneracao_superior.description": "Doubles the healing of the Vampire Blood Bottle again. The full hunger condition is not yet implemented.",
+  "skill.eclipse.vampiro_regeneracao_superior.description": "Doubles the healing of the Vampire Blood Bottle again (4x in total). The full hunger condition is not yet implemented.",
 
   "skill.eclipse.vampiro_hipnose.name": "Hypnosis",
   "skill.eclipse.vampiro_hipnose.description": "Nearby humanoids receive Slowness II and Weakness I for 5s. During this time, player damage is multiplied by 2.",
@@ -379,7 +409,7 @@
 
 
   "skill.eclipse.lobisomem_instinto_bestial.name": "Beast Instinct",
-  "skill.eclipse.lobisomem_instinto_bestial.description": "Allows you to perceive nearby creatures. The effect is not yet implemented and requires rendering.",
+  "skill.eclipse.lobisomem_instinto_bestial.description": "Allows you to perceive nearby creatures: a marker above each one within 16 blocks, through walls. Red for hostile, green for the rest. Only you can see it.",
 
   "skill.eclipse.lobisomem_garras_bestiais.name": "Bestial Claws",
   "skill.eclipse.lobisomem_garras_bestiais.description": "Increases melee attack damage by 0.5.",
@@ -415,7 +445,7 @@
   "skill.eclipse.lobisomem_furia_lunar.description": "At night, applies a damage, speed and resistance multiplier based on the moon phase, from 2x during the Full Moon to 0.5x during the New Moon. Duration is not yet defined.",
 
   "skill.eclipse.lobisomem_pele_de_ferro.name": "Iron Skin",
-  "skill.eclipse.lobisomem_pele_de_ferro.description": "Increases resistance by 2.5x.",
+  "skill.eclipse.lobisomem_pele_de_ferro.description": "Increases resistance by 2.5x, reducing damage taken to 40%.",
 
   "skill.eclipse.lobisomem_predador_alfa.name": "Alpha Predator",
   "skill.eclipse.lobisomem_predador_alfa.description": "Grants 3x damage, 2x speed and 2x resistance. Enhanced senses and bonuses against weaker creatures are not yet implemented.",
@@ -443,10 +473,10 @@
   "skill.eclipse.cacadores_preparacao_alquimica.description": "Grants 3 Holy Waters when unlocked. The Holy Water recipe remains available for crafting.",
 
   "skill.eclipse.cacadores_marca_do_cacador.name": "Hunter's Mark",
-  "skill.eclipse.cacadores_marca_do_cacador.description": "Marks the aimed target, applying Weakness I and Slowness I for 30s. The visual icon and additional damage are not yet implemented.",
+  "skill.eclipse.cacadores_marca_do_cacador.description": "Marks the aimed target, applying Weakness I and Slowness I for 30s and making it glow. Your strikes deal +25% damage to the marked target.",
 
   "skill.eclipse.cacadores_armadilha_de_prata.name": "Silver Trap",
-  "skill.eclipse.cacadores_armadilha_de_prata.description": "Uses the same base as Hunter's Trap. Extra damage and specific effects have not yet been defined.",
+  "skill.eclipse.cacadores_armadilha_de_prata.description": "Uses the same base as Hunter's Trap, but applies extreme Slowness for 10s, Weakness II and 3 hearts of silver damage.",
 
   "skill.eclipse.cacadores_conhecimento_anatomico.name": "Anatomical Knowledge",
   "skill.eclipse.cacadores_conhecimento_anatomico.description": "Increases damage against supernatural creatures by 15%.",
@@ -458,23 +488,23 @@
   "skill.eclipse.cacadores_ritual_de_contencao.description": "Affects supernatural creatures within a 5-block radius, applying Slowness II and Weakness I for 10s.",
 
   "skill.eclipse.cacadores_mestre_cacador.name": "Master Hunter",
-  "skill.eclipse.cacadores_mestre_cacador.description": "Grants +1 damage against supernatural creatures, +1 silver efficiency and makes marks last 2x longer. Some effects are not yet implemented.",
+  "skill.eclipse.cacadores_mestre_cacador.description": "Grants +1 damage against supernatural creatures, +1 silver efficiency (silver weapons) and makes marks last 2x longer.",
 
   "skill.eclipse.cacadores_arsenal_do_exterminador.name": "Exterminator's Arsenal",
   "skill.eclipse.cacadores_arsenal_do_exterminador.description": "For 30s, grants Strength IV and Resistance III. Additional bonuses for silver, ammunition and supernatural damage are not yet implemented.",
 
 
   "skill.eclipse.cultistas_conhecimento_proibido.name": "Forbidden Knowledge",
-  "skill.eclipse.cultistas_conhecimento_proibido.description": "Allows interaction with hidden content. The effect is not yet implemented.",
+  "skill.eclipse.cultistas_conhecimento_proibido.description": "When aiming at a supernatural creature within 16 blocks, reveals its name, rank and origin.",
 
   "skill.eclipse.cultistas_marca_do_culto.name": "Cult Mark",
-  "skill.eclipse.cultistas_marca_do_culto.description": "Recognizes cult symbols, locations and structures. The effect is not yet implemented.",
+  "skill.eclipse.cultistas_marca_do_culto.description": "Abyssal creatures stop choosing you as a target, unless you have hurt them.",
 
   "skill.eclipse.cultistas_sussurros_do_abismo.name": "Whispers of the Abyss",
-  "skill.eclipse.cultistas_sussurros_do_abismo.description": "Allows you to perceive signs of the Abyss. The effect is not yet implemented.",
+  "skill.eclipse.cultistas_sussurros_do_abismo.description": "Costs 3 Corruption. Makes supernatural creatures within 24 blocks glow for 10s.",
 
   "skill.eclipse.cultistas_pequeno_ritual.name": "Minor Ritual",
-  "skill.eclipse.cultistas_pequeno_ritual.description": "Grants a generic temporary benefit. The effect is not yet implemented.",
+  "skill.eclipse.cultistas_pequeno_ritual.description": "Costs 5 Corruption. Heals 3 hearts and grants Regeneration I for 10s.",
 
   "skill.eclipse.cultistas_sacrificio.name": "Sacrifice",
   "skill.eclipse.cultistas_sacrificio.description": "Sacrifices 5 health to restore 100% of Abyssal Energy or Corruption.",
@@ -483,22 +513,22 @@
   "skill.eclipse.cultistas_corrupcao_controlada.description": "Permanently increases the maximum Abyssal Energy or Corruption by 10.",
 
   "skill.eclipse.cultistas_ritual_de_invocacao.name": "Summoning Ritual",
-  "skill.eclipse.cultistas_ritual_de_invocacao.description": "Costs 15 Corruption and summons 3 empowered zombies for 15s, with 1.5x health and immunity to sunlight. They remain hostile to the player.",
+  "skill.eclipse.cultistas_ritual_de_invocacao.description": "Costs 15 Corruption and summons 3 empowered allied zombies for 15s, with 1.5x health and immunity to sunlight. They do not attack you and fight nearby hostiles.",
 
   "skill.eclipse.cultistas_pacto_abissal.name": "Abyssal Pact",
   "skill.eclipse.cultistas_pacto_abissal.description": "Costs 5 Corruption and grants 3x damage, speed and resistance for 20s.",
 
   "skill.eclipse.cultistas_ritual_maior.name": "Greater Ritual",
-  "skill.eclipse.cultistas_ritual_maior.description": "A more powerful area ritual. The effect is not yet implemented.",
+  "skill.eclipse.cultistas_ritual_maior.description": "Costs 20 Corruption. Heals 5 hearts and grants Regeneration II, Strength I and Resistance I for 15s to all players within 8 blocks, including you.",
 
   "skill.eclipse.cultistas_olho_do_abismo.name": "Eye of the Abyss",
-  "skill.eclipse.cultistas_olho_do_abismo.description": "Allows you to perceive entities, corruption and abyssal phenomena. The effect is not yet implemented.",
+  "skill.eclipse.cultistas_olho_do_abismo.description": "Grants permanent Night Vision and marks supernatural creatures within 32 blocks, through walls.",
 
   "skill.eclipse.cultistas_invocacao_superior.name": "Superior Summoning",
-  "skill.eclipse.cultistas_invocacao_superior.description": "Costs 45 Corruption and summons 2 Iron Golems for 10s. Allied AI is not yet implemented.",
+  "skill.eclipse.cultistas_invocacao_superior.description": "Costs 45 Corruption and summons 2 allied Iron Golems for 10s. They do not attack you and fight nearby hostiles.",
 
   "skill.eclipse.cultistas_voz_do_abismo.name": "Voice of the Abyss",
-  "skill.eclipse.cultistas_voz_do_abismo.description": "Manipulates creatures and phenomena of the Abyss. The effect is not yet implemented.",
+  "skill.eclipse.cultistas_voz_do_abismo.description": "Costs 30 Corruption. Abyssal creatures (non-boss) within 16 blocks obey you for 15s: they do not attack you and fight nearby hostiles.",
 
   "skill.eclipse.cultistas_ritual_do_eclipse.name": "Ritual of the Eclipse",
   "skill.eclipse.cultistas_ritual_do_eclipse.description": "Consumes the Eclipse Essence in your hand and all Corruption to trigger the Global Eclipse, forcing a storm and keeping the world at night for 15 minutes."

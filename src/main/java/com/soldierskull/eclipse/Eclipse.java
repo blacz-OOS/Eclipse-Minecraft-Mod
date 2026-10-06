@@ -60,6 +60,7 @@ public class Eclipse {
         // Registro dos conteúdos
         ModItems.register(eventBus);
         ModBlocks.register(eventBus);
+        com.soldierskull.eclipse.block.ModOres.register(eventBus);
         ModTileEntities.register(eventBus);
         ModContainers.register(eventBus);
         GhostSounds.register(eventBus);
@@ -77,6 +78,10 @@ public class Eclipse {
         MinecraftForge.EVENT_BUS.addListener(
                 com.soldierskull.eclipse.structures.StructureRegistryHandler::onBiomeLoad
         );
+
+        // Geracao de minerios (prata, rubi, tenebrium, etc.)
+        eventBus.addListener(com.soldierskull.eclipse.world.OreGeneration::onCommonSetup);
+        MinecraftForge.EVENT_BUS.addListener(com.soldierskull.eclipse.world.OreGeneration::onBiomeLoad);
 
         MinecraftForge.EVENT_BUS.addListener(
                 com.soldierskull.eclipse.entity.supernatural.spawn.OverworldSpawnHandler::onBiomeLoad
@@ -158,6 +163,11 @@ public class Eclipse {
         );
 
         RenderTypeLookup.setRenderLayer(
+                ModBlocks.DEADWOOD_SAPLING.get(),
+                RenderType.cutout()
+        );
+
+        RenderTypeLookup.setRenderLayer(
                 ModBlocks.ABYSS_ALTAR_CORE.get(),
                 RenderType.cutout()
         );
@@ -180,6 +190,11 @@ public class Eclipse {
         RenderTypeLookup.setRenderLayer(
                 ModBlocks.BLOOD_CHALK.get(),
                 RenderType.cutout()
+        );
+
+        RenderTypeLookup.setRenderLayer(
+                ModBlocks.ABYSSAL_RIFT.get(),
+                RenderType.translucent()
         );
 
         // Ghost

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "item": "eclipse:silver"
+  },
+  "result": "eclipse:pure_silver",
+  "experience": 1.0,
+  "cookingtime": 100
+}

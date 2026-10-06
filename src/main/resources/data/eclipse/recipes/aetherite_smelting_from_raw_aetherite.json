@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "eclipse:raw_aetherite"
+  },
+  "result": "eclipse:aetherite_ingot",
+  "experience": 0.9,
+  "cookingtime": 200
+}

@@ -25,6 +25,17 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.RegistryObject;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
+import net.minecraft.block.SaplingBlock;
+import net.minecraft.block.SoundType;
+
+import net.minecraftforge.fml.RegistryObject;
+
+import com.soldierskull.eclipse.world.tree.DeadwoodTree;
+
+
 
 public class ModBlocks {
     public static final DeferredRegister<Block> BLOCKS;
@@ -33,12 +44,11 @@ public class ModBlocks {
     public static final RegistryObject<Item> DEADWOOD_LOG_ITEM;
     public static final RegistryObject<Block> DEADWOOD_PLANKS;
     public static final RegistryObject<Item> DEADWOOD_PLANKS_ITEM;
-    public static final RegistryObject<Block> SILVER_ORE;
-    public static final RegistryObject<Item> SILVER_ORE_ITEM;
     public static final RegistryObject<Block> ABYSS_CRYSTAL;
     public static final RegistryObject<Item> ABYSS_CRYSTAL_ITEM;
     public static final RegistryObject<Block> CHARGED_ABYSS_CRYSTAL;
     public static final RegistryObject<Item> CHARGED_ABYSS_CRYSTAL_ITEM;
+    // SILVER_ORE foi movido para ModOres (mesma logica dos demais minerios).
     public static final RegistryObject<Block> ALTAR;
     public static final RegistryObject<Item> ALTAR_ITEM;
     public static final RegistryObject<Block> RITUAL_CHALK;
@@ -60,6 +70,8 @@ public class ModBlocks {
     public static final RegistryObject<Block> ABYSSAL_RUIN_FOUNDATION;
     public static final RegistryObject<Item> ABYSSAL_RUIN_FOUNDATION_ITEM;
     public static final RegistryObject<Block> TRAP;
+    public static final RegistryObject<Block> ABYSSAL_RIFT;
+    public static final RegistryObject<Block> DEADWOOD_SAPLING;
 
     public ModBlocks() {
     }
@@ -76,8 +88,9 @@ public class ModBlocks {
         DEADWOOD_LOG_ITEM = ITEMS.register("deadwood_log", () -> new BlockItem((Block)DEADWOOD_LOG.get(), (new Item.Properties()).tab(ModItemGroup.ECLIPSE_GROUP)));
         DEADWOOD_PLANKS = BLOCKS.register("deadwood_planks", () -> new Block(Properties.of(Material.WOOD).strength(1.8F).sound(SoundType.WOOD).harvestTool(ToolType.AXE)));
         DEADWOOD_PLANKS_ITEM = ITEMS.register("deadwood_planks", () -> new BlockItem((Block)DEADWOOD_PLANKS.get(), (new Item.Properties()).tab(ModItemGroup.ECLIPSE_GROUP)));
-        SILVER_ORE = BLOCKS.register ("silver_ore", () -> new Block(Properties.of(Material.STONE).strength(2.5F).sound(SoundType.STONE).harvestTool(ToolType.PICKAXE)));
-        SILVER_ORE_ITEM = ITEMS.register("silver_ore", () -> new BlockItem((Block)SILVER_ORE.get(), (new Item.Properties()).tab(ModItemGroup.ECLIPSE_GROUP)));
+        DEADWOOD_SAPLING = BLOCKS.register("deadwood_sapling", () -> new SaplingBlock(new DeadwoodTree(), AbstractBlock.Properties.of(Material.PLANT).noCollission().randomTicks().instabreak().sound(SoundType.GRASS)));
+
+
 
         // Cristal do Abismo (semelhante a ametista - confirmado): forma de
         // cluster, nao solido, gruda na face clicada. Sem funcao de
@@ -164,6 +177,11 @@ public class ModBlocks {
         // HunterTrapItem (que chama TrapRegistry.place()).
         TRAP = BLOCKS.register("trap", () -> new TrapBlock(
                 Properties.of(Material.METAL).strength(1.0F).sound(SoundType.METAL).noOcclusion().harvestTool(ToolType.PICKAXE)));
+
+        // Plano do Abyssal Rift: atravessavel, indestrutivel, sem item (so nasce com a estrutura).
+        ABYSSAL_RIFT = BLOCKS.register("abyssal_rift", () -> new AbyssalRiftBlock(
+                Properties.of(Material.PORTAL).noCollission().noOcclusion().strength(-1.0F, 3600000.0F)
+                        .noDrops().lightLevel(state -> 11).sound(SoundType.GLASS)));
 
     }
 }

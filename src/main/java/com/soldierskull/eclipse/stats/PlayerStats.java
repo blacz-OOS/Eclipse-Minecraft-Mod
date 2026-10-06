@@ -30,7 +30,7 @@ public class PlayerStats {
 
     private int level = 1;
     private int currentXp = 0;
-    private int maxXp = 100;
+    private int maxXp = StatBalance.getMaxXpForLevel(1);
     private int pointsToDistribute = 0;
 
     private final EnumMap<AttributeType, Integer> attributes = new EnumMap<>(AttributeType.class);
@@ -165,7 +165,7 @@ public class PlayerStats {
             this.currentXp -= this.maxXp;
             this.level++;
             this.pointsToDistribute += 3;
-            this.maxXp = (int) (this.maxXp * 1.5D);
+            this.maxXp = StatBalance.getMaxXpForLevel(this.level);
         }
     }
 
@@ -182,6 +182,7 @@ public class PlayerStats {
     /** Diretamente define o nível (mínimo 1). Usado por comandos. */
     public void setLevel(int level) {
         this.level = Math.max(1, level);
+        this.maxXp = StatBalance.getMaxXpForLevel(this.level);
     }
 
     public void addLevel(int amount) {
@@ -801,7 +802,9 @@ public class PlayerStats {
     public void loadFromNbt(CompoundNBT nbt) {
         this.level = nbt.getInt("Level");
         this.currentXp = nbt.getInt("Xp");
-        this.maxXp = nbt.getInt("MaxXp");
+        // Recalculado a partir do nivel (ignora o "MaxXp" salvo) para que saves antigos
+        // passem a usar a curva nova sem multiplicar de novo a cada carregamento.
+        this.maxXp = StatBalance.getMaxXpForLevel(this.level);
         this.pointsToDistribute = nbt.getInt("Points");
         this.attributes.clear();
         for (AttributeType type : AttributeType.values()) {

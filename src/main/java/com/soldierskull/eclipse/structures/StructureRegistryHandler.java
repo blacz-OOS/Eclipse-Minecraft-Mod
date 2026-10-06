@@ -6,6 +6,7 @@ import com.soldierskull.eclipse.Eclipse;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.util.registry.WorldGenRegistries;
+import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.ChunkGenerator;
 import net.minecraft.world.gen.feature.NoFeatureConfig;
 import net.minecraft.world.gen.feature.StructureFeature;
@@ -60,6 +61,87 @@ public final class StructureRegistryHandler {
     private static final int SPACING_HUNTER_CAMP = 20;
     private static final int SEPARATION_HUNTER_CAMP = 8;
     private static final int SALT_HUNTER_CAMP = 984712370;
+
+    /** Abyssal Rift: entrada do Abismo, rara mas encontravel. */
+    private static final int SPACING_ABYSSAL_RIFT = 32;
+    private static final int SEPARATION_ABYSSAL_RIFT = 10;
+    private static final int SALT_ABYSSAL_RIFT = 984712371;
+
+    /** Categorias de bioma onde o Rift NAO nasce (agua, bordas e outras dimensoes). */
+    private static final Set<Biome.Category> ABYSSAL_RIFT_EXCLUDED_CATEGORIES =
+            new HashSet<>(Arrays.asList(
+                    Biome.Category.NONE,
+                    Biome.Category.OCEAN,
+                    Biome.Category.RIVER,
+                    Biome.Category.BEACH,
+                    Biome.Category.MUSHROOM,
+                    Biome.Category.NETHER,
+                    Biome.Category.THEEND
+            ));
+
+    /** StructureFeature configurada do Abyssal Rift. */
+    public static StructureFeature<
+            NoFeatureConfig,
+            ? extends Structure<NoFeatureConfig>
+            > CONFIGURED_ABYSSAL_RIFT;
+
+    /**
+     * Estruturas de superficie de peca unica que antes existiam so como .nbt
+     * (abyssal_shrine, werewolf_hut, cemetery, blood_altar). Todas raras
+     * (espacamento 32 / separacao 10), cada uma com salt proprio e biomas
+     * tematicos. Para adicionar outra: registre em ModStructures, crie o
+     * template_pool e acrescente uma linha aqui.
+     */
+    private static final class ExtraStructure {
+        final String name;
+        final net.minecraftforge.fml.RegistryObject<Structure<NoFeatureConfig>> structure;
+        final StructureSeparationSettings spacing;
+        final Set<Biome.Category> categories;
+        final Set<ResourceLocation> biomes;
+        StructureFeature<NoFeatureConfig, ? extends Structure<NoFeatureConfig>> configured;
+
+        ExtraStructure(String name,
+                       net.minecraftforge.fml.RegistryObject<Structure<NoFeatureConfig>> structure,
+                       int salt, Set<Biome.Category> categories, Set<ResourceLocation> biomes) {
+            this.name = name;
+            this.structure = structure;
+            this.spacing = new StructureSeparationSettings(32, 10, salt);
+            this.categories = categories;
+            this.biomes = biomes;
+        }
+
+        boolean matches(Biome.Category category, ResourceLocation biomeName) {
+            return (category != null && categories.contains(category)) || biomes.contains(biomeName);
+        }
+    }
+
+    private static Set<Biome.Category> cats(Biome.Category... c) {
+        return new HashSet<>(Arrays.asList(c));
+    }
+
+    private static Set<ResourceLocation> mc(String... names) {
+        Set<ResourceLocation> set = new HashSet<>();
+        for (String n : names) {
+            set.add(new ResourceLocation("minecraft", n));
+        }
+        return set;
+    }
+
+    private static final java.util.List<ExtraStructure> EXTRA_STRUCTURES = Arrays.asList(
+            // Cabana de lobisomem: florestas frias/taiga.
+            new ExtraStructure("werewolf_hut", ModStructures.WEREWOLF_HUT, 984712372,
+                    cats(Biome.Category.TAIGA, Biome.Category.FOREST), mc()),
+            // Cemiterio: planicies, savanas e pantanos.
+            new ExtraStructure("cemetery", ModStructures.CEMETERY, 984712373,
+                    cats(Biome.Category.PLAINS, Biome.Category.SAVANNA, Biome.Category.SWAMP), mc()),
+            // Santuario abissal: biomas sombrios e remotos.
+            new ExtraStructure("abyssal_shrine", ModStructures.ABYSSAL_SHRINE, 984712374,
+                    cats(Biome.Category.SWAMP, Biome.Category.EXTREME_HILLS),
+                    mc("dark_forest", "dark_forest_hills")),
+            // Altar de sangue: terras aridas.
+            new ExtraStructure("blood_altar", ModStructures.BLOOD_ALTAR, 984712375,
+                    cats(Biome.Category.DESERT, Biome.Category.MESA), mc())
+    );
 
     /** StructureFeature configurada da Abyssal Ruins. */
     public static StructureFeature<
@@ -169,6 +251,67 @@ public final class StructureRegistryHandler {
         LOGGER.info(
                 "[Eclipse] Hunter Camp configurado e registrado."
         );
+
+        /* ========================================================
+         * ABYSSAL RIFT
+         * ======================================================== */
+
+        Structure<NoFeatureConfig> riftStructure =
+                ModStructures.ABYSSAL_RIFT.get();
+
+        Structure.STRUCTURES_REGISTRY.put(
+                "abyssal_rift",
+                riftStructure
+        );
+
+        CONFIGURED_ABYSSAL_RIFT =
+                riftStructure.configured(
+                        NoFeatureConfig.INSTANCE
+                );
+
+        Registry.register(
+                WorldGenRegistries.CONFIGURED_STRUCTURE_FEATURE,
+                new ResourceLocation(
+                        Eclipse.MOD_ID,
+                        "abyssal_rift"
+                ),
+                CONFIGURED_ABYSSAL_RIFT
+        );
+
+        addDimensionalSpacing(
+                riftStructure,
+                new StructureSeparationSettings(
+                        SPACING_ABYSSAL_RIFT,
+                        SEPARATION_ABYSSAL_RIFT,
+                        SALT_ABYSSAL_RIFT
+                )
+        );
+
+        LOGGER.info(
+                "[Eclipse] Abyssal Rift configurado e registrado."
+        );
+
+        /* ========================================================
+         * ESTRUTURAS EXTRAS (shrine, hut, cemetery, blood altar)
+         * ======================================================== */
+
+        for (ExtraStructure extra : EXTRA_STRUCTURES) {
+            Structure<NoFeatureConfig> s = extra.structure.get();
+
+            Structure.STRUCTURES_REGISTRY.put(extra.name, s);
+
+            extra.configured = s.configured(NoFeatureConfig.INSTANCE);
+
+            Registry.register(
+                    WorldGenRegistries.CONFIGURED_STRUCTURE_FEATURE,
+                    new ResourceLocation(Eclipse.MOD_ID, extra.name),
+                    extra.configured
+            );
+
+            addDimensionalSpacing(s, extra.spacing);
+
+            LOGGER.info("[Eclipse] {} configurado e registrado.", extra.name);
+        }
     }
 
     /**
@@ -239,6 +382,14 @@ public final class StructureRegistryHandler {
 
         if (!biomeName.equals(abyssBiome)) {
             addHunterCampIfSuitable(event, biomeName);
+            addAbyssalRiftIfSuitable(event, biomeName);
+            for (ExtraStructure extra : EXTRA_STRUCTURES) {
+                if (extra.matches(event.getCategory(), biomeName)) {
+                    event.getGeneration()
+                            .getStructures()
+                            .add(() -> extra.configured);
+                }
+            }
             return;
         }
 
@@ -248,6 +399,25 @@ public final class StructureRegistryHandler {
 
         LOGGER.debug(
                 "[Eclipse] Abyssal Ruins adicionada ao bioma {}.",
+                biomeName
+        );
+    }
+
+    private static void addAbyssalRiftIfSuitable(
+            BiomeLoadingEvent event,
+            ResourceLocation biomeName
+    ) {
+        Biome.Category category = event.getCategory();
+        if (category == null || ABYSSAL_RIFT_EXCLUDED_CATEGORIES.contains(category)) {
+            return;
+        }
+
+        event.getGeneration()
+                .getStructures()
+                .add(() -> CONFIGURED_ABYSSAL_RIFT);
+
+        LOGGER.debug(
+                "[Eclipse] Abyssal Rift adicionado ao bioma {}.",
                 biomeName
         );
     }
@@ -321,6 +491,19 @@ public final class StructureRegistryHandler {
                             SALT_HUNTER_CAMP
                     )
             );
+
+            current.putIfAbsent(
+                    ModStructures.ABYSSAL_RIFT.get(),
+                    new StructureSeparationSettings(
+                            SPACING_ABYSSAL_RIFT,
+                            SEPARATION_ABYSSAL_RIFT,
+                            SALT_ABYSSAL_RIFT
+                    )
+            );
+
+            for (ExtraStructure extra : EXTRA_STRUCTURES) {
+                current.putIfAbsent(extra.structure.get(), extra.spacing);
+            }
 
             settings.structureConfig = current;
 

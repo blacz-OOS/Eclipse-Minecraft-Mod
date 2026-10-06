@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "eclipse:raw_silver"
+  },
+  "result": "eclipse:silver",
+  "experience": 0.9,
+  "cookingtime": 200
+}

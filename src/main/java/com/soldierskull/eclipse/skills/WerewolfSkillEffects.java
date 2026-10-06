@@ -14,19 +14,15 @@ import net.minecraft.util.math.vector.Vector3d;
 /**
  * Efeitos reais das habilidades da árvore Lobisomem.
  *
- * O QUE NÃO ESTÁ AQUI (registrado, mas sem efeito ainda):
- *   - Olfato Predatório: precisa de renderização de partículas/rastro no
- *     chão (sistema de render que não existe).
- *   - Salto Predatório: precisa de detecção de "aterrissagem" (evento de
- *     fall/landing rastreado por jogador) que não existe ainda.
- *   - Fúria Lunar: precisa de leitura de fase lunar do mundo escalando o
- *     bônus continuamente - decidi não aproximar isso com um número
- *     chutado; me diga a fórmula exata (ou confirme uma aproximação) e eu
- *     implemento.
- *   - Forma Alfa: implementei só os multiplicadores de atributo: "ataques
- *     especiais" e "rugido aprimorado" não têm mecânica própria definida
- *     (o rugido aprimorado presumivelmente reusa Rugido Intimidador com
- *     bônus - não implementado até confirmar).
+ * ONDE ESTAO AS PASSIVAS (nao precisam de SkillEffect proprio):
+ *   - Instinto Bestial: SkillPassiveEvents (aviso de mobs hostis mirando em voce).
+ *   - Garras Bestiais, Resistência Bestial, Regeneração Bestial: CombatEvents.
+ *   - Olfato Predatório: DetectionEvents (rastro de particulas).
+ *   - Força Bestial, Pele de Ferro, Predador Alfa: SkillAttributeHandler.
+ *   - Salto Predatório (dano ao aterrissar): MovementEvents.
+ *
+ * Forma Alfa: so os multiplicadores de atributo; "ataques especiais" e "rugido
+ * aprimorado" nao tem mecanica definida na especificacao.
  */
 public final class WerewolfSkillEffects {
 
@@ -61,7 +57,7 @@ public final class WerewolfSkillEffects {
             long duration = 15_000L;
             BuffManager.applyTimedMultiplier(player, Attributes.ATTACK_DAMAGE, uuid("lobisomem_furia_dano"), "eclipse.furia.dano", 2.0D, duration);
             BuffManager.applyTimedMultiplier(player, Attributes.MOVEMENT_SPEED, uuid("lobisomem_furia_vel"), "eclipse.furia.vel", 2.0D, duration);
-            BuffManager.applyTimedMultiplier(player, Attributes.ARMOR, uuid("lobisomem_furia_res"), "eclipse.furia.res", 2.0D, duration);
+            DamageReduction.applyTimed(player, "lobisomem_furia", 2.0D, duration);
         }
     };
 
@@ -89,7 +85,7 @@ public final class WerewolfSkillEffects {
         public void onActivate(ServerPlayerEntity player, PlayerStats stats) {
             long duration = 60_000L;
             BuffManager.applyTimedMultiplier(player, Attributes.ATTACK_DAMAGE, uuid("lobisomem_transf_parcial_dano"), "eclipse.transf_parcial.dano", 3.0D, duration);
-            BuffManager.applyTimedMultiplier(player, Attributes.ARMOR, uuid("lobisomem_transf_parcial_res"), "eclipse.transf_parcial.res", 2.5D, duration);
+            DamageReduction.applyTimed(player, "lobisomem_transformacao_parcial", 2.5D, duration);
             BuffManager.applyTimedMultiplier(player, Attributes.MOVEMENT_SPEED, uuid("lobisomem_transf_parcial_vel"), "eclipse.transf_parcial.vel", 2.5D, duration);
         }
     };
@@ -118,16 +114,22 @@ public final class WerewolfSkillEffects {
         };
 
         @Override
+        public boolean canActivate(ServerPlayerEntity player, PlayerStats stats) {
+            // "durante a noite": de dia nao gasta energia nem cooldown
+            return !player.level.isDay() || SkillUtil.fail(player, "A Fúria Lunar só pode ser usada à noite.");
+        }
+
+        @Override
         public void onActivate(ServerPlayerEntity player, PlayerStats stats) {
             if (player.level.isDay()) {
-                return; // "durante a noite" - de dia a habilidade nao faz efeito
+                return;
             }
             int moonPhase = player.level.getMoonPhase();
             double multiplier = MOON_MULTIPLIER[moonPhase];
 
             BuffManager.applyTimedMultiplier(player, Attributes.ATTACK_DAMAGE, uuid("lobisomem_furia_lunar_dano"), "eclipse.furia_lunar.dano", multiplier, DURATION);
             BuffManager.applyTimedMultiplier(player, Attributes.MOVEMENT_SPEED, uuid("lobisomem_furia_lunar_vel"), "eclipse.furia_lunar.vel", multiplier, DURATION);
-            BuffManager.applyTimedMultiplier(player, Attributes.ARMOR, uuid("lobisomem_furia_lunar_res"), "eclipse.furia_lunar.res", multiplier, DURATION);
+            DamageReduction.applyTimed(player, "lobisomem_furia_lunar", multiplier, DURATION);
         }
     };
 
@@ -155,7 +157,7 @@ public final class WerewolfSkillEffects {
         public void onActivate(ServerPlayerEntity player, PlayerStats stats) {
             long duration = 60_000L; // PLACEHOLDER - duracao nao especificada no documento
             BuffManager.applyTimedMultiplier(player, Attributes.ATTACK_DAMAGE, uuid("lobisomem_forma_alfa_dano"), "eclipse.forma_alfa.dano", 6.0D, duration);
-            BuffManager.applyTimedMultiplier(player, Attributes.ARMOR, uuid("lobisomem_forma_alfa_res"), "eclipse.forma_alfa.res", 5.0D, duration);
+            DamageReduction.applyTimed(player, "lobisomem_forma_alfa", 5.0D, duration);
             BuffManager.applyTimedMultiplier(player, Attributes.MOVEMENT_SPEED, uuid("lobisomem_forma_alfa_vel"), "eclipse.forma_alfa.vel", 4.0D, duration);
         }
     };

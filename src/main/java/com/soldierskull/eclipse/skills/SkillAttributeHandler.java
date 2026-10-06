@@ -38,10 +38,10 @@ public final class SkillAttributeHandler {
     static {
         register("vampiro_velocidade_predatoria", Attributes.MOVEMENT_SPEED, 1.8D);
         register("lobisomem_forca_bestial", Attributes.ATTACK_DAMAGE, 2.0D);
-        register("lobisomem_pele_de_ferro", Attributes.ARMOR, 2.5D);
+        // Pele de Ferro e a parte de resistencia do Predador Alfa deixaram de ser multiplicador
+        // de ARMOR: agora sao reducao direta de dano (ver DamageReduction).
         register("lobisomem_predador_alfa_dano", Attributes.ATTACK_DAMAGE, 3.0D);
         register("lobisomem_predador_alfa_velocidade", Attributes.MOVEMENT_SPEED, 2.0D);
-        register("lobisomem_predador_alfa_resistencia", Attributes.ARMOR, 2.0D);
     }
 
     private SkillAttributeHandler() {
@@ -49,9 +49,30 @@ public final class SkillAttributeHandler {
 
     /** Reaplica TODAS as skills passivas com atributo permanente que o jogador já tem desbloqueadas. Chamar no login/respawn. */
     public static void reapplyAll(PlayerEntity player, PlayerStats stats) {
+        removeLegacyArmorModifiers(player);
         for (String internalId : ATTRIBUTE_BY_SKILL.keySet()) {
             boolean unlocked = stats.hasUnlockedSkill(baseSkillId(internalId));
             apply(player, internalId, unlocked);
+        }
+    }
+
+    /**
+     * Os modificadores de ARMOR antigos eram PERMANENTES (salvos no NBT do jogador).
+     * Como deixaram de ser registrados, ninguem mais os removeria: sem esta limpeza
+     * quem ja tinha Pele de Ferro / Predador Alfa ficaria com a armadura multiplicada
+     * para sempre, somando com a nova reducao de dano.
+     */
+    private static void removeLegacyArmorModifiers(PlayerEntity player) {
+        ModifiableAttributeInstance armor = player.getAttribute(Attributes.ARMOR);
+        if (armor == null) {
+            return;
+        }
+        for (String legacy : new String[]{"lobisomem_pele_de_ferro", "lobisomem_predador_alfa_resistencia"}) {
+            UUID id = UUID.nameUUIDFromBytes(("eclipse.skill." + legacy).getBytes());
+            AttributeModifier old = armor.getModifier(id);
+            if (old != null) {
+                armor.removeModifier(old);
+            }
         }
     }
 

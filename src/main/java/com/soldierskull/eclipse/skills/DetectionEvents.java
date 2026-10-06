@@ -39,6 +39,10 @@ public final class DetectionEvents {
     }
 
     public static void tick(ServerPlayerEntity player, PlayerStats stats) {
+        // chamado por ServerEvents e/ou SkillTickEvents: nunca mais de 1x por segundo por jogador
+        if (!SkillUtil.throttle("detect:" + player.getUUID(), player.level.getGameTime(), 19)) {
+            return;
+        }
         boolean vampireSense = stats.hasUnlockedSkill("vampiro_sentidos_vampiricos");
         boolean hunterSense = stats.hasUnlockedSkill("cacadores_conhecimento_de_monstros");
 

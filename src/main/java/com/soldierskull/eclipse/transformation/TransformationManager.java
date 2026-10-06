@@ -16,8 +16,8 @@ import net.minecraft.world.server.ServerWorld;
  *
  * Fica de olho em todo jogador HUMANO a cada segundo (mesmo tick de 1s
  * do resto do sistema de skills/raça): se a afinidade Vampírica OU
- * Lupina estiver >=50% E o jogador estiver no Abismo (ver AbyssLocation
- * - placeholder até a Fase 13 existir), inicia a contagem. Uma vez
+ * Lupina estiver >=50% E o jogador estiver no Abismo (ver AbyssLocation;
+ * a entrada é o Abyssal Rift, ver AbyssTeleporter), inicia a contagem. Uma vez
  * iniciada, o progresso é contado em DIAS DE MINECRAFT DECORRIDOS no
  * mundo (não em tempo real/wall-clock como os cooldowns de skill) -
  * "5 dias de Minecraft" no documento original claramente se refere ao

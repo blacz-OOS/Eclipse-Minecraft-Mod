@@ -19,9 +19,9 @@ import net.minecraft.util.text.StringTextComponent;
  * /eclipse transform forceabyss <target> <true|false>
  *
  * "forceabyss" é um atalho de teste: marca o jogador como estando no
- * Abismo mesmo sem a estrutura/dimensão real existir ainda (Fase 13) -
- * ver AbyssLocation. Sem isso, não dá pra testar o gatilho da
- * transformação (50% afinidade + Abismo) de jeito nenhum hoje.
+ * Abismo sem precisar viajar até a dimensão real (ver AbyssLocation) -
+ * útil para testar o gatilho da transformação (50% afinidade + Abismo)
+ * rapidamente.
  */
 public class TransformCommand {
 

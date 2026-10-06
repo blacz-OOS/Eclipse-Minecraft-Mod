@@ -9,8 +9,10 @@ public final class EclipseEventManager {
 
     private static final int NIGHT_START = 13000;
     private static final int NIGHT_END = 23000;
-    private static final int NATURAL_ECLIPSE_CHANCE = 28;
-    private static final long NATURAL_ECLIPSE_DURATION_MILLIS = 6L * 60L * 1000L;
+    // Chance e duracao vem do EclipseBalance (fonte unica). Antes estas duas
+    // constantes eram copias locais (28 e 6 min) que ignoravam o EclipseBalance (15 min).
+    private static final int NATURAL_ECLIPSE_CHANCE = EclipseBalance.NATURAL_ECLIPSE_CHANCE;
+    private static final long NATURAL_ECLIPSE_DURATION_MILLIS = EclipseBalance.NATURAL_DURATION_TICKS * 50L;
 
     private EclipseEventManager() { }
 
