@@ -298,7 +298,9 @@ public final class CultistSkillEffects {
 
     /**
      * 13. Ritual do Eclipse: exige Essência do Eclipse na mão (consumida), custa
-     * TODA a Corrupção, inicia o evento com a duração central do EclipseBalance.
+     * TODA a Corrupção e inicia o Eclipse padrão (duração definida dentro do
+     * EclipseEventManager). Só funciona onde EclipseEventManager.canStart permitir
+     * (Overworld).
      */
     public static final SkillEffect RITUAL_DO_ECLIPSE = new SkillEffect() {
         private ItemStack findEssence(ServerPlayerEntity player) {
@@ -318,7 +320,13 @@ public final class CultistSkillEffects {
             if (findEssence(player) == null) {
                 return SkillUtil.fail(player, "Segure a Essência do Eclipse em uma das mãos.");
             }
-            return stats.getCorruption() > 0 || SkillUtil.fail(player, "Você não tem corrupção para oferecer.");
+            if (stats.getCorruption() <= 0) {
+                return SkillUtil.fail(player, "Você não tem corrupção para oferecer.");
+            }
+            if (!(player.level instanceof ServerWorld) || !EclipseEventManager.canStart((ServerWorld) player.level)) {
+                return SkillUtil.fail(player, "O Eclipse só pode ser invocado no Overworld.");
+            }
+            return true;
         }
 
         @Override
@@ -331,8 +339,7 @@ public final class CultistSkillEffects {
             essenceStack.shrink(1);
             stats.setCorruption(0); // "todos os pontos de corrupcao"
 
-            // antes: 5 minutos fixos aqui, ignorando o EclipseBalance (15 min)
-            EclipseEventManager.start((ServerWorld) player.level, EclipseBalance.DEFAULT_DURATION_TICKS * 50L);
+            EclipseEventManager.start((ServerWorld) player.level);
         }
     };
 

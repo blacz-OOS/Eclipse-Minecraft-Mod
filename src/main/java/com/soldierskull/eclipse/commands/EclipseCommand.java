@@ -43,7 +43,7 @@ public class EclipseCommand {
 
                         .then(DebugCommand.register())
 
-                        .then(BookCommand.register())
+
 
         );
 

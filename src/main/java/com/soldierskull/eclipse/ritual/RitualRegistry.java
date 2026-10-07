@@ -20,6 +20,7 @@ import com.soldierskull.eclipse.ritual.requirement.FactionLevelRequirement;
 import com.soldierskull.eclipse.ritual.requirement.FactionRequirement;
 import com.soldierskull.eclipse.ritual.requirement.NightRequirement;
 import com.soldierskull.eclipse.ritual.requirement.TamedWolvesNearbyRequirement;
+import com.soldierskull.eclipse.skills.EclipseBalance;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.Ingredient;
@@ -156,7 +157,7 @@ public final class RitualRegistry {
                 .requirement(new FactionRequirement(FactionType.CULTISTS))
                 .requirement(new FactionLevelRequirement(FactionProgression.MAX_FACTION_LEVEL))
                 .requiresInitiatorNearby(true)
-                .effect(new TriggerEclipseEffect(10L * 60L * 1000L)) // 10 minutos de eclipse
+                .effect(new TriggerEclipseEffect(EclipseBalance.DEFAULT_DURATION_TICKS)) // 15 min (duração real vem do EclipseBalance)
                 .build();
     }
 

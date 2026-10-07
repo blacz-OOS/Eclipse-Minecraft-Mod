@@ -1,82 +1,176 @@
 package com.soldierskull.eclipse.skills;
 
+import com.soldierskull.eclipse.event.EclipseCombatEvents;
+import com.soldierskull.eclipse.network.EclipseNetwork;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.util.text.StringTextComponent;
+import net.minecraft.world.World;
 import net.minecraft.world.server.ServerWorld;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
-/** Evento mundial persistente do Eclipse, com noite e tempestade temporárias. */
+/** Evento mundial persistente do Eclipse. Só existe no Overworld. */
 public final class EclipseEventManager {
 
-    private static final int NIGHT_START = 13000;
-    private static final int NIGHT_END = 23000;
-    // Chance e duracao vem do EclipseBalance (fonte unica). Antes estas duas
-    // constantes eram copias locais (28 e 6 min) que ignoravam o EclipseBalance (15 min).
-    private static final int NATURAL_ECLIPSE_CHANCE = EclipseBalance.NATURAL_ECLIPSE_CHANCE;
-    private static final long NATURAL_ECLIPSE_DURATION_MILLIS = EclipseBalance.NATURAL_DURATION_TICKS * 50L;
+    private static final Logger LOGGER = LogManager.getLogger();
 
     private EclipseEventManager() { }
 
-    public static void start(ServerWorld world, long durationMillis) {
-        long durationTicks = Math.max(20L, (durationMillis + 49L) / 50L);
-        long endsAt = world.getGameTime() + durationTicks;
+    // ---- API pública --------------------------------------------------------
+
+    /** O Eclipse só pode existir no Overworld. */
+    public static boolean canStart(ServerWorld world) {
+        return world.dimension().equals(World.OVERWORLD);
+    }
+
+    /** Inicia (ou renova) o Eclipse padrão de 15 minutos. Retorna false se o mundo não for o Overworld. */
+    public static boolean start(ServerWorld world) {
+        return startFor(world, EclipseBalance.DEFAULT_DURATION_TICKS);
+    }
+
+    /**
+     * Compatibilidade com chamadores antigos que ainda passam milissegundos
+     * (ex.: TriggerEclipseEffect). O valor é IGNORADO: todo Eclipse dura
+     * EclipseBalance.DEFAULT_DURATION_TICKS.
+     */
+    @Deprecated
+    public static boolean start(ServerWorld world, long ignoredDurationMillis) {
+        return start(world);
+    }
+
+    /** Encerra o Eclipse agora (comando de teste/admin). Retorna false se não havia Eclipse ativo. */
+    public static boolean stop(ServerWorld world) {
+        if (!canStart(world)) return false;
         EclipseEventData data = getData(world);
-        if (data.isActive(world.getGameTime())) {
-            data.extendTo(endsAt);
-            enforceEclipseWeather(world, data.getEndsAtGameTime() - world.getGameTime());
-            return;
-        }
-        data.begin(endsAt, world.isRaining(), world.isThundering(), 0, 0);
-        moveToNight(world);
-        enforceEclipseWeather(world, durationTicks);
-        broadcast(world, "§5§lO ECLIPSE COMEÇOU§r §7— a noite caiu sobre este mundo.");
+        if (!data.isActive(world.getGameTime())) return false;
+        finish(world, data);
+        return true;
     }
 
     public static boolean isActive(ServerWorld world) {
-        return getData(world).isActive(world.getGameTime());
+        return canStart(world) && getData(world).isActive(world.getGameTime());
     }
 
-    /** Chamado uma vez por tick de servidor, para cada dimensão carregada. */
-    public static void tick(ServerWorld world) {
+    /** Game time em que o Eclipse acaba, ou 0 se não há Eclipse ativo neste mundo. */
+    public static long getActiveEndsAt(ServerWorld world) {
+        if (!canStart(world)) return 0L;
         EclipseEventData data = getData(world);
-        tryStartNaturalEclipse(world, data);
-        if (!data.isActive(world.getGameTime())) {
-            if (data.getEndsAtGameTime() != 0L) {
-                world.setWeatherParameters(0, data.getPreviousRainTime(), data.wasRaining(), data.wasThundering());
-                data.finish();
-                broadcast(world, "§6O Eclipse terminou. §7A luz volta a este mundo.");
+        return data.isActive(world.getGameTime()) ? data.getEndsAtGameTime() : 0L;
+    }
+
+    /** Chamado uma vez por tick de servidor, para cada dimensão carregada. Só trabalha 1x por segundo, só no Overworld. */
+    public static void tick(ServerWorld world) {
+        if (!canStart(world)) return;
+        long now = world.getGameTime();
+        if (now % EclipseBalance.CHECK_INTERVAL_TICKS != 0L) return;
+
+        EclipseEventData data = getData(world);
+        if (data.isActive(now)) {
+            holdNight(world);
+            if (!(world.isRaining() && world.isThundering())) {
+                enforceWeather(world, data.getEndsAtGameTime() - now);
             }
             return;
         }
-        moveToNight(world);
-        enforceEclipseWeather(world, data.getEndsAtGameTime() - world.getGameTime());
+        if (data.getEndsAtGameTime() != 0L) {
+            finish(world, data);
+            return;
+        }
+        tryStartNaturalEclipse(world, data);
     }
 
-    /** Uma vez por noite há 1/28 de chance de um Eclipse natural, por dimensão. */
+    /** Mantido porque EclipseCleanupEvents chama; o estado vive no WorldSavedData, não há nada a limpar. */
+    public static void forgetWorld(ServerWorld world) { }
+
+    public static void clearAll() { }
+
+    // ---- Ciclo de vida ---------------------------------------------------------
+
+    private static boolean startFor(ServerWorld world, long durationTicks) {
+        if (!canStart(world)) return false;
+        long now = world.getGameTime();
+        long endsAt = now + durationTicks;
+        EclipseEventData data = getData(world);
+
+        if (data.isActive(now)) {
+            data.extendTo(endsAt);
+            enforceWeather(world, data.getEndsAtGameTime() - now);
+            EclipseNetwork.syncWorld(world, data.getEndsAtGameTime());
+            return true;
+        }
+
+        data.begin(endsAt, world.isRaining(), world.isThundering(), 0, 0);
+        jumpToNight(world);
+        enforceWeather(world, durationTicks);
+        EclipseCombatEvents.applyToWorld(world, true);
+        EclipseNetwork.syncWorld(world, endsAt);
+        LOGGER.info("[Eclipse] evento iniciado: termina no game time {} (duracao {} ticks)", endsAt, durationTicks);
+        broadcast(world, "§5§lO ECLIPSE COMEÇOU§r §7— a noite caiu sobre este mundo.");
+        return true;
+    }
+
+    private static void finish(ServerWorld world, EclipseEventData data) {
+        world.setWeatherParameters(0, data.getPreviousRainTime(), data.wasRaining(), data.wasThundering());
+        data.finish();
+        EclipseCombatEvents.applyToWorld(world, false);
+        EclipseNetwork.syncWorld(world, 0L);
+        LOGGER.info("[Eclipse] evento encerrado");
+        broadcast(world, "§6O Eclipse terminou. §7A luz volta a este mundo.");
+    }
+
+    /** Uma vez por noite há 1/28 de chance de um Eclipse natural. Só rola com jogador no mundo. */
     private static void tryStartNaturalEclipse(ServerWorld world, EclipseEventData data) {
-        if (data.isActive(world.getGameTime())) return;
-        long timeOfDay = world.getDayTime() % 24000L;
-        long day = world.getDayTime() / 24000L;
-        if (timeOfDay >= NIGHT_START && data.getLastNaturalCheckDay() != day) {
-            data.setLastNaturalCheckDay(day);
-            if (world.random.nextInt(NATURAL_ECLIPSE_CHANCE) == 0) start(world, NATURAL_ECLIPSE_DURATION_MILLIS);
+        long dayTime = world.getDayTime();
+        long timeOfDay = dayTime % 24000L;
+        long day = dayTime / 24000L;
+        if (timeOfDay < EclipseBalance.NIGHT_START || timeOfDay >= EclipseBalance.NIGHT_END) return;
+        if (data.getLastNaturalCheckDay() == day) return;
+        if (world.players().isEmpty()) return;
+
+        data.setLastNaturalCheckDay(day);
+        if (world.random.nextInt(EclipseBalance.NATURAL_ECLIPSE_CHANCE) == 0) {
+            startFor(world, EclipseBalance.NATURAL_DURATION_TICKS);
         }
     }
+
+    // ---- Relógio e clima ------------------------------------------------------
+
+    /** Só no início: leva o relógio pra noite, SEMPRE pra frente (nunca derruba a contagem de dias do mundo). */
+    private static void jumpToNight(ServerWorld world) {
+        long dayTime = world.getDayTime();
+        long timeOfDay = dayTime % 24000L;
+        if (timeOfDay >= EclipseBalance.NIGHT_START && timeOfDay < EclipseBalance.NIGHT_HOLD_LIMIT) return;
+        long dayStart = dayTime - timeOfDay;
+        if (timeOfDay < EclipseBalance.NIGHT_START) {
+            world.setDayTime(dayStart + EclipseBalance.NIGHT_START);
+        } else {
+            world.setDayTime(dayStart + 24000L + EclipseBalance.NIGHT_START);
+        }
+    }
+
+    /**
+     * Roda 1x por segundo (não por tick). 15 min de Eclipse (18000 ticks) são
+     * mais que a janela da noite, então quando o relógio chega perto do
+     * amanhecer ele volta pra NIGHT_START DENTRO DO MESMO DIA: o dia do mundo
+     * não muda, então a contagem de dias da transformação continua correta.
+     */
+    private static void holdNight(ServerWorld world) {
+        long dayTime = world.getDayTime();
+        long timeOfDay = dayTime % 24000L;
+        if (timeOfDay >= EclipseBalance.NIGHT_START && timeOfDay < EclipseBalance.NIGHT_HOLD_LIMIT) return;
+        world.setDayTime(dayTime - timeOfDay + EclipseBalance.NIGHT_START);
+    }
+
+    /** Tempestade forçada pela duração restante do Eclipse. */
+    private static void enforceWeather(ServerWorld world, long remainingTicks) {
+        int weatherTicks = (int) Math.min(Integer.MAX_VALUE, Math.max(1L, remainingTicks + 20L));
+        world.setWeatherParameters(0, weatherTicks, true, true);
+    }
+
+    // ---- Util -------------------------------------------------------------------
 
     private static EclipseEventData getData(ServerWorld world) {
         return world.getDataStorage().computeIfAbsent(EclipseEventData::new, EclipseEventData.DATA_NAME);
-    }
-
-    private static void moveToNight(ServerWorld world) {
-        long dayTime = world.getDayTime();
-        long timeOfDay = dayTime % 24000L;
-        if (timeOfDay < NIGHT_START || timeOfDay > NIGHT_END) {
-            world.setDayTime(dayTime - timeOfDay + NIGHT_START);
-        }
-    }
-
-    private static void enforceEclipseWeather(ServerWorld world, long remainingTicks) {
-        int weatherTicks = (int) Math.min(Integer.MAX_VALUE, Math.max(1L, remainingTicks + 20L));
-        world.setWeatherParameters(0, weatherTicks, true, true);
     }
 
     private static void broadcast(ServerWorld world, String message) {
@@ -84,10 +178,4 @@ public final class EclipseEventManager {
             player.sendMessage(new StringTextComponent(message), player.getUUID());
         }
     }
-
-    /** O estado agora pertence ao próprio mundo e é descartado com ele. */
-    public static void forgetWorld(ServerWorld world) { }
-
-    /** Não há cache estático a limpar. */
-    public static void clearAll() { }
 }

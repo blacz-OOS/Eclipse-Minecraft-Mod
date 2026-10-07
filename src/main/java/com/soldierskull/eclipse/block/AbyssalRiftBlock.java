@@ -2,7 +2,9 @@ package com.soldierskull.eclipse.block;
 
 import java.util.Random;
 
+import com.soldierskull.eclipse.client.EclipseClientState;
 import com.soldierskull.eclipse.dimension.AbyssTeleporter;
+import com.soldierskull.eclipse.dimension.ModDimensions;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -78,8 +80,9 @@ public class AbyssalRiftBlock extends Block {
     @Override
     @OnlyIn(Dist.CLIENT)
     public void animateTick(BlockState state, World world, BlockPos pos, Random random) {
-        // O cliente nao conhece o estado do evento; o Eclipse forca tempestade, usada como sinal.
-        if (world.getThunderLevel(1.0F) < 0.5F) {
+        // O cliente recebe o estado do Eclipse via PacketSyncEclipse (EclipseClientState).
+        boolean inAbyss = world.dimension().equals(ModDimensions.ABYSS);
+        if (!inAbyss && !EclipseClientState.isActive(world.getGameTime())) {
             return; // fenda adormecida: sem particulas
         }
         for (int i = 0; i < 2; i++) {
