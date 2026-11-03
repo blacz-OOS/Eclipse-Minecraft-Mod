@@ -16,14 +16,8 @@ displayName="Eclipse" #mandatory
                       # src/main/resources/ e descomente esta linha quando existir
 credits="" #optional
 authors="SoldierSkull" #optional - ajuste para o(s) nome(s) real(is) do(s) autor(es)
-description='''
-Eclipse e um mod para Minecraft Forge 1.16.5 que transforma a tela de
-Status do jogador em um sistema de RPG funcional: atributos distribuiveis
-(Strength, Defense, Speed, Constitution, Energy) ligados aos atributos
-reais do jogo, progressao por XP/nivel, dois recursos de energia (Common
-Energy e Corruption) com conversao entre eles, afinidade com racas e
-reputacao com faccoes.
-'''
+description="Um mod de RPG sobrenatural centrado no Eclipse, com criaturas, habilidades e eventos misteriosos."
+
 
 # Dependencia obrigatoria: Forge
 [[dependencies.eclipse]] #optional

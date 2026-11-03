@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:arrow"
+    },
+    {
+      "item": "minecraft:arrow"
+    },
+    {
+      "item": "minecraft:arrow"
+    },
+    {
+      "item": "minecraft:arrow"
+    },
+    {
+      "item": "eclipse:wendigo_horn"
+    },
+    {
+      "item": "eclipse:holy_water"
+    }
+  ],
+  "result": {
+    "item": "eclipse:hunter_horn_arrow",
+    "count": 8
+  }
+}

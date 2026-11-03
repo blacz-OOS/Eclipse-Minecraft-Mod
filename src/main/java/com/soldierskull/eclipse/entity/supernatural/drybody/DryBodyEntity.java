@@ -3,7 +3,7 @@ package com.soldierskull.eclipse.entity.supernatural.drybody;
 import com.soldierskull.eclipse.entity.supernatural.ISupernaturalMob;
 import com.soldierskull.eclipse.entity.supernatural.SupernaturalOrigin;
 import com.soldierskull.eclipse.entity.supernatural.SupernaturalRank;
-import com.soldierskull.eclipse.skills.EclipseEventManager;
+import com.soldierskull.eclipse.event.eclipse.EclipseEventManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.attributes.AttributeModifierMap;

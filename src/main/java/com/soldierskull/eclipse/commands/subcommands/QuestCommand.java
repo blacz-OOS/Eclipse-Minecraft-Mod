@@ -4,11 +4,11 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
 import com.soldierskull.eclipse.commands.CommandUtil;
+import com.soldierskull.eclipse.player.stats.PlayerStats;
 import com.soldierskull.eclipse.quests.Quest;
 import com.soldierskull.eclipse.quests.QuestManager;
 import com.soldierskull.eclipse.quests.QuestObjective;
 import com.soldierskull.eclipse.quests.QuestRegistry;
-import com.soldierskull.eclipse.stats.PlayerStats;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.Commands;
 import net.minecraft.command.arguments.EntityArgument;

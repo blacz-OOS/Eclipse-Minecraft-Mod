@@ -4,9 +4,9 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
 import com.soldierskull.eclipse.commands.CommandUtil;
-import com.soldierskull.eclipse.stats.PlayerStats;
-import com.soldierskull.eclipse.transformation.AbyssLocation;
-import com.soldierskull.eclipse.transformation.TransformationManager;
+import com.soldierskull.eclipse.player.stats.PlayerStats;
+import com.soldierskull.eclipse.player.transformation.AbyssLocation;
+import com.soldierskull.eclipse.player.transformation.TransformationManager;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.Commands;
 import net.minecraft.command.arguments.EntityArgument;
@@ -19,9 +19,9 @@ import net.minecraft.util.text.StringTextComponent;
  * /eclipse transform forceabyss <target> <true|false>
  *
  * "forceabyss" é um atalho de teste: marca o jogador como estando no
- * Abismo mesmo sem a estrutura/dimensão real existir ainda (Fase 13) -
- * ver AbyssLocation. Sem isso, não dá pra testar o gatilho da
- * transformação (50% afinidade + Abismo) de jeito nenhum hoje.
+ * Abismo sem precisar viajar até a dimensão real (ver AbyssLocation) -
+ * útil para testar o gatilho da transformação (50% afinidade + Abismo)
+ * rapidamente.
  */
 public class TransformCommand {
 

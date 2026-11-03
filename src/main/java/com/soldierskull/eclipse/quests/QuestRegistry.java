@@ -6,10 +6,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.soldierskull.eclipse.faction.FactionType;
-import com.soldierskull.eclipse.race.RaceType;
-import com.soldierskull.eclipse.stats.AffinityType;
-import com.soldierskull.eclipse.stats.ReputationFaction;
+import com.soldierskull.eclipse.player.faction.FactionType;
+import com.soldierskull.eclipse.player.race.RaceType;
+import com.soldierskull.eclipse.player.stats.AffinityType;
+import com.soldierskull.eclipse.player.stats.ReputationFaction;
 
 public final class QuestRegistry {
 
@@ -291,10 +291,10 @@ public final class QuestRegistry {
                 "quest.eclipse.vampiro_sede_inicial.title",
                 "quest.eclipse.vampiro_sede_inicial.desc",
                 RaceType.VAMPIRE, null,
-                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "minecraft:spider", 5, "quest.eclipse.vampiro_sede_inicial.obj.0")),
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "minecraft:spider", 3, "quest.eclipse.vampiro_sede_inicial.obj.0")),
                 QuestReward.builder()
                         .racialXp(15)
-                        .affinity(AffinityType.VAMPIRIC, 5)
+                        .affinity(AffinityType.VAMPIRIC, 7)
                         .build(),
                 null,
                 false
@@ -308,7 +308,7 @@ public final class QuestRegistry {
                 objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "minecraft:skeleton", 3, "quest.eclipse.lobisomem_primeira_presa.obj.0")),
                 QuestReward.builder()
                         .racialXp(15)
-                        .affinity(AffinityType.LUPINE, 5)
+                        .affinity(AffinityType.LUPINE, 7)
                         .build(),
                 null,
                 false
@@ -329,6 +329,840 @@ public final class QuestRegistry {
                         .build(),
                 null,
                 false,
+                true
+        ));
+
+        // ====================================================================
+        // LINHAS RACIAIS - VAMPIROS e LOBISOMENS (exigem a RAÇA, nao facção).
+        // As 3 primeiras de cada linha tambem sao abertas a HUMANOS com
+        // Afinidade >= 15 (humanAccess, no fim do bloco) e dao +7 de Afinidade.
+        // Ordem de registro importa: o Grimório aceita a PRIMEIRA missão
+        // disponível, então todas as missões de progressão vêm antes das
+        // repetíveis (que ficam no fim, depois da linha ser desbloqueada).
+        // Vampiros: sede/alimentação -> clã -> Abismo -> tributo -> guerra.
+        // Lobisomens: instinto/caça -> matilha -> força -> lua -> desafio do Alfa.
+        // ====================================================================
+
+        register(new Quest(
+                "vampiro_primeiro_banquete",
+                "quest.eclipse.vampiro_primeiro_banquete.title",
+                "quest.eclipse.vampiro_primeiro_banquete.desc",
+                RaceType.VAMPIRE, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "minecraft:cow", 4, "quest.eclipse.vampiro_primeiro_banquete.obj.0"),
+                        new QuestObjective(QuestObjectiveType.KILL_MOB, "minecraft:pig", 4, "quest.eclipse.vampiro_primeiro_banquete.obj.1"),
+                        new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:vampire_blood_offering", 1, "quest.eclipse.vampiro_primeiro_banquete.obj.2")),
+                QuestReward.builder()
+                        .racialXp(20)
+                        .item("eclipse:vampire_blood_bottle", 1)
+                        .affinity(AffinityType.VAMPIRIC, 7)
+                        .build(),
+                prereqs("vampiro_sede_inicial"),
+                false
+        ));
+
+        register(new Quest(
+                "vampiro_asas_da_noite",
+                "quest.eclipse.vampiro_asas_da_noite.title",
+                "quest.eclipse.vampiro_asas_da_noite.desc",
+                RaceType.VAMPIRE, null,
+                objectives(new QuestObjective(QuestObjectiveType.COLLECT_ITEM, "eclipse:bat_wing", 4, "quest.eclipse.vampiro_asas_da_noite.obj.0")),
+                QuestReward.builder()
+                        .racialXp(25)
+                        .affinity(AffinityType.VAMPIRIC, 7)
+                        .reputation(ReputationFaction.VAMPIRES, 3)
+                        .build(),
+                prereqs("vampiro_primeiro_banquete"),
+                false
+        ));
+
+        register(new Quest(
+                "vampiro_rastro_de_sangue",
+                "quest.eclipse.vampiro_rastro_de_sangue.title",
+                "quest.eclipse.vampiro_rastro_de_sangue.desc",
+                RaceType.VAMPIRE, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "minecraft:zombie", 10, "quest.eclipse.vampiro_rastro_de_sangue.obj.0"),
+                        new QuestObjective(QuestObjectiveType.KILL_MOB, "minecraft:skeleton", 6, "quest.eclipse.vampiro_rastro_de_sangue.obj.1")),
+                QuestReward.builder()
+                        .racialXp(30)
+                        .reputation(ReputationFaction.VAMPIRES, 3)
+                        .build(),
+                prereqs("vampiro_asas_da_noite"),
+                false
+        ));
+
+        register(new Quest(
+                "vampiro_glandulas_do_abismo",
+                "quest.eclipse.vampiro_glandulas_do_abismo.title",
+                "quest.eclipse.vampiro_glandulas_do_abismo.desc",
+                RaceType.VAMPIRE, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:blood_worm", 5, "quest.eclipse.vampiro_glandulas_do_abismo.obj.0"),
+                        new QuestObjective(QuestObjectiveType.COLLECT_ITEM, "eclipse:sanguine_gland", 3, "quest.eclipse.vampiro_glandulas_do_abismo.obj.1")),
+                QuestReward.builder()
+                        .racialXp(45)
+                        .item("eclipse:vampire_blood_bottle", 1)
+                        .affinity(AffinityType.VAMPIRIC, 4)
+                        .reputation(ReputationFaction.VAMPIRES, 4)
+                        .build(),
+                prereqs("vampiro_rastro_de_sangue"),
+                false
+        ));
+
+        register(new Quest(
+                "vampiro_dentes_do_cla",
+                "quest.eclipse.vampiro_dentes_do_cla.title",
+                "quest.eclipse.vampiro_dentes_do_cla.desc",
+                RaceType.VAMPIRE, null,
+                objectives(new QuestObjective(QuestObjectiveType.COLLECT_ITEM, "eclipse:vampire_fang", 2, "quest.eclipse.vampiro_dentes_do_cla.obj.0"),
+                        new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:vampire_blood_communion", 1, "quest.eclipse.vampiro_dentes_do_cla.obj.1")),
+                QuestReward.builder()
+                        .racialXp(55)
+                        .affinity(AffinityType.VAMPIRIC, 4)
+                        .reputation(ReputationFaction.VAMPIRES, 4)
+                        .build(),
+                prereqs("vampiro_glandulas_do_abismo"),
+                false
+        ));
+
+        register(new Quest(
+                "vampiro_noite_sem_fim",
+                "quest.eclipse.vampiro_noite_sem_fim.title",
+                "quest.eclipse.vampiro_noite_sem_fim.desc",
+                RaceType.VAMPIRE, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:ghost", 4, "quest.eclipse.vampiro_noite_sem_fim.obj.0"),
+                        new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:forest_specter", 3, "quest.eclipse.vampiro_noite_sem_fim.obj.1")),
+                QuestReward.builder()
+                        .racialXp(70)
+                        .item("eclipse:specter_elixir", 1)
+                        .affinity(AffinityType.VAMPIRIC, 4)
+                        .build(),
+                prereqs("vampiro_glandulas_do_abismo"),
+                false
+        ));
+
+        register(new Quest(
+                "vampiro_assalto_aos_cacadores",
+                "quest.eclipse.vampiro_assalto_aos_cacadores.title",
+                "quest.eclipse.vampiro_assalto_aos_cacadores.desc",
+                RaceType.VAMPIRE, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:hunter_npc", 3, "quest.eclipse.vampiro_assalto_aos_cacadores.obj.0")),
+                QuestReward.builder()
+                        .racialXp(90)
+                        .skillPoints(1)
+                        .reputation(ReputationFaction.VAMPIRES, 8)
+                        .reputation(ReputationFaction.HUNTERS, -15)
+                        .build(),
+                prereqs("vampiro_dentes_do_cla", "vampiro_noite_sem_fim"),
+                false
+        ));
+
+        register(new Quest(
+                "vampiro_coracao_pulsante",
+                "quest.eclipse.vampiro_coracao_pulsante.title",
+                "quest.eclipse.vampiro_coracao_pulsante.desc",
+                RaceType.VAMPIRE, null,
+                objectives(new QuestObjective(QuestObjectiveType.COLLECT_ITEM, "eclipse:vampire_heart", 2, "quest.eclipse.vampiro_coracao_pulsante.obj.0")),
+                QuestReward.builder()
+                        .racialXp(110)
+                        .item("eclipse:vampire_blood_bottle", 2)
+                        .affinity(AffinityType.VAMPIRIC, 5)
+                        .reputation(ReputationFaction.VAMPIRES, 5)
+                        .build(),
+                prereqs("vampiro_assalto_aos_cacadores"),
+                false
+        ));
+
+        register(new Quest(
+                "vampiro_descida_ao_abismo",
+                "quest.eclipse.vampiro_descida_ao_abismo.title",
+                "quest.eclipse.vampiro_descida_ao_abismo.desc",
+                RaceType.VAMPIRE, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:ash_ghoul", 5, "quest.eclipse.vampiro_descida_ao_abismo.obj.0"),
+                        new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:void_observer", 3, "quest.eclipse.vampiro_descida_ao_abismo.obj.1"),
+                        new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:ember_imp", 4, "quest.eclipse.vampiro_descida_ao_abismo.obj.2")),
+                QuestReward.builder()
+                        .racialXp(140)
+                        .skillPoints(1)
+                        .item("eclipse:abyss_shard", 2)
+                        .reputation(ReputationFaction.VAMPIRES, 6)
+                        .build(),
+                prereqs("vampiro_assalto_aos_cacadores"),
+                false
+        ));
+
+        register(new Quest(
+                "vampiro_tributo_do_duque",
+                "quest.eclipse.vampiro_tributo_do_duque.title",
+                "quest.eclipse.vampiro_tributo_do_duque.desc",
+                RaceType.VAMPIRE, null,
+                objectives(new QuestObjective(QuestObjectiveType.COLLECT_ITEM, "eclipse:vampire_heart", 3, "quest.eclipse.vampiro_tributo_do_duque.obj.0"),
+                        new QuestObjective(QuestObjectiveType.COLLECT_ITEM, "eclipse:vampire_blood_bottle", 3, "quest.eclipse.vampiro_tributo_do_duque.obj.1"),
+                        new QuestObjective(QuestObjectiveType.COLLECT_ITEM, "eclipse:sanguine_gland", 4, "quest.eclipse.vampiro_tributo_do_duque.obj.2")),
+                QuestReward.builder()
+                        .racialXp(180)
+                        .skillPoints(1)
+                        .item("eclipse:blood_talisman", 1)
+                        .affinity(AffinityType.VAMPIRIC, 5)
+                        .reputation(ReputationFaction.VAMPIRES, 10)
+                        .build(),
+                prereqs("vampiro_coracao_pulsante", "vampiro_descida_ao_abismo"),
+                false
+        ));
+
+        register(new Quest(
+                "vampiro_guerra_de_sangue",
+                "quest.eclipse.vampiro_guerra_de_sangue.title",
+                "quest.eclipse.vampiro_guerra_de_sangue.desc",
+                RaceType.VAMPIRE, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:brasilian_werewolf", 1, "quest.eclipse.vampiro_guerra_de_sangue.obj.0")),
+                QuestReward.builder()
+                        .racialXp(250)
+                        .skillPoints(2)
+                        .item("eclipse:tenebrium_ingot", 3)
+                        .affinity(AffinityType.VAMPIRIC, 5)
+                        .reputation(ReputationFaction.VAMPIRES, 15)
+                        .reputation(ReputationFaction.WEREWOLFS, -15)
+                        .build(),
+                prereqs("vampiro_tributo_do_duque"),
+                false
+        ));
+
+        register(new Quest(
+                "lobisomem_instinto_selvagem",
+                "quest.eclipse.lobisomem_instinto_selvagem.title",
+                "quest.eclipse.lobisomem_instinto_selvagem.desc",
+                RaceType.WEREWOLF, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "minecraft:rabbit", 8, "quest.eclipse.lobisomem_instinto_selvagem.obj.0"),
+                        new QuestObjective(QuestObjectiveType.KILL_MOB, "minecraft:fox", 3, "quest.eclipse.lobisomem_instinto_selvagem.obj.1"),
+                        new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:werewolf_moon_offering", 1, "quest.eclipse.lobisomem_instinto_selvagem.obj.2")),
+                QuestReward.builder()
+                        .racialXp(20)
+                        .item("minecraft:cooked_beef", 6)
+                        .affinity(AffinityType.LUPINE, 7)
+                        .build(),
+                prereqs("lobisomem_primeira_presa"),
+                false
+        ));
+
+        register(new Quest(
+                "lobisomem_caca_sob_a_lua",
+                "quest.eclipse.lobisomem_caca_sob_a_lua.title",
+                "quest.eclipse.lobisomem_caca_sob_a_lua.desc",
+                RaceType.WEREWOLF, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "minecraft:zombie", 10, "quest.eclipse.lobisomem_caca_sob_a_lua.obj.0"),
+                        new QuestObjective(QuestObjectiveType.KILL_MOB, "minecraft:spider", 6, "quest.eclipse.lobisomem_caca_sob_a_lua.obj.1")),
+                QuestReward.builder()
+                        .racialXp(25)
+                        .affinity(AffinityType.LUPINE, 7)
+                        .reputation(ReputationFaction.WEREWOLFS, 3)
+                        .build(),
+                prereqs("lobisomem_instinto_selvagem"),
+                false
+        ));
+
+        register(new Quest(
+                "lobisomem_matilha_de_enxofre",
+                "quest.eclipse.lobisomem_matilha_de_enxofre.title",
+                "quest.eclipse.lobisomem_matilha_de_enxofre.desc",
+                RaceType.WEREWOLF, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:sulfur_hound", 6, "quest.eclipse.lobisomem_matilha_de_enxofre.obj.0")),
+                QuestReward.builder()
+                        .racialXp(35)
+                        .item("eclipse:lunar_essence", 1)
+                        .affinity(AffinityType.LUPINE, 3)
+                        .build(),
+                prereqs("lobisomem_caca_sob_a_lua"),
+                false
+        ));
+
+        register(new Quest(
+                "lobisomem_rastro_na_nevoa",
+                "quest.eclipse.lobisomem_rastro_na_nevoa.title",
+                "quest.eclipse.lobisomem_rastro_na_nevoa.desc",
+                RaceType.WEREWOLF, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:mist_ghoulin", 4, "quest.eclipse.lobisomem_rastro_na_nevoa.obj.0"),
+                        new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:corrupted_saci", 3, "quest.eclipse.lobisomem_rastro_na_nevoa.obj.1")),
+                QuestReward.builder()
+                        .racialXp(45)
+                        .affinity(AffinityType.LUPINE, 4)
+                        .reputation(ReputationFaction.WEREWOLFS, 4)
+                        .build(),
+                prereqs("lobisomem_matilha_de_enxofre"),
+                false
+        ));
+
+        register(new Quest(
+                "lobisomem_forca_bruta",
+                "quest.eclipse.lobisomem_forca_bruta.title",
+                "quest.eclipse.lobisomem_forca_bruta.desc",
+                RaceType.WEREWOLF, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:ash_ghoul", 6, "quest.eclipse.lobisomem_forca_bruta.obj.0"),
+                        new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:ember_imp", 4, "quest.eclipse.lobisomem_forca_bruta.obj.1")),
+                QuestReward.builder()
+                        .racialXp(55)
+                        .affinity(AffinityType.LUPINE, 4)
+                        .reputation(ReputationFaction.WEREWOLFS, 4)
+                        .build(),
+                prereqs("lobisomem_matilha_de_enxofre"),
+                false
+        ));
+
+        register(new Quest(
+                "lobisomem_territorio_marcado",
+                "quest.eclipse.lobisomem_territorio_marcado.title",
+                "quest.eclipse.lobisomem_territorio_marcado.desc",
+                RaceType.WEREWOLF, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:vampire", 4, "quest.eclipse.lobisomem_territorio_marcado.obj.0")),
+                QuestReward.builder()
+                        .racialXp(70)
+                        .skillPoints(1)
+                        .reputation(ReputationFaction.WEREWOLFS, 8)
+                        .reputation(ReputationFaction.VAMPIRES, -10)
+                        .build(),
+                prereqs("lobisomem_rastro_na_nevoa", "lobisomem_forca_bruta"),
+                false
+        ));
+
+        register(new Quest(
+                "lobisomem_luz_da_lua",
+                "quest.eclipse.lobisomem_luz_da_lua.title",
+                "quest.eclipse.lobisomem_luz_da_lua.desc",
+                RaceType.WEREWOLF, null,
+                objectives(new QuestObjective(QuestObjectiveType.COLLECT_ITEM, "eclipse:lunar_ingot", 2, "quest.eclipse.lobisomem_luz_da_lua.obj.0"),
+                        new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:werewolf_pack_howl", 1, "quest.eclipse.lobisomem_luz_da_lua.obj.1")),
+                QuestReward.builder()
+                        .racialXp(90)
+                        .item("eclipse:lunar_elixir", 1)
+                        .affinity(AffinityType.LUPINE, 4)
+                        .reputation(ReputationFaction.WEREWOLFS, 5)
+                        .build(),
+                prereqs("lobisomem_territorio_marcado"),
+                false
+        ));
+
+        register(new Quest(
+                "lobisomem_presas_da_matilha",
+                "quest.eclipse.lobisomem_presas_da_matilha.title",
+                "quest.eclipse.lobisomem_presas_da_matilha.desc",
+                RaceType.WEREWOLF, null,
+                objectives(new QuestObjective(QuestObjectiveType.COLLECT_ITEM, "eclipse:werewolf_fang", 3, "quest.eclipse.lobisomem_presas_da_matilha.obj.0"),
+                        new QuestObjective(QuestObjectiveType.COLLECT_ITEM, "eclipse:werewolf_fur", 2, "quest.eclipse.lobisomem_presas_da_matilha.obj.1")),
+                QuestReward.builder()
+                        .racialXp(110)
+                        .skillPoints(1)
+                        .affinity(AffinityType.LUPINE, 5)
+                        .reputation(ReputationFaction.WEREWOLFS, 6)
+                        .build(),
+                prereqs("lobisomem_territorio_marcado"),
+                false
+        ));
+
+        register(new Quest(
+                "lobisomem_lobo_voraz",
+                "quest.eclipse.lobisomem_lobo_voraz.title",
+                "quest.eclipse.lobisomem_lobo_voraz.desc",
+                RaceType.WEREWOLF, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:wendigo", 1, "quest.eclipse.lobisomem_lobo_voraz.obj.0")),
+                QuestReward.builder()
+                        .racialXp(140)
+                        .item("eclipse:lunar_ingot", 3)
+                        .affinity(AffinityType.LUPINE, 5)
+                        .reputation(ReputationFaction.WEREWOLFS, 10)
+                        .build(),
+                prereqs("lobisomem_luz_da_lua", "lobisomem_presas_da_matilha"),
+                false
+        ));
+
+        register(new Quest(
+                "lobisomem_descida_ao_abismo",
+                "quest.eclipse.lobisomem_descida_ao_abismo.title",
+                "quest.eclipse.lobisomem_descida_ao_abismo.desc",
+                RaceType.WEREWOLF, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:abyssal_hand", 4, "quest.eclipse.lobisomem_descida_ao_abismo.obj.0"),
+                        new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:void_observer", 3, "quest.eclipse.lobisomem_descida_ao_abismo.obj.1"),
+                        new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:aether_parasite", 6, "quest.eclipse.lobisomem_descida_ao_abismo.obj.2")),
+                QuestReward.builder()
+                        .racialXp(180)
+                        .skillPoints(1)
+                        .item("eclipse:lunar_talisman", 1)
+                        .affinity(AffinityType.LUPINE, 5)
+                        .reputation(ReputationFaction.WEREWOLFS, 8)
+                        .build(),
+                prereqs("lobisomem_lobo_voraz"),
+                false
+        ));
+
+        register(new Quest(
+                "lobisomem_desafio_do_alfa",
+                "quest.eclipse.lobisomem_desafio_do_alfa.title",
+                "quest.eclipse.lobisomem_desafio_do_alfa.desc",
+                RaceType.WEREWOLF, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:brasilian_werewolf", 1, "quest.eclipse.lobisomem_desafio_do_alfa.obj.0")),
+                QuestReward.builder()
+                        .racialXp(250)
+                        .skillPoints(2)
+                        .item("eclipse:tenebrium_ingot", 3)
+                        .affinity(AffinityType.LUPINE, 5)
+                        .reputation(ReputationFaction.WEREWOLFS, 15)
+                        .reputation(ReputationFaction.VAMPIRES, -15)
+                        .build(),
+                prereqs("lobisomem_descida_ao_abismo"),
+                false
+        ));
+
+        register(new Quest(
+                "vampiro_rebanho_faminto",
+                "quest.eclipse.vampiro_rebanho_faminto.title",
+                "quest.eclipse.vampiro_rebanho_faminto.desc",
+                RaceType.VAMPIRE, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "minecraft:cow", 3, "quest.eclipse.vampiro_rebanho_faminto.obj.0"),
+                        new QuestObjective(QuestObjectiveType.KILL_MOB, "minecraft:pig", 3, "quest.eclipse.vampiro_rebanho_faminto.obj.1"),
+                        new QuestObjective(QuestObjectiveType.KILL_MOB, "minecraft:sheep", 3, "quest.eclipse.vampiro_rebanho_faminto.obj.2")),
+                QuestReward.builder()
+                        .racialXp(8)
+                        .item("eclipse:vampire_blood_bottle", 1)
+                        .build(),
+                prereqs("vampiro_primeiro_banquete"),
+                true
+        ));
+
+        register(new Quest(
+                "vampiro_tributo_de_glandulas",
+                "quest.eclipse.vampiro_tributo_de_glandulas.title",
+                "quest.eclipse.vampiro_tributo_de_glandulas.desc",
+                RaceType.VAMPIRE, null,
+                objectives(new QuestObjective(QuestObjectiveType.COLLECT_ITEM, "eclipse:sanguine_gland", 4, "quest.eclipse.vampiro_tributo_de_glandulas.obj.0")),
+                QuestReward.builder()
+                        .racialXp(15)
+                        .item("minecraft:gold_ingot", 3)
+                        .reputation(ReputationFaction.VAMPIRES, 2)
+                        .build(),
+                prereqs("vampiro_glandulas_do_abismo"),
+                true
+        ));
+
+        register(new Quest(
+                "vampiro_disputa_de_linhagem",
+                "quest.eclipse.vampiro_disputa_de_linhagem.title",
+                "quest.eclipse.vampiro_disputa_de_linhagem.desc",
+                RaceType.VAMPIRE, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:vampire", 4, "quest.eclipse.vampiro_disputa_de_linhagem.obj.0")),
+                QuestReward.builder()
+                        .racialXp(20)
+                        .item("eclipse:vampire_blood_bottle", 1)
+                        .reputation(ReputationFaction.VAMPIRES, 1)
+                        .build(),
+                prereqs("vampiro_dentes_do_cla"),
+                true
+        ));
+
+        register(new Quest(
+                "vampiro_ordem_do_duque",
+                "quest.eclipse.vampiro_ordem_do_duque.title",
+                "quest.eclipse.vampiro_ordem_do_duque.desc",
+                RaceType.VAMPIRE, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:brasilian_werewolf", 1, "quest.eclipse.vampiro_ordem_do_duque.obj.0")),
+                QuestReward.builder()
+                        .racialXp(100)
+                        .item("eclipse:vampire_heart", 1)
+                        .reputation(ReputationFaction.VAMPIRES, 5)
+                        .build(),
+                prereqs("vampiro_guerra_de_sangue"),
+                true
+        ));
+
+        register(new Quest(
+                "lobisomem_cacada_da_matilha",
+                "quest.eclipse.lobisomem_cacada_da_matilha.title",
+                "quest.eclipse.lobisomem_cacada_da_matilha.desc",
+                RaceType.WEREWOLF, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "minecraft:cow", 3, "quest.eclipse.lobisomem_cacada_da_matilha.obj.0"),
+                        new QuestObjective(QuestObjectiveType.KILL_MOB, "minecraft:sheep", 3, "quest.eclipse.lobisomem_cacada_da_matilha.obj.1"),
+                        new QuestObjective(QuestObjectiveType.KILL_MOB, "minecraft:pig", 3, "quest.eclipse.lobisomem_cacada_da_matilha.obj.2")),
+                QuestReward.builder()
+                        .racialXp(8)
+                        .item("minecraft:cooked_beef", 6)
+                        .build(),
+                prereqs("lobisomem_instinto_selvagem"),
+                true
+        ));
+
+        register(new Quest(
+                "lobisomem_oferenda_lunar",
+                "quest.eclipse.lobisomem_oferenda_lunar.title",
+                "quest.eclipse.lobisomem_oferenda_lunar.desc",
+                RaceType.WEREWOLF, null,
+                objectives(new QuestObjective(QuestObjectiveType.COLLECT_ITEM, "eclipse:lunar_ingot", 2, "quest.eclipse.lobisomem_oferenda_lunar.obj.0")),
+                QuestReward.builder()
+                        .racialXp(15)
+                        .item("eclipse:lunar_essence", 1)
+                        .reputation(ReputationFaction.WEREWOLFS, 2)
+                        .build(),
+                prereqs("lobisomem_luz_da_lua"),
+                true
+        ));
+
+        register(new Quest(
+                "lobisomem_expulsar_invasores",
+                "quest.eclipse.lobisomem_expulsar_invasores.title",
+                "quest.eclipse.lobisomem_expulsar_invasores.desc",
+                RaceType.WEREWOLF, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:vampire", 4, "quest.eclipse.lobisomem_expulsar_invasores.obj.0")),
+                QuestReward.builder()
+                        .racialXp(20)
+                        .item("minecraft:iron_ingot", 3)
+                        .reputation(ReputationFaction.WEREWOLFS, 1)
+                        .reputation(ReputationFaction.VAMPIRES, -1)
+                        .build(),
+                prereqs("lobisomem_territorio_marcado"),
+                true
+        ));
+
+        register(new Quest(
+                "lobisomem_ordem_da_matilha",
+                "quest.eclipse.lobisomem_ordem_da_matilha.title",
+                "quest.eclipse.lobisomem_ordem_da_matilha.desc",
+                RaceType.WEREWOLF, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:brasilian_werewolf", 1, "quest.eclipse.lobisomem_ordem_da_matilha.obj.0")),
+                QuestReward.builder()
+                        .racialXp(100)
+                        .item("eclipse:werewolf_fur", 2)
+                        .reputation(ReputationFaction.WEREWOLFS, 5)
+                        .build(),
+                prereqs("lobisomem_desafio_do_alfa"),
+                true
+        ));
+
+        register(new Quest(
+                "vampiro_oferenda_noturna",
+                "quest.eclipse.vampiro_oferenda_noturna.title",
+                "quest.eclipse.vampiro_oferenda_noturna.desc",
+                RaceType.VAMPIRE, null,
+                objectives(new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:vampire_blood_offering", 2, "quest.eclipse.vampiro_oferenda_noturna.obj.0")),
+                QuestReward.builder()
+                        .racialXp(12)
+                        .reputation(ReputationFaction.VAMPIRES, 1)
+                        .build(),
+                prereqs("vampiro_primeiro_banquete"),
+                true
+        ));
+
+        register(new Quest(
+                "lobisomem_uivo_a_lua",
+                "quest.eclipse.lobisomem_uivo_a_lua.title",
+                "quest.eclipse.lobisomem_uivo_a_lua.desc",
+                RaceType.WEREWOLF, null,
+                objectives(new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:werewolf_moon_offering", 2, "quest.eclipse.lobisomem_uivo_a_lua.obj.0")),
+                QuestReward.builder()
+                        .racialXp(12)
+                        .reputation(ReputationFaction.WEREWOLFS, 1)
+                        .build(),
+                prereqs("lobisomem_instinto_selvagem"),
+                true
+        ));
+
+        // Humanos (nao transformados) com Afinidade >= 15 podem fazer as 3 primeiras missoes de cada linha.
+        for (String humanQuest : new String[] {"vampiro_sede_inicial", "vampiro_primeiro_banquete", "vampiro_asas_da_noite"}) {
+            get(humanQuest).humanAccess(AffinityType.VAMPIRIC, 15);
+        }
+        for (String humanQuest : new String[] {"lobisomem_primeira_presa", "lobisomem_instinto_selvagem", "lobisomem_caca_sob_a_lua"}) {
+            get(humanQuest).humanAccess(AffinityType.LUPINE, 15);
+        }
+
+        // ====================================================================
+        // LINHA DOS CULTISTAS (facção CULTISTS). A 1a missão (cultistas_primeiro_sacrificio,
+        // acima) é o ponto de entrada: qualquer um sem facção oposta aceita e ingressa.
+        // O resto exige já ser Cultista. Segue a mesma lógica das linhas raciais:
+        // progressão (com rituais do Altar do Abismo) primeiro, repetíveis no fim.
+        // Iniciado -> Cultista -> Bispo -> Arcebispo -> Líder (Ritual do Eclipse).
+        // ====================================================================
+
+        register(new Quest(
+                "cultistas_corpos_secos",
+                "quest.eclipse.cultistas_corpos_secos.title",
+                "quest.eclipse.cultistas_corpos_secos.desc",
+                null, FactionType.CULTISTS,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:dry_body", 4, "quest.eclipse.cultistas_corpos_secos.obj.0"),
+                        new QuestObjective(QuestObjectiveType.COLLECT_ITEM, "eclipse:corrupted_leather", 2, "quest.eclipse.cultistas_corpos_secos.obj.1")),
+                QuestReward.builder()
+                        .factionXp(20)
+                        .item("eclipse:abyss_dust", 2)
+                        .reputation(ReputationFaction.CULTISTS, 3)
+                        .build(),
+                prereqs("cultistas_primeiro_sacrificio"),
+                false
+        ));
+
+        register(new Quest(
+                "cultistas_pacto_dos_ossos",
+                "quest.eclipse.cultistas_pacto_dos_ossos.title",
+                "quest.eclipse.cultistas_pacto_dos_ossos.desc",
+                null, FactionType.CULTISTS,
+                objectives(new QuestObjective(QuestObjectiveType.COLLECT_ITEM, "eclipse:corrupted_bone", 3, "quest.eclipse.cultistas_pacto_dos_ossos.obj.0"),
+                        new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:cultist_bone_offering", 1, "quest.eclipse.cultistas_pacto_dos_ossos.obj.1")),
+                QuestReward.builder()
+                        .factionXp(25)
+                        .reputation(ReputationFaction.CULTISTS, 3)
+                        .build(),
+                prereqs("cultistas_corpos_secos"),
+                false
+        ));
+
+        register(new Quest(
+                "cultistas_ligadura_de_couro",
+                "quest.eclipse.cultistas_ligadura_de_couro.title",
+                "quest.eclipse.cultistas_ligadura_de_couro.desc",
+                null, FactionType.CULTISTS,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:mist_ghoulin", 3, "quest.eclipse.cultistas_ligadura_de_couro.obj.0"),
+                        new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:cultist_leather_binding", 1, "quest.eclipse.cultistas_ligadura_de_couro.obj.1")),
+                QuestReward.builder()
+                        .factionXp(30)
+                        .item("eclipse:abyss_dust", 3)
+                        .reputation(ReputationFaction.CULTISTS, 3)
+                        .build(),
+                prereqs("cultistas_pacto_dos_ossos"),
+                false
+        ));
+
+        register(new Quest(
+                "cultistas_sacrificio_de_lobos",
+                "quest.eclipse.cultistas_sacrificio_de_lobos.title",
+                "quest.eclipse.cultistas_sacrificio_de_lobos.desc",
+                null, FactionType.CULTISTS,
+                objectives(new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:cultist_wolf_sacrifice", 1, "quest.eclipse.cultistas_sacrificio_de_lobos.obj.0")),
+                QuestReward.builder()
+                        .factionXp(40)
+                        .item("eclipse:abyss_dust", 4)
+                        .reputation(ReputationFaction.CULTISTS, 4)
+                        .build(),
+                prereqs("cultistas_ligadura_de_couro"),
+                false
+        ));
+
+        register(new Quest(
+                "cultistas_renovacao_da_marca",
+                "quest.eclipse.cultistas_renovacao_da_marca.title",
+                "quest.eclipse.cultistas_renovacao_da_marca.desc",
+                null, FactionType.CULTISTS,
+                objectives(new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:cultist_mark_renewal", 1, "quest.eclipse.cultistas_renovacao_da_marca.obj.0")),
+                QuestReward.builder()
+                        .factionXp(45)
+                        .item("eclipse:abyss_dust", 2)
+                        .reputation(ReputationFaction.CULTISTS, 4)
+                        .build(),
+                prereqs("cultistas_sacrificio_de_lobos"),
+                false
+        ));
+
+        register(new Quest(
+                "cultistas_sombras_do_abismo",
+                "quest.eclipse.cultistas_sombras_do_abismo.title",
+                "quest.eclipse.cultistas_sombras_do_abismo.desc",
+                null, FactionType.CULTISTS,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:ash_ghoul", 6, "quest.eclipse.cultistas_sombras_do_abismo.obj.0"),
+                        new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:ember_imp", 4, "quest.eclipse.cultistas_sombras_do_abismo.obj.1"),
+                        new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:void_observer", 3, "quest.eclipse.cultistas_sombras_do_abismo.obj.2")),
+                QuestReward.builder()
+                        .factionXp(55)
+                        .item("eclipse:abyss_shard", 1)
+                        .reputation(ReputationFaction.CULTISTS, 5)
+                        .build(),
+                prereqs("cultistas_ligadura_de_couro"),
+                false
+        ));
+
+        register(new Quest(
+                "cultistas_cacada_de_fragmentos",
+                "quest.eclipse.cultistas_cacada_de_fragmentos.title",
+                "quest.eclipse.cultistas_cacada_de_fragmentos.desc",
+                null, FactionType.CULTISTS,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:corrupted_saci", 3, "quest.eclipse.cultistas_cacada_de_fragmentos.obj.0"),
+                        new QuestObjective(QuestObjectiveType.COLLECT_ITEM, "eclipse:eclipse_fragment", 3, "quest.eclipse.cultistas_cacada_de_fragmentos.obj.1")),
+                QuestReward.builder()
+                        .factionXp(60)
+                        .item("eclipse:abyss_shard", 2)
+                        .reputation(ReputationFaction.CULTISTS, 5)
+                        .build(),
+                prereqs("cultistas_ligadura_de_couro"),
+                false
+        ));
+
+        register(new Quest(
+                "cultistas_cristal_do_eclipse",
+                "quest.eclipse.cultistas_cristal_do_eclipse.title",
+                "quest.eclipse.cultistas_cristal_do_eclipse.desc",
+                null, FactionType.CULTISTS,
+                objectives(new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:cultist_fragment_fusion", 1, "quest.eclipse.cultistas_cristal_do_eclipse.obj.0")),
+                QuestReward.builder()
+                        .factionXp(80)
+                        .factionSkillPoints(1)
+                        .item("eclipse:abyss_core", 1)
+                        .reputation(ReputationFaction.CULTISTS, 6)
+                        .build(),
+                prereqs("cultistas_renovacao_da_marca", "cultistas_sombras_do_abismo", "cultistas_cacada_de_fragmentos"),
+                false
+        ));
+
+        register(new Quest(
+                "cultistas_purga_dos_cacadores",
+                "quest.eclipse.cultistas_purga_dos_cacadores.title",
+                "quest.eclipse.cultistas_purga_dos_cacadores.desc",
+                null, FactionType.CULTISTS,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:hunter_npc", 3, "quest.eclipse.cultistas_purga_dos_cacadores.obj.0")),
+                QuestReward.builder()
+                        .factionXp(90)
+                        .item("eclipse:abyss_shard", 2)
+                        .reputation(ReputationFaction.CULTISTS, 8)
+                        .reputation(ReputationFaction.HUNTERS, -15)
+                        .build(),
+                prereqs("cultistas_cristal_do_eclipse"),
+                false
+        ));
+
+        register(new Quest(
+                "cultistas_consagracao_do_idolo",
+                "quest.eclipse.cultistas_consagracao_do_idolo.title",
+                "quest.eclipse.cultistas_consagracao_do_idolo.desc",
+                null, FactionType.CULTISTS,
+                objectives(new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:cultist_idol_consecration", 1, "quest.eclipse.cultistas_consagracao_do_idolo.obj.0")),
+                QuestReward.builder()
+                        .factionXp(110)
+                        .factionSkillPoints(1)
+                        .item("eclipse:abyss_dust", 4)
+                        .reputation(ReputationFaction.CULTISTS, 8)
+                        .build(),
+                prereqs("cultistas_cristal_do_eclipse"),
+                false
+        ));
+
+        register(new Quest(
+                "cultistas_destilacao_da_essencia",
+                "quest.eclipse.cultistas_destilacao_da_essencia.title",
+                "quest.eclipse.cultistas_destilacao_da_essencia.desc",
+                null, FactionType.CULTISTS,
+                objectives(new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:cultist_essence_distillation", 1, "quest.eclipse.cultistas_destilacao_da_essencia.obj.0")),
+                QuestReward.builder()
+                        .factionXp(130)
+                        .item("eclipse:eclipse_essence", 1)
+                        .reputation(ReputationFaction.CULTISTS, 8)
+                        .build(),
+                prereqs("cultistas_purga_dos_cacadores", "cultistas_consagracao_do_idolo"),
+                false
+        ));
+
+        register(new Quest(
+                "cultistas_pacto_de_sangue",
+                "quest.eclipse.cultistas_pacto_de_sangue.title",
+                "quest.eclipse.cultistas_pacto_de_sangue.desc",
+                null, FactionType.CULTISTS,
+                objectives(new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:cultist_blood_covenant", 1, "quest.eclipse.cultistas_pacto_de_sangue.obj.0")),
+                QuestReward.builder()
+                        .factionXp(100)
+                        .item("eclipse:eclipse_fragment", 2)
+                        .reputation(ReputationFaction.CULTISTS, 8)
+                        .build(),
+                prereqs("cultistas_consagracao_do_idolo"),
+                false
+        ));
+
+        register(new Quest(
+                "cultistas_ascensao_do_cristal",
+                "quest.eclipse.cultistas_ascensao_do_cristal.title",
+                "quest.eclipse.cultistas_ascensao_do_cristal.desc",
+                null, FactionType.CULTISTS,
+                objectives(new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:cultist_crystal_ascension", 1, "quest.eclipse.cultistas_ascensao_do_cristal.obj.0")),
+                QuestReward.builder()
+                        .factionXp(200)
+                        .factionSkillPoints(1)
+                        .item("eclipse:abyss_core", 2)
+                        .reputation(ReputationFaction.CULTISTS, 10)
+                        .build(),
+                prereqs("cultistas_destilacao_da_essencia", "cultistas_pacto_de_sangue"),
+                false
+        ));
+
+        register(new Quest(
+                "cultistas_o_eclipse",
+                "quest.eclipse.cultistas_o_eclipse.title",
+                "quest.eclipse.cultistas_o_eclipse.desc",
+                null, FactionType.CULTISTS,
+                objectives(new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:eclipse_ritual", 1, "quest.eclipse.cultistas_o_eclipse.obj.0")),
+                QuestReward.builder()
+                        .factionXp(250)
+                        .factionSkillPoints(2)
+                        .item("eclipse:eclipse_essence", 2)
+                        .reputation(ReputationFaction.CULTISTS, 15)
+                        .build(),
+                prereqs("cultistas_ascensao_do_cristal"),
+                false
+        ));
+
+        register(new Quest(
+                "cultistas_colheita_de_ossos",
+                "quest.eclipse.cultistas_colheita_de_ossos.title",
+                "quest.eclipse.cultistas_colheita_de_ossos.desc",
+                null, FactionType.CULTISTS,
+                objectives(new QuestObjective(QuestObjectiveType.COLLECT_ITEM, "eclipse:corrupted_bone", 6, "quest.eclipse.cultistas_colheita_de_ossos.obj.0")),
+                QuestReward.builder()
+                        .factionXp(8)
+                        .item("eclipse:abyss_dust", 2)
+                        .build(),
+                prereqs("cultistas_corpos_secos"),
+                true
+        ));
+
+        register(new Quest(
+                "cultistas_iniciacao_continua",
+                "quest.eclipse.cultistas_iniciacao_continua.title",
+                "quest.eclipse.cultistas_iniciacao_continua.desc",
+                null, FactionType.CULTISTS,
+                objectives(new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:cultist_initiation", 1, "quest.eclipse.cultistas_iniciacao_continua.obj.0")),
+                QuestReward.builder()
+                        .factionXp(12)
+                        .reputation(ReputationFaction.CULTISTS, 1)
+                        .build(),
+                prereqs("cultistas_pacto_dos_ossos"),
+                true
+        ));
+
+        register(new Quest(
+                "cultistas_cacada_aos_cacadores",
+                "quest.eclipse.cultistas_cacada_aos_cacadores.title",
+                "quest.eclipse.cultistas_cacada_aos_cacadores.desc",
+                null, FactionType.CULTISTS,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:hunter_npc", 2, "quest.eclipse.cultistas_cacada_aos_cacadores.obj.0")),
+                QuestReward.builder()
+                        .factionXp(20)
+                        .item("eclipse:abyss_dust", 3)
+                        .reputation(ReputationFaction.HUNTERS, -5)
+                        .build(),
+                prereqs("cultistas_purga_dos_cacadores"),
+                true
+        ));
+
+        register(new Quest(
+                "cultistas_poder_do_eclipse",
+                "quest.eclipse.cultistas_poder_do_eclipse.title",
+                "quest.eclipse.cultistas_poder_do_eclipse.desc",
+                null, FactionType.CULTISTS,
+                objectives(new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:cultist_essence_distillation", 1, "quest.eclipse.cultistas_poder_do_eclipse.obj.0")),
+                QuestReward.builder()
+                        .factionXp(20)
+                        .build(),
+                prereqs("cultistas_destilacao_da_essencia"),
+                true
+        ));
+
+        register(new Quest(
+                "cultistas_rito_de_sangue",
+                "quest.eclipse.cultistas_rito_de_sangue.title",
+                "quest.eclipse.cultistas_rito_de_sangue.desc",
+                null, FactionType.CULTISTS,
+                objectives(new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:cultist_blood_covenant", 1, "quest.eclipse.cultistas_rito_de_sangue.obj.0")),
+                QuestReward.builder()
+                        .factionXp(15)
+                        .reputation(ReputationFaction.CULTISTS, 2)
+                        .build(),
+                prereqs("cultistas_pacto_de_sangue"),
                 true
         ));
     }

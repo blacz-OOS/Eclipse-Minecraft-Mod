@@ -10,6 +10,8 @@ import net.minecraft.item.BlockItemUseContext;
 import net.minecraft.state.IntegerProperty;
 import net.minecraft.state.StateContainer;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.shapes.ISelectionContext;
+import net.minecraft.util.math.shapes.VoxelShape;
 import net.minecraft.world.IBlockReader;
 
 import javax.annotation.Nullable;
@@ -49,6 +51,13 @@ public class RitualChalkBlock extends Block {
 
     public static final IntegerProperty MARK = IntegerProperty.create("mark", 0, 4);
 
+    /**
+     * Contorno de selecao (hitbox de mirar/quebrar): fino, colado no chao,
+     * com 1 pixel de altura. Antes nao havia getShape, entao valia o cubo
+     * cheio de 16x16x16 padrao de Block.
+     */
+    private static final VoxelShape SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 1.0D, 16.0D);
+
     private final Set<RitualCategory> categories;
 
     public RitualChalkBlock(Properties properties, Set<RitualCategory> categories) {
@@ -69,6 +78,11 @@ public class RitualChalkBlock extends Block {
         // marca, independente de qualquer chalk vizinho.
         int roll = context.getLevel().getRandom().nextInt(5);
         return this.defaultBlockState().setValue(MARK, roll);
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState state, IBlockReader world, BlockPos pos, ISelectionContext context) {
+        return SHAPE;
     }
 
     public boolean supports(RitualCategory category) {

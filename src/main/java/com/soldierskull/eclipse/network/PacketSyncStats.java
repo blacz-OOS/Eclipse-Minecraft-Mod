@@ -5,10 +5,10 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 import com.soldierskull.eclipse.client.ClientStatsCache;
-import com.soldierskull.eclipse.stats.AffinityType;
-import com.soldierskull.eclipse.stats.AttributeType;
-import com.soldierskull.eclipse.stats.PlayerStats;
-import com.soldierskull.eclipse.stats.ReputationFaction;
+import com.soldierskull.eclipse.player.stats.AffinityType;
+import com.soldierskull.eclipse.player.stats.AttributeType;
+import com.soldierskull.eclipse.player.stats.PlayerStats;
+import com.soldierskull.eclipse.player.stats.ReputationFaction;
 import net.minecraft.network.PacketBuffer;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.network.NetworkEvent;

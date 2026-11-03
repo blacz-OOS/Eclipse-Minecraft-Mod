@@ -5,9 +5,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.soldierskull.eclipse.faction.FactionType;
-import com.soldierskull.eclipse.stats.AffinityType;
-import com.soldierskull.eclipse.stats.ReputationFaction;
+import com.soldierskull.eclipse.player.faction.FactionType;
+import com.soldierskull.eclipse.player.stats.AffinityType;
+import com.soldierskull.eclipse.player.stats.ReputationFaction;
 
 /**
  * Recompensa concedida ao entregar uma quest. Inclui Afinidade e

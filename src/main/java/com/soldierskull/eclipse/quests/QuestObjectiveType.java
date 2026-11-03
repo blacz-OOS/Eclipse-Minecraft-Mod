@@ -6,11 +6,18 @@ package com.soldierskull.eclipse.quests;
  * coordenada e usar item específico ficaram de fora por enquanto (não
  * foram selecionados); a estrutura (QuestObjective/QuestManager) é
  * genérica o bastante pra receber novos tipos depois sem reescrever
- * nada, mas só esses dois têm lógica de progresso implementada.
+ * nada. KILL_MOB, COLLECT_ITEM e COMPLETE_RITUAL têm lógica de progresso implementada.
  */
 public enum QuestObjectiveType {
     /** Progresso incrementado por evento (LivingDeathEvent) - ver QuestEvents. */
     KILL_MOB,
     /** Progresso checado ao vivo contra o inventário do jogador na hora de entregar a quest - ver QuestManager. */
-    COLLECT_ITEM
+    COLLECT_ITEM,
+    /**
+     * Completar um ritual (targetId = id do ritual, ex: "eclipse:cultist_wolf_sacrifice";
+     * requiredAmount = quantas vezes). Progresso incrementado por evento: o
+     * RitualManager.complete() chama QuestManager.onRitualCompleted() quando um ritual
+     * termina com sucesso - só conta pro jogador que INICIOU o ritual.
+     */
+    COMPLETE_RITUAL
 }

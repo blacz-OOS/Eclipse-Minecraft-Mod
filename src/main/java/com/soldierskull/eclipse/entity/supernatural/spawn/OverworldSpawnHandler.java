@@ -34,6 +34,11 @@ public final class OverworldSpawnHandler {
         Biome.Category category = event.getCategory();
         ResourceLocation name = event.getName();
 
+        // Death Lands tem spawners próprios (definidos no JSON do bioma)
+        if (com.soldierskull.eclipse.world.biome.DeathLands.isDeathLandsName(name)) {
+            return;
+        }
+
         // Corpo-Seco: secas, desertos, savanas
         if (category == Biome.Category.DESERT || category == Biome.Category.SAVANNA) {
             addSpawn(event, ModSupernaturalEntities.DRY_BODY.get(), 8, 1, 2);
@@ -49,6 +54,18 @@ public final class OverworldSpawnHandler {
         if (isValidHostileBiome(category)) {
             addSpawn(event, ModSupernaturalEntities.CORRUPTED_SACI.get(), 4, 1, 1);
             addSpawn(event, ModSupernaturalEntities.SULFUR_HOUND.get(), 5, 2, 4);
+        }
+
+        // Vampiro comum: qualquer bioma com spawn hostil normal (so nasce a noite/Eclipse - ver OverworldSpawnPredicates)
+        if (isValidHostileBiome(category)) {
+            addSpawn(event, ModSupernaturalEntities.VAMPIRE.get(), 6, 1, 2);
+        }
+
+        // Lobisomem Hispo: florestas, taigas, planicies e savanas. Incomum (peso 5), solitario; so nasce a
+        // noite/Eclipse (ver OverworldSpawnPredicates).
+        if (category == Biome.Category.FOREST || category == Biome.Category.TAIGA
+                || category == Biome.Category.PLAINS || category == Biome.Category.SAVANNA) {
+            addSpawn(event, ModSupernaturalEntities.HISPO_WEREWOLF.get(), 5, 1, 1);
         }
 
         // Wendigo: SOMENTE Taiga/Snowy Taiga/Snowy Tundra/Old Growth Taiga (item 24) - raro

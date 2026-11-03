@@ -1,5 +1,8 @@
 package com.soldierskull.eclipse.ritual;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.soldierskull.eclipse.effect.ModEffects;
 import com.soldierskull.eclipse.ritual.altar.AltarTileEntity;
 
@@ -110,7 +113,7 @@ public final class RitualManager {
             return false;
         }
         Ritual ritual = altar.getCandidateRitual();
-        if (!altar.isCircleValid(world, altar.getBlockPos(), ritual)
+        if (!circleOk(altar, world, altar.getBlockPos(), ritual)
                 || altar.getRitualPower() < ritual.getRitualPowerCost()
                 || (!ritual.getOfferings().isEmpty() && !RitualOfferingScanner.allOfferingsPresent(
                         world, altar.getBlockPos(), ritual.getCircleSize().getRadius(), ritual.getOfferings()))) {
@@ -128,6 +131,11 @@ public final class RitualManager {
         return true;
     }
 
+    /** Círculo válido OU ritual que dispensa círculo (ex.: Renounce the Cult). */
+    private static boolean circleOk(AltarTileEntity altar, ServerWorld world, BlockPos pos, Ritual ritual) {
+        return ritual.isCircleExempt() || altar.isCircleValid(world, pos, ritual);
+    }
+
     private static void tickIdle(AltarTileEntity altar, ServerWorld world, BlockPos pos) {
         int cooldown = altar.getEvaluateCooldown();
         if (cooldown > 0) {
@@ -139,7 +147,7 @@ public final class RitualManager {
     }
 
     private static void evaluate(AltarTileEntity altar, ServerWorld world, BlockPos pos) {
-        Ritual candidate = findCandidateRitual(altar);
+        Ritual candidate = findCandidateRitual(altar, world, pos);
         altar.setCandidateRitual(candidate);
 
         if (candidate == null) {
@@ -148,7 +156,7 @@ public final class RitualManager {
             return;
         }
 
-        if (!altar.isCircleValid(world, pos, candidate)) {
+        if (!circleOk(altar, world, pos, candidate)) {
             altar.setState(RitualState.INACTIVE);
             altar.setLastMessage(new StringTextComponent("Circulo invalido (precisa "
                     + candidate.getCircleSize().getSize() + "x" + candidate.getCircleSize().getSize() + ")"));
@@ -196,23 +204,68 @@ public final class RitualManager {
         return null;
     }
 
-    /** Escolhe qual Ritual conhecido bate com o ingrediente principal atualmente no altar (Bloco C/#18). */
-    private static Ritual findCandidateRitual(AltarTileEntity altar) {
+    /**
+     * Escolhe qual Ritual conhecido bate com o ingrediente principal atualmente no altar (Bloco C/#18).
+     *
+     * CORRECAO: antes devolvia o PRIMEIRO ritual compativel do registro. Com o altar vazio isso era sempre
+     * o channel_power, e os rituais sem ingrediente principal (Wolf Sacrifice, Bone Offering, Blood
+     * Libation, Blood Covenant) nunca eram escolhidos; e com 3+ Abyss Shards o Eclipse Ritual ganhava do
+     * Cultist Initiation mesmo sem as oferendas dele. Agora, entre os compativeis, vence o mais
+     * ESPECIFICO que ja esta pronto (oferendas presentes e condicoes de mundo ok). Se nenhum estiver
+     * pronto, mantem o primeiro compativel (assim o overlay continua explicando o que falta).
+     */
+    private static Ritual findCandidateRitual(AltarTileEntity altar, ServerWorld world, BlockPos pos) {
         ItemStack held = altar.getPrimaryIngredient();
+        List<Ritual> matches = new ArrayList<>();
         for (Ritual ritual : RitualRegistry.getAll().values()) {
             if (!altar.getAllowedCategories().contains(ritual.getCategory())) {
                 continue;
             }
             RitualIngredient required = ritual.getPrimaryIngredient();
-            if (required == null) {
-                if (held.isEmpty()) {
-                    return ritual; // ex.: channel_power - só candidato se o altar estiver vazio
-                }
-            } else if (required.matches(held)) {
-                return ritual;
+            boolean compatible = required == null ? held.isEmpty() : required.matches(held);
+            if (compatible) {
+                matches.add(ritual);
             }
         }
-        return null;
+        if (matches.isEmpty()) {
+            return null;
+        }
+
+        Ritual best = null;
+        int bestScore = -1;
+        for (Ritual ritual : matches) {
+            if (!isReadyToMatch(altar, world, pos, ritual)) {
+                continue;
+            }
+            int score = specificity(ritual);
+            if (score > bestScore) { // empate: o primeiro do registro fica
+                best = ritual;
+                bestScore = score;
+            }
+        }
+        return best != null ? best : matches.get(0);
+    }
+
+    /** Oferendas fisicamente presentes no circulo e condicoes de mundo (noite, lobos...) satisfeitas. */
+    private static boolean isReadyToMatch(AltarTileEntity altar, ServerWorld world, BlockPos pos, Ritual ritual) {
+        if (!ritual.getOfferings().isEmpty() && !RitualOfferingScanner.allOfferingsPresent(
+                world, pos, ritual.getCircleSize().getRadius(), ritual.getOfferings())) {
+            return false;
+        }
+        RitualContext probe = new RitualContext(world, pos, altar, ritual, null);
+        return findFailingWorldRequirement(ritual, probe) == null;
+    }
+
+    /** Quanto mais exigente (itens + condicoes), mais especifico - desempata rituais que compartilham ingredientes. */
+    private static int specificity(Ritual ritual) {
+        int score = ritual.getRequirements().size();
+        if (ritual.getPrimaryIngredient() != null) {
+            score += ritual.getPrimaryIngredient().getCount();
+        }
+        for (RitualIngredient offering : ritual.getOfferings()) {
+            score += offering.getCount();
+        }
+        return score;
     }
 
     private static void tickRunning(AltarTileEntity altar, ServerWorld world, BlockPos pos) {
@@ -223,7 +276,7 @@ public final class RitualManager {
         }
         Ritual ritual = context.getRitual();
 
-        if (!altar.isCircleValid(world, pos, ritual)) {
+        if (!circleOk(altar, world, pos, ritual)) {
             fail(altar, world, new StringTextComponent("Circulo foi quebrado"));
             return;
         }
@@ -264,12 +317,23 @@ public final class RitualManager {
             RitualOfferingScanner.consumeOfferings(world, pos, ritual.getCircleSize().getRadius(), ritual.getOfferings());
         }
         if (ritual.getPrimaryIngredient() != null) {
-            altar.setPrimaryIngredient(ItemStack.EMPTY);
+            // CORRECAO: consome so a quantidade que o ritual pede; o excedente continua no altar.
+            ItemStack remaining = altar.getPrimaryIngredient().copy();
+            remaining.shrink(ritual.getPrimaryIngredient().getCount());
+            altar.setPrimaryIngredient(remaining.isEmpty() ? ItemStack.EMPTY : remaining);
         }
         altar.removeRitualPower(ritual.getRitualPowerCost());
 
         for (RitualEffect effect : ritual.getEffects()) {
             effect.apply(context);
+        }
+
+        // Missoes COMPLETE_RITUAL: conta so pro jogador que INICIOU o ritual.
+        ServerPlayerEntity initiator = resolvePlayer(world, context);
+        if (initiator != null) {
+            final String ritualId = ritual.getId().toString();
+            initiator.getCapability(com.soldierskull.eclipse.player.stats.PlayerStatsProvider.PLAYER_STATS_CAP)
+                    .ifPresent(stats -> com.soldierskull.eclipse.quests.QuestManager.onRitualCompleted(stats, ritualId));
         }
 
         altar.setActiveContext(null);

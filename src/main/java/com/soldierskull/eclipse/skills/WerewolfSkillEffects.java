@@ -3,7 +3,9 @@ package com.soldierskull.eclipse.skills;
 import java.util.List;
 import java.util.UUID;
 
-import com.soldierskull.eclipse.stats.PlayerStats;
+import com.soldierskull.eclipse.player.stats.PlayerStats;
+import com.soldierskull.eclipse.skills.buff.BuffManager;
+import com.soldierskull.eclipse.skills.combat.DamageReduction;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.player.ServerPlayerEntity;
@@ -14,19 +16,15 @@ import net.minecraft.util.math.vector.Vector3d;
 /**
  * Efeitos reais das habilidades da árvore Lobisomem.
  *
- * O QUE NÃO ESTÁ AQUI (registrado, mas sem efeito ainda):
- *   - Olfato Predatório: precisa de renderização de partículas/rastro no
- *     chão (sistema de render que não existe).
- *   - Salto Predatório: precisa de detecção de "aterrissagem" (evento de
- *     fall/landing rastreado por jogador) que não existe ainda.
- *   - Fúria Lunar: precisa de leitura de fase lunar do mundo escalando o
- *     bônus continuamente - decidi não aproximar isso com um número
- *     chutado; me diga a fórmula exata (ou confirme uma aproximação) e eu
- *     implemento.
- *   - Forma Alfa: implementei só os multiplicadores de atributo: "ataques
- *     especiais" e "rugido aprimorado" não têm mecânica própria definida
- *     (o rugido aprimorado presumivelmente reusa Rugido Intimidador com
- *     bônus - não implementado até confirmar).
+ * ONDE ESTAO AS PASSIVAS (nao precisam de SkillEffect proprio):
+ *   - Instinto Bestial: SkillPassiveEvents (aviso de mobs hostis mirando em voce).
+ *   - Garras Bestiais, Resistência Bestial, Regeneração Bestial: CombatEvents.
+ *   - Olfato Predatório: DetectionEvents (rastro de particulas).
+ *   - Força Bestial, Pele de Ferro, Predador Alfa: SkillAttributeHandler.
+ *   - Salto Predatório (dano ao aterrissar): MovementEvents.
+ *
+ * Forma Alfa: so os multiplicadores de atributo; "ataques especiais" e "rugido
+ * aprimorado" nao tem mecanica definida na especificacao.
  */
 public final class WerewolfSkillEffects {
 
@@ -61,7 +59,7 @@ public final class WerewolfSkillEffects {
             long duration = 15_000L;
             BuffManager.applyTimedMultiplier(player, Attributes.ATTACK_DAMAGE, uuid("lobisomem_furia_dano"), "eclipse.furia.dano", 2.0D, duration);
             BuffManager.applyTimedMultiplier(player, Attributes.MOVEMENT_SPEED, uuid("lobisomem_furia_vel"), "eclipse.furia.vel", 2.0D, duration);
-            BuffManager.applyTimedMultiplier(player, Attributes.ARMOR, uuid("lobisomem_furia_res"), "eclipse.furia.res", 2.0D, duration);
+            DamageReduction.applyTimed(player, "lobisomem_furia", 2.0D, duration);
         }
     };
 
@@ -83,28 +81,82 @@ public final class WerewolfSkillEffects {
         }
     };
 
-    /** 10. Transformação Parcial: 60s de força x3, resistência x2,5, velocidade x2,5 (sangramento no golpe não implementado - ver nota da classe). */
+    /** jogador -> epoch millis em que a Transformação termina (golpes causam Sangramento enquanto valer). */
+    private static final java.util.Map<UUID, Long> PARTIAL_TRANSFORMATION_UNTIL = new java.util.HashMap<>();
+
+    /** True enquanto o jogador está sob a Transformação. */
+    public static boolean isPartialTransformed(UUID playerId) {
+        Long until = PARTIAL_TRANSFORMATION_UNTIL.get(playerId);
+        if (until == null) {
+            return false;
+        }
+        if (System.currentTimeMillis() >= until) {
+            PARTIAL_TRANSFORMATION_UNTIL.remove(playerId);
+            return false;
+        }
+        return true;
+    }
+
+    /** jogador -> epoch millis em que a Forma Alfa termina (o modelo da Forma Alfa é separado do da Transformação). */
+    private static final java.util.Map<UUID, Long> ALPHA_FORM_UNTIL = new java.util.HashMap<>();
+
+    /** True enquanto o jogador está na Forma Alfa. */
+    public static boolean isAlphaForm(UUID playerId) {
+        Long until = ALPHA_FORM_UNTIL.get(playerId);
+        if (until == null) {
+            return false;
+        }
+        if (System.currentTimeMillis() >= until) {
+            ALPHA_FORM_UNTIL.remove(playerId);
+            return false;
+        }
+        return true;
+    }
+
+    /** 10. Transformação (id interno lobisomem_transformacao_parcial): 60s de força x3, resistência x2,5, velocidade x2,5; golpes corpo a corpo causam Sangramento II (ver CombatEvents). */
     public static final SkillEffect TRANSFORMACAO_PARCIAL = new SkillEffect() {
         @Override
         public void onActivate(ServerPlayerEntity player, PlayerStats stats) {
-            long duration = 60_000L;
-            BuffManager.applyTimedMultiplier(player, Attributes.ATTACK_DAMAGE, uuid("lobisomem_transf_parcial_dano"), "eclipse.transf_parcial.dano", 3.0D, duration);
-            BuffManager.applyTimedMultiplier(player, Attributes.ARMOR, uuid("lobisomem_transf_parcial_res"), "eclipse.transf_parcial.res", 2.5D, duration);
-            BuffManager.applyTimedMultiplier(player, Attributes.MOVEMENT_SPEED, uuid("lobisomem_transf_parcial_vel"), "eclipse.transf_parcial.vel", 2.5D, duration);
+            startPartialTransformation(player, 60_000L);
         }
     };
+
+    /** Liga a Transformação (modelo + buffs) por `duration` ms. Usada pela habilidade e pela forma forçada da noite. */
+    private static void startPartialTransformation(ServerPlayerEntity player, long duration) {
+        PARTIAL_TRANSFORMATION_UNTIL.put(player.getUUID(), System.currentTimeMillis() + duration);
+        BuffManager.applyTimedMultiplier(player, Attributes.ATTACK_DAMAGE, uuid("lobisomem_transf_parcial_dano"), "eclipse.transf_parcial.dano", 3.0D, duration);
+        DamageReduction.applyTimed(player, "lobisomem_transformacao_parcial", 2.5D, duration);
+        BuffManager.applyTimedMultiplier(player, Attributes.MOVEMENT_SPEED, uuid("lobisomem_transf_parcial_vel"), "eclipse.transf_parcial.vel", 2.5D, duration);
+    }
+
+    /**
+     * Transformação FORÇADA da noite: chamada 1x/segundo enquanto for noite. Mantém a forma por
+     * ~3s a cada chamada (então ela some sozinha logo após o amanhecer). Se a habilidade já
+     * deixou a forma ativa por mais tempo que isso, não mexe (não encurta os 60s da habilidade).
+     *
+     * @return true se o jogador JÁ estava transformado antes desta chamada (false = acabou de transformar)
+     */
+    public static boolean forceNightTransformation(ServerPlayerEntity player) {
+        long now = System.currentTimeMillis();
+        Long until = PARTIAL_TRANSFORMATION_UNTIL.get(player.getUUID());
+        boolean already = until != null && now < until;
+        if (already && until - now > 3_000L) {
+            return true;
+        }
+        startPartialTransformation(player, 3_000L);
+        return already;
+    }
 
     /**
      * 12. Fúria Lunar: só ativa à noite. Multiplicador de todos os status
      * (dano/velocidade/resistência) de acordo com a fase lunar, tabela
-     * exata que você deu. Duração NÃO especificada - usei 30s como
-     * placeholder (ajuste se necessário). Ordem de fases igual à do
+     * oficial. Duração: 30s. Ordem de fases igual à do
      * próprio Minecraft (World#getMoonPhase(): 0=Cheia, 1=Balsâmica,
      * 2=Quarto Minguante, 3=Minguante, 4=Nova, 5=Crescente, 6=Quarto
      * Crescente, 7=Gibosa).
      */
     public static final SkillEffect FURIA_LUNAR = new SkillEffect() {
-        private static final long DURATION = 30_000L; // PLACEHOLDER - duracao nao especificada
+        private static final long DURATION = 30_000L;
 
         private final double[] MOON_MULTIPLIER = {
                 2.0D,  // 0 Lua Cheia
@@ -118,16 +170,22 @@ public final class WerewolfSkillEffects {
         };
 
         @Override
+        public boolean canActivate(ServerPlayerEntity player, PlayerStats stats) {
+            // "durante a noite": de dia nao gasta energia nem cooldown
+            return !player.level.isDay() || SkillUtil.fail(player, "A Fúria Lunar só pode ser usada à noite.");
+        }
+
+        @Override
         public void onActivate(ServerPlayerEntity player, PlayerStats stats) {
             if (player.level.isDay()) {
-                return; // "durante a noite" - de dia a habilidade nao faz efeito
+                return;
             }
             int moonPhase = player.level.getMoonPhase();
             double multiplier = MOON_MULTIPLIER[moonPhase];
 
             BuffManager.applyTimedMultiplier(player, Attributes.ATTACK_DAMAGE, uuid("lobisomem_furia_lunar_dano"), "eclipse.furia_lunar.dano", multiplier, DURATION);
             BuffManager.applyTimedMultiplier(player, Attributes.MOVEMENT_SPEED, uuid("lobisomem_furia_lunar_vel"), "eclipse.furia_lunar.vel", multiplier, DURATION);
-            BuffManager.applyTimedMultiplier(player, Attributes.ARMOR, uuid("lobisomem_furia_lunar_res"), "eclipse.furia_lunar.res", multiplier, DURATION);
+            DamageReduction.applyTimed(player, "lobisomem_furia_lunar", multiplier, DURATION);
         }
     };
 
@@ -149,13 +207,14 @@ public final class WerewolfSkillEffects {
         }
     };
 
-    /** 15. Forma Alfa: força x6, resistência x5, velocidade x4 por 300s de cooldown (duração da transformação não foi especificada - usei 60s como placeholder; ajuste se necessário). Ataques especiais/rugido aprimorado não implementados. */
+    /** 15. Forma Alfa: força x6, resistência x5, velocidade x4 durante 60s (cooldown de 300s). */
     public static final SkillEffect FORMA_ALFA = new SkillEffect() {
         @Override
         public void onActivate(ServerPlayerEntity player, PlayerStats stats) {
-            long duration = 60_000L; // PLACEHOLDER - duracao nao especificada no documento
+            long duration = 60_000L;
+            ALPHA_FORM_UNTIL.put(player.getUUID(), System.currentTimeMillis() + duration);
             BuffManager.applyTimedMultiplier(player, Attributes.ATTACK_DAMAGE, uuid("lobisomem_forma_alfa_dano"), "eclipse.forma_alfa.dano", 6.0D, duration);
-            BuffManager.applyTimedMultiplier(player, Attributes.ARMOR, uuid("lobisomem_forma_alfa_res"), "eclipse.forma_alfa.res", 5.0D, duration);
+            DamageReduction.applyTimed(player, "lobisomem_forma_alfa", 5.0D, duration);
             BuffManager.applyTimedMultiplier(player, Attributes.MOVEMENT_SPEED, uuid("lobisomem_forma_alfa_vel"), "eclipse.forma_alfa.vel", 4.0D, duration);
         }
     };

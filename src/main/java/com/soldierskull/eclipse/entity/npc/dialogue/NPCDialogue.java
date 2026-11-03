@@ -4,8 +4,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.soldierskull.eclipse.stats.PlayerStats;
-import com.soldierskull.eclipse.stats.PlayerStatsProvider;
+import com.soldierskull.eclipse.player.stats.PlayerStats;
+import com.soldierskull.eclipse.player.stats.PlayerStatsProvider;
 
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.util.text.Style;

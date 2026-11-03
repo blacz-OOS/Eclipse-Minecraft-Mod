@@ -3,7 +3,9 @@ package com.soldierskull.eclipse.skills;
 import java.util.List;
 import java.util.UUID;
 
-import com.soldierskull.eclipse.stats.PlayerStats;
+import com.soldierskull.eclipse.player.stats.PlayerStats;
+import com.soldierskull.eclipse.skills.buff.BuffManager;
+import com.soldierskull.eclipse.skills.combat.DamageReduction;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.player.ServerPlayerEntity;
@@ -21,29 +23,22 @@ import net.minecraft.util.math.vector.Vector3d;
  * SkillAttributeHandler (atributo permanente) ou CombatEvents (cálculo
  * ao vivo) - aqui só o que precisa de lógica própria.
  *
- * O QUE NÃO ESTÁ AQUI (registrado na árvore, mas sem efeito ainda):
- *   - Sentidos Vampíricos, Visão Noturna: precisam de detecção +
- *     renderização de ícone acima da entidade (sistema de HUD/render
- *     que não existe ainda).
- *   - Forma de Névoa: precisa de override do movimento do jogador pra
- *     atravessar blocos (noclip parcial) - infraestrutura de movimento
- *     que não existe.
- *   - Regeneração Superior: depende do conceito de "fome cheia" da
- *     Regeneração Sanguínea, que por sua vez depende de beber sangue em
- *     garrafa/sucção - sistema de "fome vampírica" ainda não existe
- *     (só registrei Regeneração Sanguínea com efeito parcial abaixo).
+ * ONDE ESTAO AS PASSIVAS (nao precisam de SkillEffect proprio):
+ *   - Sentidos Vampíricos: DetectionEvents (icone + identificacao).
+ *   - Visão Noturna: onUnlock abaixo + reaplicacao em SkillPassiveEvents
+ *     (o efeito de pocao some ao morrer / beber leite).
+ *   - Regeneração Sanguínea / Superior: SkillPassiveEvents (cura por segundo).
+ *   - Sangue Espesso: CombatEvents. Velocidade Predatória: SkillAttributeHandler.
+ *   - Forma de Névoa: MovementEvents (modo espectador temporário).
  */
 public final class VampireSkillEffects {
 
     private static final UUID FOME_DE_SANGUE_DANO = uuid("vampiro_fome_de_sangue_dano");
     private static final UUID FOME_DE_SANGUE_VEL = uuid("vampiro_fome_de_sangue_vel");
-    private static final UUID FOME_DE_SANGUE_RES = uuid("vampiro_fome_de_sangue_res");
     private static final UUID VEL_SOBRENATURAL_VEL = uuid("vampiro_velocidade_sobrenatural_vel");
     private static final UUID SENHOR_DO_SANGUE_DANO = uuid("vampiro_senhor_do_sangue_dano");
     private static final UUID SENHOR_DO_SANGUE_VEL = uuid("vampiro_senhor_do_sangue_vel");
-    private static final UUID SENHOR_DO_SANGUE_RES = uuid("vampiro_senhor_do_sangue_res");
     private static final UUID ASCENSAO_VEL = uuid("vampiro_ascensao_vel");
-    private static final UUID ASCENSAO_RES = uuid("vampiro_ascensao_res");
     private static final UUID ASCENSAO_DANO = uuid("vampiro_ascensao_dano");
 
     private static UUID uuid(String seed) {
@@ -64,6 +59,11 @@ public final class VampireSkillEffects {
     /** 2. Presas Vampíricas: mordida no alvo mirado (raytrace de entidade), 2 de dano, cura 0,5 HP + 0,5 Energia. */
     public static final SkillEffect PRESAS_VAMPIRICAS = new SkillEffect() {
         @Override
+        public boolean canActivate(ServerPlayerEntity player, PlayerStats stats) {
+            return raytraceEntity(player, 4.0D) != null || SkillUtil.fail(player, "Nenhum alvo ao alcance.");
+        }
+
+        @Override
         public void onActivate(ServerPlayerEntity player, PlayerStats stats) {
             LivingEntity target = raytraceEntity(player, 4.0D);
             if (target == null) {
@@ -75,24 +75,56 @@ public final class VampireSkillEffects {
         }
     };
 
-    /** 6. Passo Sombrio: investida de 3 blocos na direção do olhar. Atravessar blocos ("tecnicamente seguro") não implementado - fica como impulso normal. */
+    /** Distância máxima do Passo Sombrio, em blocos. */
+    private static final double PASSO_SOMBRIO_DISTANCE = 3.0D;
+
+    /**
+     * Procura onde o Passo Sombrio termina: o ponto livre mais distante (até 3 blocos) na direção do olhar.
+     * Paredes finas são atravessadas; o jogador nunca termina dentro de um bloco nem de líquido.
+     * Devolve null se não houver espaço livre algum à frente.
+     */
+    private static Vector3d findPassoSombrioDestination(ServerPlayerEntity player) {
+        Vector3d dir = player.getLookAngle().normalize();
+        for (double d = PASSO_SOMBRIO_DISTANCE; d >= 1.0D; d -= 0.25D) {
+            AxisAlignedBB box = player.getBoundingBox().move(dir.x * d, dir.y * d, dir.z * d);
+            if (player.level.noCollision(player, box) && !player.level.containsAnyLiquid(box)) {
+                return player.position().add(dir.x * d, dir.y * d, dir.z * d);
+            }
+        }
+        return null;
+    }
+
+    /** 6. Passo Sombrio: atravessa até 3 blocos na direção do olhar, passando por paredes e sempre terminando em espaço livre. */
     public static final SkillEffect PASSO_SOMBRIO = new SkillEffect() {
         @Override
+        public boolean canActivate(ServerPlayerEntity player, PlayerStats stats) {
+            return findPassoSombrioDestination(player) != null || SkillUtil.fail(player, "Sem espaço livre à frente.");
+        }
+
+        @Override
         public void onActivate(ServerPlayerEntity player, PlayerStats stats) {
-            Vector3d look = player.getLookAngle();
-            player.setDeltaMovement(look.x * 1.6D, Math.max(player.getDeltaMovement().y, 0.15D), look.z * 1.6D);
-            player.hurtMarked = true; // forca sincronizar a velocidade com o cliente
+            Vector3d destination = findPassoSombrioDestination(player);
+            if (destination == null) {
+                return;
+            }
+            if (player.level instanceof net.minecraft.world.server.ServerWorld) {
+                net.minecraft.world.server.ServerWorld world = (net.minecraft.world.server.ServerWorld) player.level;
+                world.sendParticles(net.minecraft.particles.ParticleTypes.LARGE_SMOKE, player.getX(), player.getY() + 1.0D, player.getZ(), 12, 0.3D, 0.5D, 0.3D, 0.02D);
+                world.sendParticles(net.minecraft.particles.ParticleTypes.LARGE_SMOKE, destination.x, destination.y + 1.0D, destination.z, 12, 0.3D, 0.5D, 0.3D, 0.02D);
+            }
+            player.teleportTo(destination.x, destination.y, destination.z);
+            player.fallDistance = 0.0F;
         }
     };
 
-    /** 7. Fome de Sangue: 15s de dano x2, velocidade x2, resistência x2 (ARMOR). Custo de fome/alimentação não implementado (sem sistema de fome vampírica ainda). */
+    /** 7. Fome de Sangue: 15s de dano x2, velocidade x2, resistência x2 (redução direta de dano). Custo de fome/alimentação não implementado (sem sistema de fome vampírica ainda). */
     public static final SkillEffect FOME_DE_SANGUE = new SkillEffect() {
         @Override
         public void onActivate(ServerPlayerEntity player, PlayerStats stats) {
             long duration = 15_000L;
             BuffManager.applyTimedMultiplier(player, Attributes.ATTACK_DAMAGE, FOME_DE_SANGUE_DANO, "eclipse.fome_de_sangue.dano", 2.0D, duration);
             BuffManager.applyTimedMultiplier(player, Attributes.MOVEMENT_SPEED, FOME_DE_SANGUE_VEL, "eclipse.fome_de_sangue.vel", 2.0D, duration);
-            BuffManager.applyTimedMultiplier(player, Attributes.ARMOR, FOME_DE_SANGUE_RES, "eclipse.fome_de_sangue.res", 2.0D, duration);
+            DamageReduction.applyTimed(player, "vampiro_fome_de_sangue", 2.0D, duration);
         }
     };
 
@@ -174,7 +206,7 @@ public final class VampireSkillEffects {
             long duration = 15_000L;
             BuffManager.applyTimedMultiplier(player, Attributes.ATTACK_DAMAGE, SENHOR_DO_SANGUE_DANO, "eclipse.senhor_do_sangue.dano", 3.0D, duration);
             BuffManager.applyTimedMultiplier(player, Attributes.MOVEMENT_SPEED, SENHOR_DO_SANGUE_VEL, "eclipse.senhor_do_sangue.vel", 3.0D, duration);
-            BuffManager.applyTimedMultiplier(player, Attributes.ARMOR, SENHOR_DO_SANGUE_RES, "eclipse.senhor_do_sangue.res", 3.0D, duration);
+            DamageReduction.applyTimed(player, "vampiro_senhor_do_sangue", 3.0D, duration);
         }
     };
 
@@ -190,7 +222,7 @@ public final class VampireSkillEffects {
         public void onActivate(ServerPlayerEntity player, PlayerStats stats) {
             long duration = 25_000L;
             BuffManager.applyTimedMultiplier(player, Attributes.MOVEMENT_SPEED, ASCENSAO_VEL, "eclipse.ascensao.vel", 4.0D, duration);
-            BuffManager.applyTimedMultiplier(player, Attributes.ARMOR, ASCENSAO_RES, "eclipse.ascensao.res", 6.0D, duration);
+            DamageReduction.applyTimed(player, "vampiro_ascensao", 6.0D, duration);
             BuffManager.applyTimedMultiplier(player, Attributes.ATTACK_DAMAGE, ASCENSAO_DANO, "eclipse.ascensao.dano", 3.5D, duration);
 
             List<LivingEntity> nearby = player.level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(20.0D), e -> e != player && e.isAlive());
@@ -208,12 +240,15 @@ public final class VampireSkillEffects {
      * própria (a classe original chamava BloodArrowEntity, que não
      * existe no projeto) - em vez disso, uso o mesmo raytrace instantâneo
      * de Presas Vampíricas, só que com alcance maior (12 blocos) e sem
-     * cura. PLACEHOLDER de posição na árvore: registrei como nível
-     * racial 6, custo 2, sem pré-requisito - não fazia parte da tabela
-     * de 15 habilidades que você confirmou, então essa posição é só uma
-     * proposta; me diga se deve ser diferente (nível, custo, dano).
+     * cura. Posição na árvore: nível racial 6, custo 2, sem
+     * pré-requisito.
      */
     public static final SkillEffect FLECHA_DE_SANGUE = new SkillEffect() {
+        @Override
+        public boolean canActivate(ServerPlayerEntity player, PlayerStats stats) {
+            return raytraceEntity(player, 12.0D) != null || SkillUtil.fail(player, "Nenhum alvo na mira.");
+        }
+
         @Override
         public void onActivate(ServerPlayerEntity player, PlayerStats stats) {
             LivingEntity target = raytraceEntity(player, 12.0D);

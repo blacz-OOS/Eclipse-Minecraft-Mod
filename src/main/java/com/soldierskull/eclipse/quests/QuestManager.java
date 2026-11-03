@@ -4,7 +4,7 @@ import java.util.List;
 
 import com.soldierskull.eclipse.network.PacketHandler;
 import com.soldierskull.eclipse.network.PacketSyncStats;
-import com.soldierskull.eclipse.stats.PlayerStats;
+import com.soldierskull.eclipse.player.stats.PlayerStats;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -70,6 +70,30 @@ public final class QuestManager {
         }
     }
 
+    /**
+     * Igual ao onMobKilled, mas para objetivos COMPLETE_RITUAL. Chamado pelo
+     * RitualManager quando um ritual conclui com sucesso. {@code ritualId} é o
+     * id completo do ritual (ex: "eclipse:cultist_wolf_sacrifice").
+     */
+    public static void onRitualCompleted(PlayerStats stats, String ritualId) {
+        for (String questId : stats.getActiveQuests()) {
+            Quest quest = QuestRegistry.get(questId);
+            if (quest == null) {
+                continue;
+            }
+            List<QuestObjective> objectives = quest.getObjectives();
+            for (int i = 0; i < objectives.size(); i++) {
+                QuestObjective objective = objectives.get(i);
+                if (objective.getType() == QuestObjectiveType.COMPLETE_RITUAL && objective.getTargetId().equals(ritualId)) {
+                    int current = stats.getQuestObjectiveProgress(questId, i);
+                    if (current < objective.getRequiredAmount()) {
+                        stats.setQuestObjectiveProgress(questId, i, current + 1);
+                    }
+                }
+            }
+        }
+    }
+
     public static boolean canComplete(ServerPlayerEntity player, PlayerStats stats, String questId) {
         Quest quest = QuestRegistry.get(questId);
         if (quest == null || !stats.hasActiveQuest(questId)) {
@@ -85,7 +109,8 @@ public final class QuestManager {
     }
 
     private static boolean isObjectiveSatisfied(ServerPlayerEntity player, PlayerStats stats, String questId, int index, QuestObjective objective) {
-        if (objective.getType() == QuestObjectiveType.KILL_MOB) {
+        if (objective.getType() == QuestObjectiveType.KILL_MOB
+                || objective.getType() == QuestObjectiveType.COMPLETE_RITUAL) {
             return stats.getQuestObjectiveProgress(questId, index) >= objective.getRequiredAmount();
         }
         if (objective.getType() == QuestObjectiveType.COLLECT_ITEM) {

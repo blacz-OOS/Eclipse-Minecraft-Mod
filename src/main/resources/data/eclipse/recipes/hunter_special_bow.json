@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:bow"
+    },
+    {
+      "item": "eclipse:pure_silver"
+    },
+    {
+      "item": "eclipse:holy_water"
+    }
+  ],
+  "result": {
+    "item": "eclipse:hunter_special_bow",
+    "count": 1
+  }
+}

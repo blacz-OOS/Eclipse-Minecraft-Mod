@@ -3,9 +3,9 @@ package com.soldierskull.eclipse.skills;
 import java.util.Collections;
 import java.util.List;
 
-import com.soldierskull.eclipse.faction.FactionType;
-import com.soldierskull.eclipse.race.RaceType;
-import com.soldierskull.eclipse.stats.PlayerStats;
+import com.soldierskull.eclipse.player.faction.FactionType;
+import com.soldierskull.eclipse.player.race.RaceType;
+import com.soldierskull.eclipse.player.stats.PlayerStats;
 
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TranslationTextComponent;

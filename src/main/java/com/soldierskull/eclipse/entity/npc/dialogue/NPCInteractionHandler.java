@@ -4,6 +4,11 @@ import com.soldierskull.eclipse.entity.npc.cultist.CultistDialogue;
 import com.soldierskull.eclipse.entity.npc.cultist.CultistNPCEntity;
 import com.soldierskull.eclipse.entity.npc.hunter.HunterDialogue;
 import com.soldierskull.eclipse.entity.npc.hunter.HunterNPCEntity;
+import com.soldierskull.eclipse.entity.npc.vampire.VampireDukeDialogue;
+import com.soldierskull.eclipse.entity.npc.vampire.VampireDukeNPCEntity;
+import com.soldierskull.eclipse.entity.npc.werewolf.WerewolfDialogue;
+import com.soldierskull.eclipse.entity.npc.werewolf.WerewolfNPCEntity;
+import net.minecraft.util.text.TranslationTextComponent;
 
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.util.Hand;
@@ -53,7 +58,8 @@ public final class NPCInteractionHandler {
         if (!(event.getPlayer() instanceof ServerPlayerEntity)) {
             return;
         }
-        if (!(event.getTarget() instanceof HunterNPCEntity) && !(event.getTarget() instanceof CultistNPCEntity)) {
+        if (!(event.getTarget() instanceof HunterNPCEntity) && !(event.getTarget() instanceof CultistNPCEntity)
+                && !(event.getTarget() instanceof VampireDukeNPCEntity) && !(event.getTarget() instanceof WerewolfNPCEntity)) {
             return;
         }
 
@@ -76,6 +82,24 @@ public final class NPCInteractionHandler {
             event.setCanceled(true);
         } else if (event.getTarget() instanceof CultistNPCEntity) {
             NPCDialogue.open(player, CultistDialogue.NPC_ID);
+            event.setCanceled(true);
+        } else if (event.getTarget() instanceof VampireDukeNPCEntity) {
+            // So conversa com Afinidade Vampirica >= 15; senao, apenas a recusa.
+            if (VampireDukeDialogue.canTalk(player)) {
+                NPCDialogue.open(player, VampireDukeDialogue.NPC_ID);
+            } else {
+                player.displayClientMessage(new TranslationTextComponent(
+                        "dialogue.eclipse.vampire_duke.refuse", VampireDukeDialogue.MIN_AFFINITY), false);
+            }
+            event.setCanceled(true);
+        } else if (event.getTarget() instanceof WerewolfNPCEntity) {
+            // So conversa com Afinidade Lupina >= 15; senao, apenas a recusa.
+            if (WerewolfDialogue.canTalk(player)) {
+                NPCDialogue.open(player, WerewolfDialogue.NPC_ID);
+            } else {
+                player.displayClientMessage(new TranslationTextComponent(
+                        "dialogue.eclipse.werewolf.refuse", WerewolfDialogue.MIN_AFFINITY), false);
+            }
             event.setCanceled(true);
         }
     }

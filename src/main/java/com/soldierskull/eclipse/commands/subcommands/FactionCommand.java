@@ -8,8 +8,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 
 import com.soldierskull.eclipse.commands.CommandUtil;
-import com.soldierskull.eclipse.faction.FactionType;
-import com.soldierskull.eclipse.stats.PlayerStats;
+import com.soldierskull.eclipse.player.faction.FactionType;
+import com.soldierskull.eclipse.player.stats.PlayerStats;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.Commands;
 import net.minecraft.command.arguments.EntityArgument;
@@ -120,13 +120,12 @@ public class FactionCommand {
 
                                                     ServerPlayerEntity player = CommandUtil.getTarget(context, "target");
                                                     PlayerStats stats = CommandUtil.getStats(player);
-                                                    String rank = stats.getFactionRank();
+                                                    net.minecraft.util.text.ITextComponent rank = stats.getFactionRank();
 
                                                     context.getSource().sendSuccess(
-                                                            new StringTextComponent(
-                                                                    "Rank de faccao de " + player.getName().getString() + " = "
-                                                                            + (rank != null ? rank : "(sem rank - " + stats.getFaction().getDisplayName() + ")")
-                                                                            + " (nivel de faccao " + stats.getFactionLevel() + ")"),
+                                                            new StringTextComponent("Rank de faccao de " + player.getName().getString() + " = ")
+                                                                    .append(rank != null ? rank : new StringTextComponent("(sem rank - " + stats.getFaction().getDisplayName().getString() + ")"))
+                                                                    .append(new StringTextComponent(" (nivel de faccao " + stats.getFactionLevel() + ")")),
                                                             false);
 
                                                     return 1;

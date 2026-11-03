@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "X X",
+    "X X"
+  ],
+  "key": {
+    "X": {
+      "item": "eclipse:aetherite_ingot"
+    }
+  },
+  "result": {
+    "item": "eclipse:aetherite_boots",
+    "count": 1
+  }
+}

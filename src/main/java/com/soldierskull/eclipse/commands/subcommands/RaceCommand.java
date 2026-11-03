@@ -8,8 +8,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 
 import com.soldierskull.eclipse.commands.CommandUtil;
-import com.soldierskull.eclipse.race.RaceType;
-import com.soldierskull.eclipse.stats.PlayerStats;
+import com.soldierskull.eclipse.player.race.RaceType;
+import com.soldierskull.eclipse.player.stats.PlayerStats;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.Commands;
 import net.minecraft.command.arguments.EntityArgument;
@@ -24,7 +24,7 @@ import net.minecraft.util.text.StringTextComponent;
  *
  * "set"/"clear" continuam sendo o ponto de entrada admin/debug para
  * RaceType. O gatilho REAL de transformação em jogo agora existe (Fase
- * 9 - ver com.soldierskull.eclipse.transformation.TransformationManager
+ * 9 - ver com.soldierskull.eclipse.player.transformation.TransformationManager
  * e /eclipse transform) - "set"/"clear" seguem úteis pra testes e para
  * casos administrativos. level/xp/rank são a Fase 2/3/4: progressão
  * racial 0-12 e o rank derivado dela, totalmente separados do nível
@@ -123,13 +123,12 @@ public class RaceCommand {
 
                                                     ServerPlayerEntity player = CommandUtil.getTarget(context, "target");
                                                     PlayerStats stats = CommandUtil.getStats(player);
-                                                    String rank = stats.getRacialRank();
+                                                    net.minecraft.util.text.ITextComponent rank = stats.getRacialRank();
 
                                                     context.getSource().sendSuccess(
-                                                            new StringTextComponent(
-                                                                    "Rank racial de " + player.getName().getString() + " = "
-                                                                            + (rank != null ? rank : "(sem rank - " + stats.getRace().getDisplayName() + ")")
-                                                                            + " (nivel racial " + stats.getRacialLevel() + ")"),
+                                                            new StringTextComponent("Rank racial de " + player.getName().getString() + " = ")
+                                                                    .append(rank != null ? rank : new StringTextComponent("(sem rank - " + stats.getRace().getDisplayName().getString() + ")"))
+                                                                    .append(new StringTextComponent(" (nivel racial " + stats.getRacialLevel() + ")")),
                                                             false);
 
                                                     return 1;

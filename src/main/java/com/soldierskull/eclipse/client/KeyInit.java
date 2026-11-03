@@ -6,60 +6,61 @@ import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 
 public class KeyInit {
-    public static KeyBinding openStatusKey;
-    /**
-     * "Ataque Básico" - especificado na Fase 8 como a keybind que aciona
-     * Presas Vampíricas (o único gatilho de habilidade que o documento
-     * pediu explicitamente por nome). Outras habilidades ainda não têm
-     * keybind própria - ver PacketActivateSkill para o ponto de entrada
-     * genérico que uma futura GUI/hotbar de skills poderia usar.
-     */
-    public static KeyBinding attackBasicKey;
 
-    /** Abre/fecha a SkillTreeScreen - mesmo padrão de openStatusKey
-     *  (UNIVERSAL, pra funcionar como toggle mesmo com a tela já aberta). */
+    public static KeyBinding openStatusKey;
+
+    /**
+     * As 5 teclas de habilidade (key.eclipse.skill_1..5).
+     * A tecla 1 é fixa na habilidade-assinatura da raça/facção.
+     * As teclas 2..5 são atribuídas pelo jogador na Árvore de Habilidades.
+     */
+    public static final KeyBinding[] skillKeys = new KeyBinding[SkillHotkeys.SLOTS];
+
+    /**
+     * Abre/fecha a SkillTreeScreen.
+     * UNIVERSAL permite que a tecla funcione mesmo com uma tela aberta.
+     */
     public static KeyBinding openSkillTreeKey;
 
     public KeyInit() {
     }
 
     public static void register() {
-        // KeyConflictContext.UNIVERSAL is the important part here.
-        //
-        // Forge's DEFAULT context is IN_GAME, which only lets a key
-        // "click" register when NO Screen is currently open (vanilla
-        // Minecraft skips KeyBinding.click() entirely while a GUI is on
-        // screen, and Forge only overrides that skip for UNIVERSAL-context
-        // bindings). Since this same key also needs to CLOSE the
-        // StatsScreen while it's already open (see ClientEvents), it must
-        // stay "clickable" regardless of whether a screen is showing.
-        //
-        // If you ever add another key that should behave normally (only
-        // fire while no GUI is open), just don't pass a KeyConflictContext
-        // for it - IN_GAME is fine for that case.
+
+        // K: abre/fecha a tela de status.
+        // UNIVERSAL permite fechar a tela mesmo quando ela já está aberta.
         openStatusKey = new KeyBinding(
                 "key.eclipse.open_status",
                 KeyConflictContext.UNIVERSAL,
                 Type.KEYSYM,
-                67, // 'C' key - unchanged from before
+                75, // K
                 "key.categories.eclipse"
         );
         ClientRegistry.registerKeyBinding(openStatusKey);
 
-        attackBasicKey = new KeyBinding(
-                "key.eclipse.attack_basic",
-                KeyConflictContext.IN_GAME, // so dispara com nenhuma tela (GUI) aberta, diferente da openStatusKey
-                Type.KEYSYM,
-                71, // 'G' - livre por padrao; ajustavel em Opcoes > Controles
-                "key.categories.eclipse"
-        );
-        ClientRegistry.registerKeyBinding(attackBasicKey);
+        // Teclas de habilidades: G, H, J, V e B.
+        // IN_GAME permite ativá-las somente quando nenhuma GUI estiver aberta.
+        int[] defaultKeys = {71, 72, 74, 86, 66};
 
+        for (int i = 0; i < SkillHotkeys.SLOTS; i++) {
+            skillKeys[i] = new KeyBinding(
+                    "key.eclipse.skill_" + (i + 1),
+                    KeyConflictContext.IN_GAME,
+                    Type.KEYSYM,
+                    defaultKeys[i],
+                    "key.categories.eclipse"
+            );
+
+            ClientRegistry.registerKeyBinding(skillKeys[i]);
+        }
+
+        // N: abre/fecha a árvore de habilidades.
+        // UNIVERSAL permite fechar a tela mesmo quando ela já está aberta.
         openSkillTreeKey = new KeyBinding(
                 "key.eclipse.open_skilltree",
                 KeyConflictContext.UNIVERSAL,
                 Type.KEYSYM,
-                75, // 'K' - livre por padrao
+                78, // N
                 "key.categories.eclipse"
         );
         ClientRegistry.registerKeyBinding(openSkillTreeKey);

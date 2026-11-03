@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "item": "eclipse:florium_ore"
+  },
+  "result": "eclipse:florium_ingot",
+  "experience": 0.9,
+  "cookingtime": 100
+}

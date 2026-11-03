@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.soldierskull.eclipse.block.ModBlocks;
+import com.soldierskull.eclipse.entity.supernatural.SupernaturalEntities;
 
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.particles.RedstoneParticleData;
@@ -35,13 +36,15 @@ public final class TrapRegistry {
         final Vector3d center;
         final BlockPos blockPos;
         final long expireAtMillis;
+        final boolean silver;
         boolean triggered = false;
 
-        Trap(ServerWorld world, Vector3d center, BlockPos blockPos, long expireAtMillis) {
+        Trap(ServerWorld world, Vector3d center, BlockPos blockPos, long expireAtMillis, boolean silver) {
             this.world = world;
             this.center = center;
             this.blockPos = blockPos;
             this.expireAtMillis = expireAtMillis;
+            this.silver = silver;
         }
     }
 
@@ -51,19 +54,35 @@ public final class TrapRegistry {
     private TrapRegistry() {
     }
 
-    /** Coloca o bloco de verdade em {@code pos} (se o espaço estiver livre) e registra a armadilha. Retorna false se o espaço não era válido - nada é colocado nem registrado nesse caso. */
+    /** O espaço em {@code pos} aceita a armadilha? (usado como pré-condição da habilidade, pra não gastar energia à toa). */
+    public static boolean canPlace(ServerWorld world, BlockPos pos) {
+        return world.getBlockState(pos).getMaterial().isReplaceable();
+    }
+
     public static boolean place(ServerWorld world, BlockPos pos, long durationMillis) {
-        if (!world.getBlockState(pos).getMaterial().isReplaceable()) {
+        return place(world, pos, durationMillis, false);
+    }
+
+    /** Coloca o bloco de verdade em {@code pos} (se o espaço estiver livre) e registra a armadilha. Retorna false se o espaço não era válido - nada é colocado nem registrado nesse caso. */
+    public static boolean place(ServerWorld world, BlockPos pos, long durationMillis, boolean silver) {
+        if (!canPlace(world, pos)) {
             return false;
         }
         world.setBlock(pos, ModBlocks.TRAP.get().defaultBlockState(), 3);
         Vector3d center = new Vector3d(pos.getX() + 0.5D, pos.getY() + 0.05D, pos.getZ() + 0.5D);
-        ACTIVE.add(new Trap(world, center, pos, System.currentTimeMillis() + durationMillis));
+        ACTIVE.add(new Trap(world, center, pos, System.currentTimeMillis() + durationMillis, silver));
         return true;
     }
 
+    /** Raio (em blocos) em que a armadilha dispara. Era 1,5 com checagem 1x/s: um mob andando passava direto sem disparar. */
+    private static final double TRIGGER_RADIUS = 2.0D;
+
+    /** Chamado pelo ServerEvents e/ou SkillTickEvents; no maximo 1 execucao a cada 4 ticks. */
     public static void tick() {
         if (ACTIVE.isEmpty()) {
+            return;
+        }
+        if (!SkillUtil.throttle("traps", ACTIVE.get(0).world.getGameTime(), 4)) {
             return;
         }
         long now = System.currentTimeMillis();
@@ -86,8 +105,15 @@ public final class TrapRegistry {
                 Vector3d toCenter = trap.center.subtract(target.position()).normalize();
                 double distSq = target.position().distanceToSqr(trap.center);
 
-                if (distSq <= 1.5D * 1.5D) {
-                    target.addEffect(new EffectInstance(Effects.MOVEMENT_SLOWDOWN, 100, 9)); // "lentidao extrema" por 5s
+                if (distSq <= TRIGGER_RADIUS * TRIGGER_RADIUS) {
+                    if (trap.silver) {
+                        // Armadilha de Prata: mais forte - Lentidao extrema por 10s + Fraqueza + dano de prata
+                        target.addEffect(new EffectInstance(Effects.MOVEMENT_SLOWDOWN, 200, 9));
+                        target.addEffect(new EffectInstance(Effects.WEAKNESS, 200, 1));
+                        target.hurt(net.minecraft.util.DamageSource.MAGIC, 6.0F);
+                    } else {
+                        target.addEffect(new EffectInstance(Effects.MOVEMENT_SLOWDOWN, 100, 9)); // "lentidao extrema" por 5s
+                    }
                     trap.triggered = true;
                     net.minecraft.util.text.StringTextComponent msg = new net.minecraft.util.text.StringTextComponent(
                             "Uma armadilha disparou em " + target.getName().getString() + "!");
@@ -97,8 +123,11 @@ public final class TrapRegistry {
                                     trap.center.x + 20, trap.center.y + 10, trap.center.z + 20))) {
                         nearbyPlayer.displayClientMessage(msg, false);
                     }
+                } else if (target instanceof net.minecraft.entity.MobEntity) {
+                    // "atrai": manda o mob andar ate a armadilha (o empurrao antigo de 0,15/s nao movia ninguem)
+                    ((net.minecraft.entity.MobEntity) target).getNavigation()
+                            .moveTo(trap.center.x, trap.center.y, trap.center.z, 1.1D);
                 } else {
-                    // "atrai": pequeno empurrao na direcao do centro a cada segundo
                     target.setDeltaMovement(target.getDeltaMovement().add(toCenter.x * 0.15D, 0.0D, toCenter.z * 0.15D));
                     target.hurtMarked = true;
                 }

@@ -1,8 +1,8 @@
 package com.soldierskull.eclipse.ritual.effect;
 
+import com.soldierskull.eclipse.player.stats.PlayerStatsProvider;
 import com.soldierskull.eclipse.ritual.RitualContext;
 import com.soldierskull.eclipse.ritual.RitualEffect;
-import com.soldierskull.eclipse.stats.PlayerStatsProvider;
 
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.server.MinecraftServer;

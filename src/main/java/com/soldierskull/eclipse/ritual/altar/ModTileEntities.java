@@ -26,6 +26,10 @@ public final class ModTileEntities {
     public static final RegistryObject<TileEntityType<AbyssAltarCoreTileEntity>> ABYSS_ALTAR_CORE = TILE_ENTITIES.register("abyss_altar_core",
             () -> TileEntityType.Builder.of(AbyssAltarCoreTileEntity::new, ModBlocks.ABYSS_ALTAR_CORE.get()).build(null));
 
+    /** Só anima a tampa do Caixão do Vampiro (ver CoffinTileEntity). */
+    public static final RegistryObject<TileEntityType<com.soldierskull.eclipse.block.CoffinTileEntity>> COFFIN = TILE_ENTITIES.register("coffin",
+            () -> TileEntityType.Builder.of(com.soldierskull.eclipse.block.CoffinTileEntity::new, ModBlocks.COFFIN.get()).build(null));
+
     private ModTileEntities() {
     }
 

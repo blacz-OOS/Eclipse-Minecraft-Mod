@@ -1,6 +1,7 @@
 package com.soldierskull.eclipse.entity.supernatural.ghost;
 
 import com.soldierskull.eclipse.entity.supernatural.ModSupernaturalEntities;
+import com.soldierskull.eclipse.world.dimension.ModDimensions;
 import net.minecraft.entity.EntitySpawnPlacementRegistry;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MobEntity;
@@ -16,7 +17,8 @@ public class GhostSpawn {
 
     @SuppressWarnings("unchecked")
     public static boolean checkGhostSpawnRules(EntityType<GhostEntity> type, IServerWorld world, SpawnReason reason, BlockPos pos, Random random) {
-        boolean isNightOrStorm = world.getLevel().isNight() || world.getLevel().isThundering();
+        boolean isNightOrStorm = world.getLevel().isNight() || world.getLevel().isThundering()
+                || world.getLevel().dimension().equals(ModDimensions.ABYSS); // Abismo: sem ciclo dia/noite
 
         // Faz o cast do EntityType para permitir o uso em checkMonsterSpawnRules
         EntityType<MonsterEntity> monsterType = (EntityType<MonsterEntity>) (EntityType<?>) type;

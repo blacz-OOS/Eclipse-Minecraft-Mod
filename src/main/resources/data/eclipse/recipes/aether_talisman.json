@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " T ",
+    "ICI",
+    " I "
+  ],
+  "key": {
+    "T": {
+      "item": "minecraft:string"
+    },
+    "I": {
+      "item": "eclipse:aetherite_ingot"
+    },
+    "C": {
+      "item": "minecraft:phantom_membrane"
+    }
+  },
+  "result": {
+    "item": "eclipse:aether_talisman",
+    "count": 1
+  }
+}

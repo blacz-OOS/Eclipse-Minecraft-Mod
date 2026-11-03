@@ -129,6 +129,29 @@ public class ModSupernaturalEntities {
                     .sized(0.8F, 2.4F)
                     .build(new ResourceLocation(Eclipse.MOD_ID, "wendigo").toString()));
 
+    // ---------- Lobisomem boss e Vampiro comum ----------
+
+    /** Boss: 2x o Mapinguari (hitbox 3.2 x 4.4; modelo escalado 3x no Renderer). */
+    public static final RegistryObject<EntityType<com.soldierskull.eclipse.entity.supernatural.brasilianwerewolf.BrasilianWerewolfEntity>> BRASILIAN_WEREWOLF =
+            ENTITY_TYPES.register("brasilian_werewolf", () -> EntityType.Builder
+                    .of(com.soldierskull.eclipse.entity.supernatural.brasilianwerewolf.BrasilianWerewolfEntity::new, EntityClassification.MONSTER)
+                    .sized(3.2F, 4.4F)
+                    .fireImmune()
+                    .build(new ResourceLocation(Eclipse.MOD_ID, "brasilian_werewolf").toString()));
+
+    public static final RegistryObject<EntityType<com.soldierskull.eclipse.entity.supernatural.vampire.VampireEntity>> VAMPIRE =
+            ENTITY_TYPES.register("vampire", () -> EntityType.Builder
+                    .of(com.soldierskull.eclipse.entity.supernatural.vampire.VampireEntity::new, EntityClassification.MONSTER)
+                    .sized(0.6F, 1.95F)
+                    .build(new ResourceLocation(Eclipse.MOD_ID, "vampire").toString()));
+
+    /** Predador solitário do Overworld (incomum, noturno). */
+    public static final RegistryObject<EntityType<com.soldierskull.eclipse.entity.supernatural.hispowerewolf.HispoWerewolfEntity>> HISPO_WEREWOLF =
+            ENTITY_TYPES.register("hispo_werewolf", () -> EntityType.Builder
+                    .of(com.soldierskull.eclipse.entity.supernatural.hispowerewolf.HispoWerewolfEntity::new, EntityClassification.MONSTER)
+                    .sized(1.3F, 1.7F)
+                    .build(new ResourceLocation(Eclipse.MOD_ID, "hispo_werewolf").toString()));
+
     public static void register(IEventBus eventBus) {
         ENTITY_TYPES.register(eventBus);
     }
@@ -152,5 +175,8 @@ public class ModSupernaturalEntities {
         event.put(FOREST_SPECTER.get(), com.soldierskull.eclipse.entity.supernatural.forestspecter.ForestSpecterEntity.createAttributes().build());
         event.put(MAPINGUARI.get(), com.soldierskull.eclipse.entity.supernatural.mapinguari.MapinguariEntity.createAttributes().build());
         event.put(WENDIGO.get(), com.soldierskull.eclipse.entity.supernatural.wendigo.WendigoEntity.createAttributes().build());
+        event.put(BRASILIAN_WEREWOLF.get(), com.soldierskull.eclipse.entity.supernatural.brasilianwerewolf.BrasilianWerewolfEntity.createAttributes().build());
+        event.put(VAMPIRE.get(), com.soldierskull.eclipse.entity.supernatural.vampire.VampireEntity.createAttributes().build());
+        event.put(HISPO_WEREWOLF.get(), com.soldierskull.eclipse.entity.supernatural.hispowerewolf.HispoWerewolfEntity.createAttributes().build());
     }
 }

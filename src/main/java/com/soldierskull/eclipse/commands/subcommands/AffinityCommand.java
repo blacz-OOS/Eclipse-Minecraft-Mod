@@ -8,8 +8,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 
 import com.soldierskull.eclipse.commands.CommandUtil;
-import com.soldierskull.eclipse.stats.AffinityType;
-import com.soldierskull.eclipse.stats.PlayerStats;
+import com.soldierskull.eclipse.player.stats.AffinityType;
+import com.soldierskull.eclipse.player.stats.PlayerStats;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.Commands;
 import net.minecraft.command.arguments.EntityArgument;

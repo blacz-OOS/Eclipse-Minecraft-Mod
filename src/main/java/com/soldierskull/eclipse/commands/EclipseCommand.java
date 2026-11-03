@@ -27,6 +27,8 @@ public class EclipseCommand {
 
                         .then(PointsCommand.register())
 
+                        .then(SkillPointsCommand.register())
+
                         .then(AffinityCommand.register())
 
                         .then(ReputationCommand.register())
@@ -43,7 +45,7 @@ public class EclipseCommand {
 
                         .then(DebugCommand.register())
 
-                        .then(BookCommand.register())
+
 
         );
 

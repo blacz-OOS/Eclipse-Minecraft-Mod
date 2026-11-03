@@ -6,17 +6,17 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import com.soldierskull.eclipse.faction.FactionType;
-import com.soldierskull.eclipse.race.RaceType;
-import com.soldierskull.eclipse.stats.AffinityType;
-import com.soldierskull.eclipse.stats.AttributeType;
-import com.soldierskull.eclipse.stats.ReputationFaction;
+import com.soldierskull.eclipse.player.faction.FactionType;
+import com.soldierskull.eclipse.player.race.RaceType;
+import com.soldierskull.eclipse.player.stats.AffinityType;
+import com.soldierskull.eclipse.player.stats.AttributeType;
+import com.soldierskull.eclipse.player.stats.ReputationFaction;
 
 public final class ClientStatsCache {
 
     public static int level = 1;
     public static int currentXp = 0;
-    public static int maxXp = 100;
+    public static int maxXp = 250;
     public static int points = 0;
     public static int[] attributes = new int[AttributeType.values().length];
     public static int commonEnergy = 0;

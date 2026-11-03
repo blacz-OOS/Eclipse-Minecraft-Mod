@@ -1,6 +1,5 @@
 package com.soldierskull.eclipse.container;
 
-import com.soldierskull.eclipse.inventory.HunterBadgeItemHandler;
 import com.soldierskull.eclipse.item.ModItems;
 
 import net.minecraft.entity.player.PlayerEntity;

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "P P",
+    "PGP",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "eclipse:pure_silver"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "result": {
+    "item": "eclipse:pure_silver_chestplate",
+    "count": 1
+  }
+}

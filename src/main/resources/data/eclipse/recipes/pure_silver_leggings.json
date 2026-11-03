@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PGP",
+    "P P",
+    "P P"
+  ],
+  "key": {
+    "P": {
+      "item": "eclipse:pure_silver"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "result": {
+    "item": "eclipse:pure_silver_leggings",
+    "count": 1
+  }
+}

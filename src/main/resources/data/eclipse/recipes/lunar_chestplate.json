@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "X X",
+    "XXX",
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "eclipse:lunar_ingot"
+    }
+  },
+  "result": {
+    "item": "eclipse:lunar_chestplate",
+    "count": 1
+  }
+}

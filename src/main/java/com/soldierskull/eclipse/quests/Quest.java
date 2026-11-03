@@ -3,9 +3,10 @@ package com.soldierskull.eclipse.quests;
 import java.util.Collections;
 import java.util.List;
 
-import com.soldierskull.eclipse.faction.FactionType;
-import com.soldierskull.eclipse.race.RaceType;
-import com.soldierskull.eclipse.stats.PlayerStats;
+import com.soldierskull.eclipse.player.faction.FactionType;
+import com.soldierskull.eclipse.player.race.RaceType;
+import com.soldierskull.eclipse.player.stats.AffinityType;
+import com.soldierskull.eclipse.player.stats.PlayerStats;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TranslationTextComponent;
 
@@ -25,6 +26,9 @@ public class Quest {
     private final List<String> prerequisiteQuestIds;
     private final boolean repeatable;
     private final boolean factionEntryPoint;
+    /** Se != null, um HUMANO com esta Afinidade >= humanAccessMinAffinity tambem pode fazer a quest (mesmo exigindo raça). */
+    private AffinityType humanAccessAffinity = null;
+    private int humanAccessMinAffinity = 0;
 
     public Quest(String id, String displayNameKey, String descriptionKey, RaceType raceRequirement,
                  FactionType factionRequirement, List<QuestObjective> objectives, QuestReward reward,
@@ -50,7 +54,7 @@ public class Quest {
 
     /** True se `stats` atende raça/facção e todos os pré-requisitos. */
     public boolean meetsRequirements(PlayerStats stats) {
-        if (this.raceRequirement != null && stats.getRace() != this.raceRequirement) {
+        if (this.raceRequirement != null && stats.getRace() != this.raceRequirement && !isOpenToHuman(stats)) {
             return false;
         }
         if (this.factionRequirement != null) {
@@ -69,6 +73,22 @@ public class Quest {
         }
         return true;
     }
+
+    /** Libera esta quest (de raça) para humanos não transformados com Afinidade suficiente. Retorna this (encadeável). */
+    public Quest humanAccess(AffinityType affinity, int minAffinity) {
+        this.humanAccessAffinity = affinity;
+        this.humanAccessMinAffinity = minAffinity;
+        return this;
+    }
+
+    /** True se `stats` é HUMANO e tem a Afinidade exigida por {@link #humanAccess}. */
+    public boolean isOpenToHuman(PlayerStats stats) {
+        return this.humanAccessAffinity != null
+                && stats.getRace() == RaceType.HUMAN
+                && stats.getAffinity(this.humanAccessAffinity) >= this.humanAccessMinAffinity;
+    }
+
+    public boolean hasHumanAccess() { return this.humanAccessAffinity != null; }
 
     public String getId() { return this.id; }
     public String getDisplayNameKey() { return this.displayNameKey; }

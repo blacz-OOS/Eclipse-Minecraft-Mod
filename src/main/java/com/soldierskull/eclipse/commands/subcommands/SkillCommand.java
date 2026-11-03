@@ -5,10 +5,10 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
 import com.soldierskull.eclipse.commands.CommandUtil;
+import com.soldierskull.eclipse.player.stats.PlayerStats;
 import com.soldierskull.eclipse.skills.Skill;
 import com.soldierskull.eclipse.skills.SkillManager;
 import com.soldierskull.eclipse.skills.SkillTree;
-import com.soldierskull.eclipse.stats.PlayerStats;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.Commands;
 import net.minecraft.command.arguments.EntityArgument;

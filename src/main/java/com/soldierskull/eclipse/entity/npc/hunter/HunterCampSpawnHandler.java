@@ -4,7 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import com.soldierskull.eclipse.entity.npc.ModNPCEntities;
-import com.soldierskull.eclipse.structures.ModStructures;
+import com.soldierskull.eclipse.world.structures.ModStructures;
 
 import net.minecraft.entity.EntityType;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -18,7 +18,7 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * Etapa 2 (Ecossistema Hunter) - o Hunter Camp agora gera de verdade no
- * mundo ({@link com.soldierskull.eclipse.structures.HunterCampStructure}),
+ * mundo ({@link com.soldierskull.eclipse.world.structures.HunterCampStructure}),
  * mas a peça .nbt sozinha não coloca nenhum HunterNPCEntity lá dentro
  * (o sistema de piece placement do Forge 1.16.5 não tem um hook simples
  * pra "spawnar entidade X ao colocar esta peça" sem escrever uma

@@ -1,0 +1,145 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "lid": "eclipse:block/coffin",
+    "particle": "eclipse:block/coffin"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        15,
+        32
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.25,
+            9.25,
+            11.25,
+            9.375
+          ],
+          "texture": "#lid"
+        },
+        "east": {
+          "uv": [
+            9.25,
+            8.75,
+            13.25,
+            8.875
+          ],
+          "texture": "#lid"
+        },
+        "south": {
+          "uv": [
+            9.25,
+            9.375,
+            11.25,
+            9.5
+          ],
+          "texture": "#lid"
+        },
+        "west": {
+          "uv": [
+            9.25,
+            8.875,
+            13.25,
+            9.0
+          ],
+          "texture": "#lid"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            4.0
+          ],
+          "texture": "#lid"
+        },
+        "down": {
+          "uv": [
+            2.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#lid"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        15,
+        1
+      ],
+      "to": [
+        15,
+        16,
+        31
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            9.5,
+            1.75,
+            9.625
+          ],
+          "texture": "#lid"
+        },
+        "east": {
+          "uv": [
+            9.25,
+            9.0,
+            13.0,
+            9.125
+          ],
+          "texture": "#lid"
+        },
+        "south": {
+          "uv": [
+            9.5,
+            0.0,
+            11.25,
+            0.125
+          ],
+          "texture": "#lid"
+        },
+        "west": {
+          "uv": [
+            9.25,
+            9.125,
+            13.0,
+            9.25
+          ],
+          "texture": "#lid"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            5.25,
+            5.75,
+            9.0
+          ],
+          "texture": "#lid"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            5.75,
+            1.75,
+            9.5
+          ],
+          "texture": "#lid"
+        }
+      }
+    }
+  ]
+}

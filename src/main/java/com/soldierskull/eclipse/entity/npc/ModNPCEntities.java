@@ -33,6 +33,20 @@ public class ModNPCEntities {
                     .sized(0.6F, 1.95F)
                     .build(new ResourceLocation(Eclipse.MOD_ID, "cultist_npc").toString()));
 
+    /** Duque Vampiro: so conversa com Afinidade Vampirica >= 15. */
+    public static final RegistryObject<EntityType<com.soldierskull.eclipse.entity.npc.vampire.VampireDukeNPCEntity>> VAMPIRE_DUKE_NPC =
+            ENTITY_TYPES.register("vampire_duke_npc", () -> EntityType.Builder
+                    .of(com.soldierskull.eclipse.entity.npc.vampire.VampireDukeNPCEntity::new, EntityClassification.CREATURE)
+                    .sized(0.6F, 1.95F)
+                    .build(new ResourceLocation(Eclipse.MOD_ID, "vampire_duke_npc").toString()));
+
+    /** Lobisomem humanoide: so conversa com Afinidade Lupina >= 15. */
+    public static final RegistryObject<EntityType<com.soldierskull.eclipse.entity.npc.werewolf.WerewolfNPCEntity>> WEREWOLF_NPC =
+            ENTITY_TYPES.register("werewolf_npc", () -> EntityType.Builder
+                    .of(com.soldierskull.eclipse.entity.npc.werewolf.WerewolfNPCEntity::new, EntityClassification.CREATURE)
+                    .sized(0.6F, 1.95F)
+                    .build(new ResourceLocation(Eclipse.MOD_ID, "werewolf_npc").toString()));
+
     public static void register(IEventBus eventBus) {
         ENTITY_TYPES.register(eventBus);
     }
@@ -41,5 +55,7 @@ public class ModNPCEntities {
     public static void onEntityAttributeCreation(EntityAttributeCreationEvent event) {
         event.put(HUNTER_NPC.get(), HunterNPCEntity.createAttributes().build());
         event.put(CULTIST_NPC.get(), CultistNPCEntity.createAttributes().build());
+        event.put(VAMPIRE_DUKE_NPC.get(), com.soldierskull.eclipse.entity.npc.vampire.VampireDukeNPCEntity.createAttributes().build());
+        event.put(WEREWOLF_NPC.get(), com.soldierskull.eclipse.entity.npc.werewolf.WerewolfNPCEntity.createAttributes().build());
     }
 }

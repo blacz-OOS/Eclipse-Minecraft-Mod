@@ -1,6 +1,9 @@
 package com.soldierskull.eclipse.item;
 
 import com.soldierskull.eclipse.entity.supernatural.ModSupernaturalEntities;
+import com.soldierskull.eclipse.item.consumable.AbyssShardItem;
+import com.soldierskull.eclipse.item.grimoire.EclipseGrimoireItem;
+import com.soldierskull.eclipse.item.hunter.HunterBadgeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
 import net.minecraftforge.common.ForgeSpawnEggItem;
@@ -47,25 +50,31 @@ public class ModItems {
             () -> new Item(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
     public static final RegistryObject<Item> WEREWOLF_FUR = ITEMS.register("werewolf_fur",
             () -> new Item(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
+    /** Fígado de Lobisomem: comido cru dá +5 Afinidade Lupina; também é oferenda (ritual Liver Offering). */
     public static final RegistryObject<Item> WEREWOLF_LIVER = ITEMS.register("werewolf_liver",
-            () -> new Item(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(1)));
+            () -> new com.soldierskull.eclipse.item.consumable.WerewolfLiverItem(new Item.Properties()
+                    .tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(16)
+                    .food(new net.minecraft.item.Food.Builder().nutrition(4).saturationMod(0.3F).meat().alwaysEat()
+                            .effect(() -> new net.minecraft.potion.EffectInstance(net.minecraft.potion.Effects.HUNGER, 200, 0), 0.6F)
+                            .build())));
+    /** Medalhão da Presa Alfa: carregado no inventário, 1,5x de dano em lobisomens (ver CombatEvents). */
     public static final RegistryObject<Item> ALPHA_FANG = ITEMS.register("alpha_fang",
-            () -> new Item(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(1)));
+            () -> new com.soldierskull.eclipse.item.talisman.AlphaMedallionItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(1)));
 
 
     //craftaveis
 //caçador
     public static final RegistryObject<Item> SILVER_SWORD = ITEMS.register("silver_sword",
-            () -> new com.soldierskull.eclipse.item.SilverSwordItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(1)));
+            () -> new com.soldierskull.eclipse.item.weapon.SilverSwordItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(1)));
 
     public static final RegistryObject<Item> SILVER_DAGGER = ITEMS.register("silver_dagger",
-            () -> new com.soldierskull.eclipse.item.SilverDaggerItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(1)));
+            () -> new com.soldierskull.eclipse.item.weapon.SilverDaggerItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(1)));
 
     public static final RegistryObject<Item> HOLY_WATER = ITEMS.register("holy_water",
-            () -> new com.soldierskull.eclipse.item.HolyWaterItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(16)));
+            () -> new com.soldierskull.eclipse.item.consumable.HolyWaterItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(16)));
 
     public static final RegistryObject<Item> LUNAR_ESSENCE = ITEMS.register("lunar_essence",
-            () -> new com.soldierskull.eclipse.item.LunarEssenceItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(16)));
+            () -> new com.soldierskull.eclipse.item.consumable.LunarEssenceItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(16)));
     //minério
 
     public static final RegistryObject<Item> RAW_SILVER = ITEMS.register("raw_silver",
@@ -110,6 +119,9 @@ public class ModItems {
     public static final RegistryObject<Item> SULFUR_HOUND_SPAWN_EGG = ITEMS.register("sulfur_hound_spawn_egg",
             () -> new ForgeSpawnEggItem(com.soldierskull.eclipse.entity.supernatural.ModSupernaturalEntities.SULFUR_HOUND,
                     0x0d0d0d, 0xff2200, new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
+    public static final RegistryObject<Item> HISPO_WEREWOLF_SPAWN_EGG = ITEMS.register("hispo_werewolf_spawn_egg",
+            () -> new ForgeSpawnEggItem(com.soldierskull.eclipse.entity.supernatural.ModSupernaturalEntities.HISPO_WEREWOLF,
+                    0x2b2b30, 0xb01818, new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
     public static final RegistryObject<Item> FOREST_SPECTER_SPAWN_EGG = ITEMS.register("forest_specter_spawn_egg",
             () -> new ForgeSpawnEggItem(com.soldierskull.eclipse.entity.supernatural.ModSupernaturalEntities.FOREST_SPECTER,
                     0xd8f0e0, 0x2d4d3a, new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
@@ -131,17 +143,56 @@ public class ModItems {
             () -> new ForgeSpawnEggItem(com.soldierskull.eclipse.entity.npc.ModNPCEntities.CULTIST_NPC,
                     0x2a1a2a, 0x7a1a1a, new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
 
+    // Brasilian Werewolf (boss), Vampiro comum e NPCs de Afinidade
+    public static final RegistryObject<Item> BRASILIAN_WEREWOLF_SPAWN_EGG = ITEMS.register("brasilian_werewolf_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModSupernaturalEntities.BRASILIAN_WEREWOLF,
+                    0x3a2a1c, 0xe0c060, new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
+    public static final RegistryObject<Item> VAMPIRE_SPAWN_EGG = ITEMS.register("vampire_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModSupernaturalEntities.VAMPIRE,
+                    0x1c1822, 0xa01020, new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
+    public static final RegistryObject<Item> VAMPIRE_DUKE_NPC_SPAWN_EGG = ITEMS.register("vampire_duke_npc_spawn_egg",
+            () -> new ForgeSpawnEggItem(com.soldierskull.eclipse.entity.npc.ModNPCEntities.VAMPIRE_DUKE_NPC,
+                    0x781220, 0xcea840, new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
+    public static final RegistryObject<Item> WEREWOLF_NPC_SPAWN_EGG = ITEMS.register("werewolf_npc_spawn_egg",
+            () -> new ForgeSpawnEggItem(com.soldierskull.eclipse.entity.npc.ModNPCEntities.WEREWOLF_NPC,
+                    0x68564a, 0xf5c428, new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
+
     //especial
     public static final RegistryObject<Item> ABYSS_SHARD = ITEMS.register("abyss_shard",
             () -> new AbyssShardItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(16)));
 
     /** Munição Especial (Caçadores): concedido ao desbloquear a skill - ver HunterSkillEffects.MUNICAO_ESPECIAL. */
     public static final RegistryObject<Item> HUNTER_SPECIAL_BOW = ITEMS.register("hunter_special_bow",
-            () -> new com.soldierskull.eclipse.item.HunterSpecialBow(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(1).durability(5)));
+            () -> new com.soldierskull.eclipse.item.weapon.HunterSpecialBow(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(1).durability(5)));
+
+    /** Bestiário do Caçador (habilidade Conhecimento dos Monstros): ver HunterBestiaryItem. */
+    public static final RegistryObject<Item> HUNTER_BESTIARY = ITEMS.register("hunter_bestiary",
+            () -> new com.soldierskull.eclipse.item.bestiary.HunterBestiaryItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
+
+    /** Munição da habilidade Munição Especial (Caçadores): ver HunterSpecialArrowItem. */
+    public static final RegistryObject<Item> HUNTER_SPECIAL_ARROW = ITEMS.register("hunter_special_arrow",
+            () -> new com.soldierskull.eclipse.item.weapon.HunterSpecialArrowItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
+
+    /** Flecha de Chifre: munição superior (feita com Chifre de Wendigo), ver HunterSpecialArrowItem. */
+    public static final RegistryObject<Item> HUNTER_HORN_ARROW = ITEMS.register("hunter_horn_arrow",
+            () -> new com.soldierskull.eclipse.item.weapon.HunterSpecialArrowItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP), true));
+
+    /** Corneta de Chifre de Wendigo (Caçadores): assusta hostis num raio de 14 blocos. */
+    public static final RegistryObject<Item> WENDIGO_HORN_TRUMPET = ITEMS.register("wendigo_horn_trumpet",
+            () -> new com.soldierskull.eclipse.item.hunter.WendigoHornTrumpetItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(1).durability(24)));
+
+    /** Soco Inglês de Presa: arma rápida que causa Sangramento. */
+    public static final RegistryObject<Item> WEREWOLF_FANG_KNUCKLES = ITEMS.register("werewolf_fang_knuckles",
+            () -> new com.soldierskull.eclipse.item.weapon.WerewolfFangKnucklesItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(1).durability(220)));
+
+    /** Capa de Vampiro: plana como Elytra com 1/3 da durabilidade (ver VampireCapeItem). */
+    public static final RegistryObject<Item> VAMPIRE_CAPE = ITEMS.register("vampire_cape",
+            () -> new com.soldierskull.eclipse.item.equipment.VampireCapeItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(1)
+                    .durability(com.soldierskull.eclipse.item.equipment.VampireCapeItem.DURABILITY)));
 
     /** Regeneração Sanguínea/Superior (Vampiro): cura ao beber, ver VampireBloodBottleItem. */
     public static final RegistryObject<Item> VAMPIRE_BLOOD_BOTTLE = ITEMS.register("vampire_blood_bottle",
-            () -> new com.soldierskull.eclipse.item.VampireBloodBottleItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(16)));
+            () -> new com.soldierskull.eclipse.item.consumable.VampireBloodBottleItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(16)));
 
     /** Ritual do Eclipse (Cultistas): precisa estar na mão pra iniciar o evento - ver CultistSkillEffects.RITUAL_DO_ECLIPSE. */
     public static final RegistryObject<Item> ECLIPSE_ESSENCE = ITEMS.register("eclipse_essence",
@@ -152,7 +203,7 @@ public class ModItems {
 
     /** Cultistas (Fase 10): capacete que aumenta o máximo de Corrupção em 15 enquanto equipado - ver CultistMaskHandler. */
     public static final RegistryObject<Item> CULTIST_MASK = ITEMS.register("cultist_mask",
-            () -> new com.soldierskull.eclipse.item.CultistMaskItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(1)));
+            () -> new com.soldierskull.eclipse.item.cultist.CultistMaskItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(1)));
 
     // ---- Fase 10: resto da lista de itens (seção 24 do documento original) ----
     // Materiais do Abismo em cadeia de raridade (Dust -> Crystal -> Core),
@@ -182,7 +233,7 @@ public class ModItems {
 
     /** Caçadores (Fase 10): versão craftável/consumível da Armadilha de Caçador, sem exigir a skill - ver HunterTrapItem. */
     public static final RegistryObject<Item> HUNTER_TRAP = ITEMS.register("hunter_trap",
-            () -> new com.soldierskull.eclipse.item.HunterTrapItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(8)));
+            () -> new com.soldierskull.eclipse.item.hunter.HunterTrapItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(8)));
 
     // ---- Materiais SEM função de jogo ainda (registrados só pra existir no
     // jogo, aguardando outras fases): Fang/Heart/Fur dependem de mobs
@@ -210,6 +261,61 @@ public class ModItems {
             () -> new Item(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(1)));
     public static final RegistryObject<Item> ABYSSAL_RELIC = ITEMS.register("abyssal_relic",
             () -> new Item(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(1)));
+
+    // ===================== Equipamento dos minerios do Eclipse =====================
+    // Ferramentas e armaduras: <material>_sword/_pickaxe/_axe/_shovel/_hoe/_helmet/_chestplate/_leggings/_boots
+    // (materiais em item/equipment/EclipseMaterial). Para um novo material: nova constante la +
+    // texturas/modelos/receitas/traducoes copiados de um material existente.
+    public static final java.util.Map<com.soldierskull.eclipse.item.equipment.EclipseMaterial,
+            java.util.Map<String, RegistryObject<Item>>> GEAR =
+            new java.util.EnumMap<>(com.soldierskull.eclipse.item.equipment.EclipseMaterial.class);
+
+    // Elixires
+    public static final RegistryObject<Item> EMBER_ELIXIR = elixir("ember_elixir", com.soldierskull.eclipse.item.consumable.EclipseElixirItem.Type.EMBER);
+    public static final RegistryObject<Item> AETHER_ELIXIR = elixir("aether_elixir", com.soldierskull.eclipse.item.consumable.EclipseElixirItem.Type.AETHER);
+    public static final RegistryObject<Item> FLORIUM_ELIXIR = elixir("florium_elixir", com.soldierskull.eclipse.item.consumable.EclipseElixirItem.Type.FLORIUM);
+    public static final RegistryObject<Item> SPECTER_ELIXIR = elixir("specter_elixir", com.soldierskull.eclipse.item.consumable.EclipseElixirItem.Type.SPECTER);
+    public static final RegistryObject<Item> LUNAR_ELIXIR = elixir("lunar_elixir", com.soldierskull.eclipse.item.consumable.EclipseElixirItem.Type.LUNAR);
+    public static final RegistryObject<Item> ABYSS_ELIXIR = elixir("abyss_elixir", com.soldierskull.eclipse.item.consumable.EclipseElixirItem.Type.ABYSS);
+
+    // Talismas
+    public static final RegistryObject<Item> EMBER_TALISMAN = talisman("ember_talisman", com.soldierskull.eclipse.item.talisman.EclipseTalismanItem.Type.EMBER, 64);
+    public static final RegistryObject<Item> AETHER_TALISMAN = talisman("aether_talisman", com.soldierskull.eclipse.item.talisman.EclipseTalismanItem.Type.AETHER, 48);
+    public static final RegistryObject<Item> SPECTER_TALISMAN = talisman("specter_talisman", com.soldierskull.eclipse.item.talisman.EclipseTalismanItem.Type.SPECTER, 32);
+    public static final RegistryObject<Item> BLOOD_TALISMAN = talisman("blood_talisman", com.soldierskull.eclipse.item.talisman.EclipseTalismanItem.Type.BLOOD, 24);
+    public static final RegistryObject<Item> LUNAR_TALISMAN = talisman("lunar_talisman", com.soldierskull.eclipse.item.talisman.EclipseTalismanItem.Type.LUNAR, 32);
+
+    private static RegistryObject<Item> elixir(String name, com.soldierskull.eclipse.item.consumable.EclipseElixirItem.Type type) {
+        return ITEMS.register(name, () -> new com.soldierskull.eclipse.item.consumable.EclipseElixirItem(type,
+                new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(16)));
+    }
+
+    private static RegistryObject<Item> talisman(String name, com.soldierskull.eclipse.item.talisman.EclipseTalismanItem.Type type, int durability) {
+        return ITEMS.register(name, () -> new com.soldierskull.eclipse.item.talisman.EclipseTalismanItem(type,
+                new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).durability(durability)));
+    }
+
+    private static Item.Properties gearProps(com.soldierskull.eclipse.item.equipment.EclipseMaterial material) {
+        Item.Properties properties = new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP);
+        return material.isFireResistant() ? properties.fireResistant() : properties;
+    }
+
+    static {
+        for (com.soldierskull.eclipse.item.equipment.EclipseMaterial m : com.soldierskull.eclipse.item.equipment.EclipseMaterial.values()) {
+            java.util.Map<String, RegistryObject<Item>> set = new java.util.LinkedHashMap<>();
+            String k = m.getKey();
+            if (!m.isArmorOnly()) set.put("sword", ITEMS.register(k + "_sword", () -> new com.soldierskull.eclipse.item.equipment.EclipseSwordItem(m, gearProps(m))));
+            if (!m.isArmorOnly()) set.put("pickaxe", ITEMS.register(k + "_pickaxe", () -> new com.soldierskull.eclipse.item.equipment.EclipsePickaxeItem(m, gearProps(m))));
+            if (!m.isArmorOnly()) set.put("axe", ITEMS.register(k + "_axe", () -> new com.soldierskull.eclipse.item.equipment.EclipseAxeItem(m, gearProps(m))));
+            if (!m.isArmorOnly()) set.put("shovel", ITEMS.register(k + "_shovel", () -> new com.soldierskull.eclipse.item.equipment.EclipseShovelItem(m, gearProps(m))));
+            if (!m.isArmorOnly()) set.put("hoe", ITEMS.register(k + "_hoe", () -> new com.soldierskull.eclipse.item.equipment.EclipseHoeItem(m, gearProps(m))));
+            set.put("helmet", ITEMS.register(k + "_helmet", () -> new com.soldierskull.eclipse.item.equipment.EclipseArmorItem(m, net.minecraft.inventory.EquipmentSlotType.HEAD, gearProps(m))));
+            set.put("chestplate", ITEMS.register(k + "_chestplate", () -> new com.soldierskull.eclipse.item.equipment.EclipseArmorItem(m, net.minecraft.inventory.EquipmentSlotType.CHEST, gearProps(m))));
+            set.put("leggings", ITEMS.register(k + "_leggings", () -> new com.soldierskull.eclipse.item.equipment.EclipseArmorItem(m, net.minecraft.inventory.EquipmentSlotType.LEGS, gearProps(m))));
+            set.put("boots", ITEMS.register(k + "_boots", () -> new com.soldierskull.eclipse.item.equipment.EclipseArmorItem(m, net.minecraft.inventory.EquipmentSlotType.FEET, gearProps(m))));
+            GEAR.put(m, set);
+        }
+    }
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);

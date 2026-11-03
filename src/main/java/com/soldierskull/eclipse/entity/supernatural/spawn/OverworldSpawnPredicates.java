@@ -1,7 +1,8 @@
 package com.soldierskull.eclipse.entity.supernatural.spawn;
 
 import com.soldierskull.eclipse.entity.supernatural.ModSupernaturalEntities;
-import com.soldierskull.eclipse.skills.EclipseEventManager;
+import com.soldierskull.eclipse.event.eclipse.EclipseEventManager;
+import com.soldierskull.eclipse.world.dimension.ModDimensions;
 import net.minecraft.entity.EntitySpawnPlacementRegistry;
 import net.minecraft.entity.EntityType;
 import net.minecraft.world.server.ServerWorld;
@@ -27,6 +28,8 @@ public class OverworldSpawnPredicates {
         register(ModSupernaturalEntities.SULFUR_HOUND.get());
         register(ModSupernaturalEntities.FOREST_SPECTER.get());
         register(ModSupernaturalEntities.WENDIGO.get());
+        register(ModSupernaturalEntities.VAMPIRE.get());
+        register(ModSupernaturalEntities.HISPO_WEREWOLF.get());
     }
 
     private static void register(EntityType<? extends net.minecraft.entity.MobEntity> type) {
@@ -41,6 +44,15 @@ public class OverworldSpawnPredicates {
                                      net.minecraft.entity.SpawnReason reason,
                                      net.minecraft.util.math.BlockPos pos,
                                      java.util.Random random) {
+        // Abismo: o bioma ja decide quem nasce; sem ciclo dia/noite, entao as condicoes de horario/Eclipse abaixo nao se aplicam.
+        if (world.getLevel().dimension().equals(ModDimensions.ABYSS)) {
+            return world.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL;
+        }
+        // Death Lands: sem restricao de noite/Eclipse (floresta corrompida, sempre sombria)
+        if (com.soldierskull.eclipse.world.biome.DeathLands.isAt(world, pos)
+                && (type == ModSupernaturalEntities.DRY_BODY.get() || type == ModSupernaturalEntities.FOREST_SPECTER.get())) {
+            return world.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL;
+        }
         if (!net.minecraft.entity.monster.MonsterEntity.isDarkEnoughToSpawn(world, pos, random)) {
             // luz baixa e a regra padrao vanilla; abaixo tratamos as excecoes por mob
         }
@@ -60,7 +72,8 @@ public class OverworldSpawnPredicates {
             return random.nextFloat() < chance;
         }
         if (type == ModSupernaturalEntities.MIST_GHOULIN.get() || type == ModSupernaturalEntities.SULFUR_HOUND.get()
-                || type == ModSupernaturalEntities.FOREST_SPECTER.get()) {
+                || type == ModSupernaturalEntities.FOREST_SPECTER.get() || type == ModSupernaturalEntities.VAMPIRE.get()
+                || type == ModSupernaturalEntities.HISPO_WEREWOLF.get()) {
             // normalmente noite; Eclipse ignora essa condicao generica (secao 31/32)
             return isNight || eclipseActive;
         }

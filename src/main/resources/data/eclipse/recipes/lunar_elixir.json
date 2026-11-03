@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "type": "forge:nbt",
+      "item": "minecraft:potion",
+      "nbt": {
+        "Potion": "minecraft:water"
+      }
+    },
+    {
+      "item": "eclipse:werewolf_fur"
+    },
+    {
+      "item": "eclipse:lunar_ingot"
+    }
+  ],
+  "result": {
+    "item": "eclipse:lunar_elixir",
+    "count": 1
+  }
+}

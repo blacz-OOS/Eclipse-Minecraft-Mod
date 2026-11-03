@@ -10,20 +10,23 @@ import javax.annotation.Nonnull;
 
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.soldierskull.eclipse.client.ClientStatsCache;
-import com.soldierskull.eclipse.faction.FactionType;
+import com.soldierskull.eclipse.client.SkillHotkeys;
 import com.soldierskull.eclipse.network.PacketHandler;
 import com.soldierskull.eclipse.network.PacketRequestStats;
 import com.soldierskull.eclipse.network.PacketUnlockSkill;
-import com.soldierskull.eclipse.race.RaceType;
+import com.soldierskull.eclipse.player.faction.FactionType;
+import com.soldierskull.eclipse.player.race.RaceType;
 import com.soldierskull.eclipse.skills.Skill;
 import com.soldierskull.eclipse.skills.SkillOwnerType;
 import com.soldierskull.eclipse.skills.SkillTree;
+import com.soldierskull.eclipse.skills.SkillType;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.button.Button;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.StringTextComponent;
+import org.lwjgl.glfw.GLFW;
 import net.minecraft.client.resources.I18n;
 
 import net.minecraft.util.text.ITextComponent;
@@ -97,6 +100,13 @@ public class SkillTreeScreen extends Screen {
      * [1] = Y
      */
     private final Map<String, int[]> nodePositions = new HashMap<>();
+
+    /** Ultima posicao do mouse (atualizada no render) - o keyPressed nao recebe o mouse. */
+    private int lastMouseX;
+    private int lastMouseY;
+
+    /** skillId -> numero da tecla de habilidade (1..5) que a dispara; recalculado a cada frame. */
+    private Map<String, Integer> hotkeyBindings = new HashMap<>();
 
     private Button raceTabButton;
     private Button factionTabButton;
@@ -434,6 +444,10 @@ public class SkillTreeScreen extends Screen {
 
         this.renderBackground(matrixStack);
 
+        this.lastMouseX = mouseX;
+        this.lastMouseY = mouseY;
+        this.hotkeyBindings = SkillHotkeys.currentBindings();
+
         int pontosDisponiveis = currentTab == Tab.RACE
                 ? ClientStatsCache.skillPoints
                 : ClientStatsCache.factionSkillPoints;
@@ -537,6 +551,19 @@ public class SkillTreeScreen extends Screen {
                     pos[0],
                     drawY
             );
+
+            // Selo com o numero da tecla de habilidade (1..5) que dispara esta skill.
+            Integer boundSlot = hotkeyBindings.get(skill.getId());
+            if (boundSlot != null) {
+                fill(matrixStack,
+                        pos[0] + NODE_SIZE - 9,
+                        drawY + NODE_SIZE - 10,
+                        pos[0] + NODE_SIZE + 1,
+                        drawY + NODE_SIZE + 1,
+                        0xD0000000);
+                this.font.drawShadow(matrixStack, String.valueOf(boundSlot),
+                        pos[0] + NODE_SIZE - 6, drawY + NODE_SIZE - 9, 0xFFFFD700);
+            }
         }
 
         // =====================================================
@@ -763,6 +790,19 @@ public class SkillTreeScreen extends Screen {
             }
         }
 
+        // Tecla de habilidade (so pra habilidades ativas ja desbloqueadas)
+        if ((skill.getType() == SkillType.ACTIVE || skill.getType() == SkillType.TRANSFORMATION)
+                && ClientStatsCache.unlockedSkills.contains(skill.getId())) {
+            Integer boundSlot = hotkeyBindings.get(skill.getId());
+            if (boundSlot != null) {
+                lines.add(new StringTextComponent("\u00a76" + I18n.get("skill.eclipse.hotkey_bound") + " " + boundSlot
+                        + (boundSlot == 1 ? " (" + I18n.get("skill.eclipse.hotkey_fixed") + ")" : "")));
+            }
+            if (!skill.getId().equals(SkillHotkeys.signatureId())) {
+                lines.add(new StringTextComponent("\u00a77" + I18n.get("skill.eclipse.hotkey_hint")));
+            }
+        }
+
         return lines;
     }
 
@@ -808,6 +848,68 @@ public class SkillTreeScreen extends Screen {
         return prereqsOk && levelOk && hasPoints
                 ? COLOR_AVAILABLE
                 : COLOR_LOCKED;
+    }
+
+    // =========================================================
+    // TECLAS DE HABILIDADE (atribuir na arvore)
+    // =========================================================
+
+    /** Habilidade sob o mouse (respeitando a area visivel da arvore), ou null. */
+    private Skill skillAt(double mouseX, double mouseY) {
+        for (Skill skill : currentTreeSkills()) {
+            int[] pos = nodePositions.get(skill.getId());
+            if (pos == null) {
+                continue;
+            }
+            int drawY = pos[1] - scrollOffset;
+            if (drawY + NODE_SIZE < PANEL_TOP_MARGIN || drawY > this.height - TREE_BOTTOM_MARGIN) {
+                continue;
+            }
+            if (mouseX >= pos[0] && mouseX <= pos[0] + NODE_SIZE
+                    && mouseY >= drawY && mouseY <= drawY + NODE_SIZE) {
+                return skill;
+            }
+        }
+        return null;
+    }
+
+    /** Teclas 2..5 (linha de numeros ou teclado numerico) -> slot 2..5; qualquer outra -> 0. */
+    private static int slotForKey(int keyCode) {
+        if (keyCode >= GLFW.GLFW_KEY_1 && keyCode <= GLFW.GLFW_KEY_5) {
+            return keyCode - GLFW.GLFW_KEY_1 + 1;
+        }
+        if (keyCode >= GLFW.GLFW_KEY_KP_1 && keyCode <= GLFW.GLFW_KEY_KP_5) {
+            return keyCode - GLFW.GLFW_KEY_KP_1 + 1;
+        }
+        return 0;
+    }
+
+    private void say(String text) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) {
+            mc.player.displayClientMessage(new StringTextComponent(text), true);
+        }
+    }
+
+    /**
+     * Com o mouse sobre uma habilidade: 2..5 atribui a habilidade a essa tecla de habilidade;
+     * Delete/Backspace remove a atribuicao (a tecla volta ao padrao). A tecla 1 e fixa.
+     */
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        Skill hovered = skillAt(lastMouseX, lastMouseY);
+        if (hovered != null) {
+            int slot = slotForKey(keyCode);
+            if (slot != 0) {
+                say(SkillHotkeys.assign(slot, hovered.getId()));
+                return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_DELETE || keyCode == GLFW.GLFW_KEY_BACKSPACE) {
+                say(SkillHotkeys.clear(hovered.getId()));
+                return true;
+            }
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     // =========================================================

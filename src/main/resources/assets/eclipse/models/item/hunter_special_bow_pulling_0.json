@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "eclipse:item/hunter_special_bow_pulling_0"
+  }
+}

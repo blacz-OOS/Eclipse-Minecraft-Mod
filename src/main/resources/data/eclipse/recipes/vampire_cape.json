@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WGW",
+    "WLW",
+    " L "
+  ],
+  "key": {
+    "W": {
+      "item": "eclipse:bat_wing"
+    },
+    "G": {
+      "item": "eclipse:sanguine_gland"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "item": "eclipse:vampire_cape",
+    "count": 1
+  }
+}

@@ -45,5 +45,15 @@ public class PacketHandler {
         INSTANCE.registerMessage(id++, PacketUnlockSkill.class,
                 PacketUnlockSkill::encode, PacketUnlockSkill::decode, PacketUnlockSkill::handle,
                 java.util.Optional.of(NetworkDirection.PLAY_TO_SERVER));
+
+        // Abre o Bestiário do Caçador no cliente com as espécies já descobertas.
+        INSTANCE.registerMessage(id++, PacketOpenBestiary.class,
+                PacketOpenBestiary::encode, PacketOpenBestiary::decode, PacketOpenBestiary::handle,
+                java.util.Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        // Raça de cada jogador, para o cliente desenhar o modelo transformado.
+        INSTANCE.registerMessage(id++, PacketSyncRaceVisual.class,
+                PacketSyncRaceVisual::encode, PacketSyncRaceVisual::decode, PacketSyncRaceVisual::handle,
+                java.util.Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 }

@@ -25,7 +25,7 @@ public class CultistNPCEntity extends CreatureEntity {
     }
 
     public static AttributeModifierMap.MutableAttribute createAttributes() {
-        return CreatureEntity.createLivingAttributes()
+        return net.minecraft.entity.MobEntity.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 18.0D)
                 .add(Attributes.ATTACK_DAMAGE, 2.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.28D)

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "item": "eclipse:ruby_ore"
+  },
+  "result": "eclipse:ruby",
+  "experience": 0.9,
+  "cookingtime": 100
+}

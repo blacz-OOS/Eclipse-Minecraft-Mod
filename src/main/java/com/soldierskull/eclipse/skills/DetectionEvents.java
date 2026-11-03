@@ -2,7 +2,8 @@ package com.soldierskull.eclipse.skills;
 
 import java.util.List;
 
-import com.soldierskull.eclipse.stats.PlayerStats;
+import com.soldierskull.eclipse.entity.supernatural.SupernaturalEntities;
+import com.soldierskull.eclipse.player.stats.PlayerStats;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.particles.ParticleTypes;
@@ -39,6 +40,10 @@ public final class DetectionEvents {
     }
 
     public static void tick(ServerPlayerEntity player, PlayerStats stats) {
+        // chamado por ServerEvents e/ou SkillTickEvents: nunca mais de 1x por segundo por jogador
+        if (!SkillUtil.throttle("detect:" + player.getUUID(), player.level.getGameTime(), 19)) {
+            return;
+        }
         boolean vampireSense = stats.hasUnlockedSkill("vampiro_sentidos_vampiricos");
         boolean hunterSense = stats.hasUnlockedSkill("cacadores_conhecimento_de_monstros");
 
@@ -87,7 +92,7 @@ public final class DetectionEvents {
         }
     }
 
-    /** PLACEHOLDER: nomes genéricos por EntityType - troque por nomes/lore reais do Eclipse quando os mobs próprios existirem. */
+    /** Nome do tipo + "Criatura Sobrenatural" (a história completa fica no Bestiário do Caçador). */
     private static String describeType(LivingEntity entity) {
         return entity.getType().getDescription().getString() + "\nCriatura Sobrenatural";
     }

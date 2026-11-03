@@ -1,17 +1,17 @@
 package com.soldierskull.eclipse.event;
 
+import com.soldierskull.eclipse.event.eclipse.EclipseEventManager;
 import com.soldierskull.eclipse.network.PacketHandler;
 import com.soldierskull.eclipse.network.PacketSyncStats;
-import com.soldierskull.eclipse.skills.BuffManager;
+import com.soldierskull.eclipse.player.stats.PlayerStats;
+import com.soldierskull.eclipse.player.stats.PlayerStatsProvider;
+import com.soldierskull.eclipse.player.stats.StatAttributeHandler;
 import com.soldierskull.eclipse.skills.DetectionEvents;
-import com.soldierskull.eclipse.skills.EclipseEventManager;
 import com.soldierskull.eclipse.skills.MovementEvents;
-import com.soldierskull.eclipse.skills.SkillAttributeHandler;
-import com.soldierskull.eclipse.skills.SummonRegistry;
 import com.soldierskull.eclipse.skills.TrapRegistry;
-import com.soldierskull.eclipse.stats.PlayerStats;
-import com.soldierskull.eclipse.stats.PlayerStatsProvider;
-import com.soldierskull.eclipse.stats.StatAttributeHandler;
+import com.soldierskull.eclipse.skills.buff.BuffManager;
+import com.soldierskull.eclipse.skills.buff.SkillAttributeHandler;
+import com.soldierskull.eclipse.skills.summon.SummonRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.monster.IMob;
@@ -115,8 +115,8 @@ public class ServerEvents {
         TrapRegistry.tick(); // global
         player.getCapability(PlayerStatsProvider.PLAYER_STATS_CAP).ifPresent(stats -> {
             DetectionEvents.tick(player, stats);
-            boolean maskBonusChanged = com.soldierskull.eclipse.item.CultistMaskHandler.tick(player, stats);
-            com.soldierskull.eclipse.transformation.TransformationManager.tick(player, stats);
+            boolean maskBonusChanged = com.soldierskull.eclipse.item.cultist.CultistMaskHandler.tick(player, stats);
+            com.soldierskull.eclipse.player.transformation.TransformationManager.tick(player, stats);
             boolean changed = maskBonusChanged;
             if (player.isAlive() && player.getHealth() < player.getMaxHealth()) {
                 float healAmount = stats.tickHpRegenAndGetHealAmount();

@@ -1,6 +1,6 @@
 package com.soldierskull.eclipse.quests;
 
-import com.soldierskull.eclipse.stats.PlayerStatsProvider;
+import com.soldierskull.eclipse.player.stats.PlayerStatsProvider;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.util.registry.Registry;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;

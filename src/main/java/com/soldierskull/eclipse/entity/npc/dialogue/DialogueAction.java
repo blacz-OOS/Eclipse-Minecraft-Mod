@@ -1,6 +1,6 @@
 package com.soldierskull.eclipse.entity.npc.dialogue;
 
-import com.soldierskull.eclipse.stats.PlayerStats;
+import com.soldierskull.eclipse.player.stats.PlayerStats;
 
 import net.minecraft.entity.player.ServerPlayerEntity;
 

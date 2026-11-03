@@ -8,9 +8,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.soldierskull.eclipse.faction.FactionType;
-import com.soldierskull.eclipse.race.RaceType;
-import com.soldierskull.eclipse.stats.PlayerStats;
+import com.soldierskull.eclipse.player.faction.FactionType;
+import com.soldierskull.eclipse.player.race.RaceType;
+import com.soldierskull.eclipse.player.stats.PlayerStats;
+import com.soldierskull.eclipse.skills.buff.SkillAttributeHandler;
 
 /**
  * Registro central de todos os nós de habilidade - de RAÇA e de FACÇÃO -
@@ -523,7 +524,7 @@ public final class SkillTree {
                 null,
                 0,
                 0,
-                null,
+                HunterSkillEffects.CONHECIMENTO_DE_MONSTROS,
                 "monster_knowledge"
         ));
 
@@ -628,7 +629,7 @@ public final class SkillTree {
                 null,
                 s(45),
                 58,
-                HunterSkillEffects.ARMADILHA,
+                HunterSkillEffects.ARMADILHA_DE_PRATA,
                 "silver_trap"
         ));
 
@@ -748,9 +749,9 @@ public final class SkillTree {
                 2,
                 1,
                 null,
+                s(30),
                 0,
-                0,
-                null,
+                CultistSkillEffects.SUSSURROS_DO_ABISMO,
                 "whispers_of_the_abyss"
         ));
 
@@ -763,9 +764,9 @@ public final class SkillTree {
                 3,
                 2,
                 null,
+                s(45),
                 0,
-                0,
-                null,
+                CultistSkillEffects.PEQUENO_RITUAL,
                 "minor_ritual"
         ));
 
@@ -838,9 +839,9 @@ public final class SkillTree {
                 8,
                 3,
                 null,
+                s(120),
                 0,
-                0,
-                null,
+                CultistSkillEffects.RITUAL_MAIOR,
                 "greater_ritual"
         ));
 
@@ -883,9 +884,9 @@ public final class SkillTree {
                 11,
                 4,
                 null,
+                s(90),
                 0,
-                0,
-                null,
+                CultistSkillEffects.VOZ_DO_ABISMO,
                 "voice_of_the_abyss"
         ));
 

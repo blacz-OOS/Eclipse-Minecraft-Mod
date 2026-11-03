@@ -3,10 +3,10 @@ package com.soldierskull.eclipse.commands.subcommands;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
 import com.soldierskull.eclipse.commands.CommandUtil;
-import com.soldierskull.eclipse.stats.AffinityType;
-import com.soldierskull.eclipse.stats.AttributeType;
-import com.soldierskull.eclipse.stats.PlayerStats;
-import com.soldierskull.eclipse.stats.ReputationFaction;
+import com.soldierskull.eclipse.player.stats.AffinityType;
+import com.soldierskull.eclipse.player.stats.AttributeType;
+import com.soldierskull.eclipse.player.stats.PlayerStats;
+import com.soldierskull.eclipse.player.stats.ReputationFaction;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.Commands;
 import net.minecraft.command.arguments.EntityArgument;
@@ -40,12 +40,12 @@ public class DebugCommand {
                                     sb.append("Race: ").append(stats.getRace().getDisplayName())
                                             .append(" | Racial Level: ").append(stats.getRacialLevel())
                                             .append(" | Racial XP: ").append(stats.getRacialXp()).append("/").append(stats.getRacialMaxXp())
-                                            .append(" | Rank: ").append(stats.getRacialRank() != null ? stats.getRacialRank() : "-")
+                                            .append(" | Rank: ").append(stats.getRacialRank() != null ? stats.getRacialRank().getString() : "-")
                                             .append("\n");
                                     sb.append("Faction: ").append(stats.getFaction().getDisplayName())
                                             .append(" | Faction Level: ").append(stats.getFactionLevel())
                                             .append(" | Faction XP: ").append(stats.getFactionXp()).append("/").append(stats.getFactionMaxXp())
-                                            .append(" | Rank: ").append(stats.getFactionRank() != null ? stats.getFactionRank() : "-")
+                                            .append(" | Rank: ").append(stats.getFactionRank() != null ? stats.getFactionRank().getString() : "-")
                                             .append("\n");
                                     sb.append("Skill Points: ").append(stats.getSkillPoints())
                                             .append(" | Faction Skill Points: ").append(stats.getFactionSkillPoints())

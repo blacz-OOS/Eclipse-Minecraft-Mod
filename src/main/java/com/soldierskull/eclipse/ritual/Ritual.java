@@ -43,6 +43,7 @@ public class Ritual {
     private final List<RitualRequirement> requirements;
     private final List<RitualEffect> effects;
     private final boolean requiresInitiatorNearby;
+    private final boolean circleExempt;
 
     private Ritual(Builder builder) {
         this.id = builder.id;
@@ -56,6 +57,7 @@ public class Ritual {
         this.requirements = Collections.unmodifiableList(new ArrayList<>(builder.requirements));
         this.effects = Collections.unmodifiableList(new ArrayList<>(builder.effects));
         this.requiresInitiatorNearby = builder.requiresInitiatorNearby;
+        this.circleExempt = builder.circleExempt;
     }
 
     public ResourceLocation getId() {
@@ -103,6 +105,11 @@ public class Ritual {
         return this.requiresInitiatorNearby;
     }
 
+    /** True se o ritual dispensa o círculo (chalk/anel/multibloco). O tamanho do círculo ainda define o raio de busca das oferendas. */
+    public boolean isCircleExempt() {
+        return this.circleExempt;
+    }
+
     /** Testa todos os requirements; retorna o primeiro que falhou (null = todos passaram). */
     @Nullable
     public RitualRequirement findFailingRequirement(RitualContext context) {
@@ -136,6 +143,7 @@ public class Ritual {
         private final List<RitualRequirement> requirements = new ArrayList<>();
         private final List<RitualEffect> effects = new ArrayList<>();
         private boolean requiresInitiatorNearby = false;
+        private boolean circleExempt = false;
 
         private Builder(ResourceLocation id, ITextComponent displayName, RitualCategory category) {
             this.id = id;
@@ -175,6 +183,12 @@ public class Ritual {
 
         public Builder effect(RitualEffect effect) {
             this.effects.add(effect);
+            return this;
+        }
+
+        /** Ritual simples que não precisa de círculo válido ao redor do altar. */
+        public Builder noCircle(boolean circleExempt) {
+            this.circleExempt = circleExempt;
             return this;
         }
 

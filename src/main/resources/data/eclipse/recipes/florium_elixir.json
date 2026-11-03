@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "type": "forge:nbt",
+      "item": "minecraft:potion",
+      "nbt": {
+        "Potion": "minecraft:water"
+      }
+    },
+    {
+      "item": "eclipse:florium_ingot"
+    },
+    {
+      "item": "eclipse:mapinguari_tongue"
+    }
+  ],
+  "result": {
+    "item": "eclipse:florium_elixir",
+    "count": 1
+  }
+}

@@ -1,6 +1,6 @@
 package com.soldierskull.eclipse.network;
 
-import com.soldierskull.eclipse.stats.PlayerStatsProvider;
+import com.soldierskull.eclipse.player.stats.PlayerStatsProvider;
 import java.util.function.Supplier;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.network.PacketBuffer;

@@ -1,9 +1,9 @@
 package com.soldierskull.eclipse.ritual.requirement;
 
-import com.soldierskull.eclipse.faction.FactionType;
+import com.soldierskull.eclipse.player.faction.FactionType;
+import com.soldierskull.eclipse.player.stats.PlayerStatsProvider;
 import com.soldierskull.eclipse.ritual.RitualContext;
 import com.soldierskull.eclipse.ritual.RitualRequirement;
-import com.soldierskull.eclipse.stats.PlayerStatsProvider;
 
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.server.MinecraftServer;

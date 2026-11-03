@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "XXX",
+    "X X",
+    "X X"
+  ],
+  "key": {
+    "X": {
+      "item": "eclipse:tenebrium_ingot"
+    }
+  },
+  "result": {
+    "item": "eclipse:tenebrium_leggings",
+    "count": 1
+  }
+}

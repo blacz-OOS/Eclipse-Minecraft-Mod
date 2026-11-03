@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "item": "eclipse:lunar_ore"
+  },
+  "result": "eclipse:lunar_ingot",
+  "experience": 0.9,
+  "cookingtime": 100
+}
