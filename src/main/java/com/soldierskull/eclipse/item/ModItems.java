@@ -79,9 +79,9 @@ public class ModItems {
 
     public static final RegistryObject<Item> RAW_SILVER = ITEMS.register("raw_silver",
             () -> new Item(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
-    public static final RegistryObject<Item> SILVER = ITEMS.register("silver",
+    public static final RegistryObject<Item> SILVER_INGOT = ITEMS.register("silver_ingot",
             () -> new Item(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
-    public static final RegistryObject<Item> PURE_SILVER = ITEMS.register("pure_silver",
+    public static final RegistryObject<Item> PURE_SILVER_INGOT = ITEMS.register("pure_silver_ingot",
             () -> new Item(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
 
 
@@ -168,6 +168,14 @@ public class ModItems {
     /** Bestiário do Caçador (habilidade Conhecimento dos Monstros): ver HunterBestiaryItem. */
     public static final RegistryObject<Item> HUNTER_BESTIARY = ITEMS.register("hunter_bestiary",
             () -> new com.soldierskull.eclipse.item.bestiary.HunterBestiaryItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
+
+    /** Livro de Missões: registra missões em andamento e concluídas (ver QuestBookItem). */
+    public static final RegistryObject<Item> QUEST_BOOK = ITEMS.register("quest_book",
+            () -> new com.soldierskull.eclipse.item.book.QuestBookItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
+
+    /** Livro de Rituais: explica todos os rituais (ver RitualBookItem). */
+    public static final RegistryObject<Item> RITUAL_BOOK = ITEMS.register("ritual_book",
+            () -> new com.soldierskull.eclipse.item.book.RitualBookItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
 
     /** Munição da habilidade Munição Especial (Caçadores): ver HunterSpecialArrowItem. */
     public static final RegistryObject<Item> HUNTER_SPECIAL_ARROW = ITEMS.register("hunter_special_arrow",

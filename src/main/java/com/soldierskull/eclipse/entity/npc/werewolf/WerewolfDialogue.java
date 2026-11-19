@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.soldierskull.eclipse.entity.npc.dialogue.DialogueOption;
 import com.soldierskull.eclipse.entity.npc.dialogue.NPCDialogue;
+import com.soldierskull.eclipse.entity.npc.dialogue.NpcScreens;
 import com.soldierskull.eclipse.player.stats.AffinityType;
 import com.soldierskull.eclipse.player.stats.PlayerStats;
 import com.soldierskull.eclipse.player.stats.PlayerStatsProvider;
@@ -19,8 +20,8 @@ import net.minecraft.util.text.TranslationTextComponent;
 /**
  * Dialogo do Lobisomem humanoide. Exige Afinidade Lupina >= {@link #MIN_AFFINITY};
  * abaixo disso o menu so tem uma resposta de recusa (o NPCInteractionHandler
- * ja barra antes, mas o menu e reconstruido a cada clique do comando
- * /eclipsenpc, entao a checagem tambem vive aqui).
+ * ja barra antes, mas o menu e reconstruido a cada acao na tela de conversa,
+ * entao a checagem tambem vive aqui).
  */
 public final class WerewolfDialogue {
 
@@ -35,7 +36,7 @@ public final class WerewolfDialogue {
     }
 
     public static void register() {
-        NPCDialogue.register(NPC_ID, "Matilha da Lua", WerewolfDialogue::buildMenu);
+        NPCDialogue.register(NPC_ID, WerewolfDialogue::buildMenu);
     }
 
     /** Afinidade vampirica atual do jogador (0 se nao houver capability). */
@@ -53,35 +54,32 @@ public final class WerewolfDialogue {
 
         if (stats.getAffinity(AffinityType.LUPINE) < MIN_AFFINITY) {
             options.add(new DialogueOption(
-                    new TranslationTextComponent("dialogue.eclipse.werewolf.refuse_option").getString(),
-                    (p, s) -> p.displayClientMessage(new TranslationTextComponent("dialogue.eclipse.werewolf.refuse", MIN_AFFINITY), false)));
+                    new TranslationTextComponent("dialogue.eclipse.werewolf.refuse_option"),
+                    (p, s) -> NpcScreens.say(p, new TranslationTextComponent("dialogue.eclipse.werewolf.refuse", MIN_AFFINITY))));
             return options;
         }
 
         options.add(new DialogueOption(
-                new TranslationTextComponent("dialogue.eclipse.werewolf.who_option").getString(),
-                (p, s) -> p.displayClientMessage(new TranslationTextComponent("dialogue.eclipse.werewolf.who_response"), false)));
+                new TranslationTextComponent("dialogue.eclipse.werewolf.who_option"),
+                (p, s) -> NpcScreens.say(p, new TranslationTextComponent("dialogue.eclipse.werewolf.who_response"))));
 
-        options.add(com.soldierskull.eclipse.entity.npc.dialogue.RaceQuestMenu.build(
-                player, stats, com.soldierskull.eclipse.player.race.RaceType.WEREWOLF, "dialogue.eclipse.werewolf"));
-
-        options.add(new DialogueOption(
-                new TranslationTextComponent("dialogue.eclipse.werewolf.affinity_option").getString(),
-                (p, s) -> p.displayClientMessage(
-                        new TranslationTextComponent("dialogue.eclipse.werewolf.affinity_response", s.getAffinity(AffinityType.LUPINE)), false)));
+        // Sem missões aqui: as missões de lobisomem chegam por memória (ver WerewolfMemory).
 
         options.add(new DialogueOption(
-                new TranslationTextComponent("dialogue.eclipse.werewolf.reputation_option").getString(),
-                (p, s) -> p.displayClientMessage(
-                        new TranslationTextComponent("dialogue.eclipse.werewolf.reputation_response", s.getReputation(ReputationFaction.WEREWOLFS)), false)));
+                new TranslationTextComponent("dialogue.eclipse.werewolf.affinity_option"),
+                (p, s) -> NpcScreens.say(p, new TranslationTextComponent("dialogue.eclipse.werewolf.affinity_response", s.getAffinity(AffinityType.LUPINE)))));
 
         options.add(new DialogueOption(
-                new TranslationTextComponent("dialogue.eclipse.werewolf.rivals_option").getString(),
-                (p, s) -> p.displayClientMessage(new TranslationTextComponent("dialogue.eclipse.werewolf.rivals_response"), false)));
+                new TranslationTextComponent("dialogue.eclipse.werewolf.reputation_option"),
+                (p, s) -> NpcScreens.say(p, new TranslationTextComponent("dialogue.eclipse.werewolf.reputation_response", s.getReputation(ReputationFaction.WEREWOLFS)))));
+
+        options.add(new DialogueOption(
+                new TranslationTextComponent("dialogue.eclipse.werewolf.rivals_option"),
+                (p, s) -> NpcScreens.say(p, new TranslationTextComponent("dialogue.eclipse.werewolf.rivals_response"))));
 
         if (stats.getAffinity(AffinityType.LUPINE) >= GIFT_AFFINITY) {
             options.add(new DialogueOption(
-                    new TranslationTextComponent("dialogue.eclipse.werewolf.gift_option").getString(),
+                    new TranslationTextComponent("dialogue.eclipse.werewolf.gift_option"),
                     WerewolfDialogue::giveGift));
         }
         return options;
@@ -91,13 +89,13 @@ public final class WerewolfDialogue {
         long now = player.level.getGameTime();
         long last = player.getPersistentData().contains(GIFT_KEY) ? player.getPersistentData().getLong(GIFT_KEY) : -GIFT_COOLDOWN_TICKS;
         if (now - last < GIFT_COOLDOWN_TICKS) {
-            player.displayClientMessage(new TranslationTextComponent("dialogue.eclipse.werewolf.gift_wait"), false);
+            NpcScreens.say(player, new TranslationTextComponent("dialogue.eclipse.werewolf.gift_wait"));
             return;
         }
         player.getPersistentData().putLong(GIFT_KEY, now);
         player.addEffect(new EffectInstance(Effects.DAMAGE_BOOST, 2400, 0));
         player.addEffect(new EffectInstance(Effects.JUMP, 2400, 0));
         player.addEffect(new EffectInstance(Effects.REGENERATION, 400, 0));
-        player.displayClientMessage(new TranslationTextComponent("dialogue.eclipse.werewolf.gift_response"), false);
+        NpcScreens.say(player, new TranslationTextComponent("dialogue.eclipse.werewolf.gift_response"));
     }
 }

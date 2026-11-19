@@ -62,13 +62,7 @@ public class PlayerStats {
     // on-the-fly via RaceProgression.getRank(race, racialLevel), entao a
     // tabela de ranks so precisa ser editada em um lugar (RaceProgression).
     //
-    // Ainda em aberto (nao inventar sem confirmar): a transformacao real
-    // (Fase 9, gatilho = 50% afinidade + Abismo) ainda nao chama
-    // setRace()/addRacialXp() automaticamente - por enquanto esses metodos
-    // so sao acionados via /eclipse race (admin/debug) e pelo item de
-    // ritual de exemplo (BasicRitualItem). Nenhum efeito de gameplay por
-    // raca (buffs, habilidades) existe ainda - isso e Fase 8/pilar de
-    // arvore de habilidades.
+    // A raca muda pelo TransformationManager (50% de afinidade + Abismo + 5 dias) ou por /eclipse race (admin).
     private RaceType race = RaceType.HUMAN;
     private int racialLevel = 0;
     private int racialXp = 0;
@@ -722,12 +716,23 @@ public class PlayerStats {
     /**
      * Raises (or lowers, with a negative amount) Affinity for one race.
      * Always clamped to 0-100. This is the ONE method an item/event/quest
-     * needs to call to change an Affinity - see ExampleAffinityItem.java
-     * for a full working example.
+     * needs to call to change an Affinity. Ganhos aplicam a inversao
+     * (a afinidade oposta cai no mesmo valor, minimo 0).
      */
     public void addAffinity(AffinityType type, int amount) {
-        int updated = clamp(getAffinity(type) + amount, AFFINITY_REPUTATION_MIN, AFFINITY_REPUTATION_MAX);
+        int before = getAffinity(type);
+        int updated = clamp(before + amount, AFFINITY_REPUTATION_MIN, AFFINITY_REPUTATION_MAX);
         this.affinities.put(type, updated);
+
+        // Afinidades inversas: cada GANHO efetivo reduz a oposta no mesmo valor (mínimo 0). É o ÚNICO ponto
+        // dessa regra - missões, rituais, consumíveis e o comando "add" passam todos por aqui. Reduções
+        // (amount < 0, ex.: "remove") e setAffinity() (comando "set") são diretas e não mexem na oposta.
+        int gained = updated - before;
+        if (gained > 0) {
+            AffinityType opposite = type.opposite();
+            this.affinities.put(opposite,
+                    clamp(getAffinity(opposite) - gained, AFFINITY_REPUTATION_MIN, AFFINITY_REPUTATION_MAX));
+        }
     }
 
     /** Diretamente define a Afinidade (0-100) para a raça dada. Usado por comandos. */

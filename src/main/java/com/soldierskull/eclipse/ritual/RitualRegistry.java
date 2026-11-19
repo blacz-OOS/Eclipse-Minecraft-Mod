@@ -22,6 +22,7 @@ import com.soldierskull.eclipse.ritual.effect.ConsumeCorruptionEffect;
 import com.soldierskull.eclipse.ritual.effect.ConsumeTamedWolvesEffect;
 import com.soldierskull.eclipse.ritual.effect.GiveItemEffect;
 import com.soldierskull.eclipse.ritual.effect.TriggerEclipseEffect;
+import com.soldierskull.eclipse.ritual.requirement.AffinityRequirement;
 import com.soldierskull.eclipse.ritual.requirement.FactionLevelRequirement;
 import com.soldierskull.eclipse.ritual.requirement.FactionRequirement;
 import com.soldierskull.eclipse.ritual.requirement.NightRequirement;
@@ -71,6 +72,9 @@ public final class RitualRegistry {
     public static final ResourceLocation VAMPIRE_BLOOD_COMMUNION_ID = new ResourceLocation("eclipse", "vampire_blood_communion");
     public static final ResourceLocation WEREWOLF_MOON_OFFERING_ID = new ResourceLocation("eclipse", "werewolf_moon_offering");
     public static final ResourceLocation WEREWOLF_PACK_HOWL_ID = new ResourceLocation("eclipse", "werewolf_pack_howl");
+    // --- Rituais avançados (marco de Afinidade 35) ---
+    public static final ResourceLocation VAMPIRE_ANCESTRAL_FEAST_ID = new ResourceLocation("eclipse", "vampire_ancestral_feast");
+    public static final ResourceLocation WEREWOLF_FULL_MOON_HUNT_ID = new ResourceLocation("eclipse", "werewolf_full_moon_hunt");
 
     /**
      * Balanceamento do Channel Power (unico ritual que cria Ritual Power do zero). Antes: 50 de
@@ -104,6 +108,8 @@ public final class RitualRegistry {
         register(buildCultistRenounce());
         register(buildWerewolfLiverOffering());
         register(buildVampireHeartOffering());
+        register(buildVampireAncestralFeast());
+        register(buildWerewolfFullMoonHunt());
     }
 
     private static Ritual register(Ritual ritual) {
@@ -440,7 +446,7 @@ public final class RitualRegistry {
                 .noCircle(true)
                 .durationTicks(60) // 3s
                 .ritualPowerCost(0)
-                .offering(RitualIngredient.of(Ingredient.of(ModItems.PURE_SILVER.get()), 1))
+                .offering(RitualIngredient.of(Ingredient.of(ModItems.PURE_SILVER_INGOT.get()), 1))
                 .requirement(new FactionRequirement(FactionType.CULTISTS))
                 .requiresInitiatorNearby(true)
                 .effect(new RenounceCultEffect())
@@ -468,6 +474,45 @@ public final class RitualRegistry {
                 .offering(RitualIngredient.of(Ingredient.of(ModItems.VAMPIRE_HEART.get()), 1))
                 .requiresInitiatorNearby(true)
                 .effect(new AddAffinityEffect(AffinityType.VAMPIRIC, 5))
+                .build();
+    }
+
+    // =====================================================================
+    // RITUAIS AVANÇADOS (marco de Afinidade 35) - um por raça, espelhados:
+    // mesmo círculo, mesmo custo de Poder, mesma recompensa. Só à noite, só da raça.
+    // =====================================================================
+
+    /** Banquete Ancestral (Altar de Sangue): Coração + Garrafas + Glândulas em troca de 120 de XP racial. Vampiros com Afinidade Vampírica 35+. */
+    private static Ritual buildVampireAncestralFeast() {
+        return Ritual.builder(VAMPIRE_ANCESTRAL_FEAST_ID, "Ancestral Feast", RitualCategory.VAMPIRE)
+                .circleSize(RitualCircleSize.MEDIUM)
+                .durationTicks(200) // 10s
+                .ritualPowerCost(60)
+                .primaryIngredient(RitualIngredient.of(Ingredient.of(ModItems.VAMPIRE_HEART.get()), 1))
+                .offering(RitualIngredient.of(Ingredient.of(ModItems.VAMPIRE_BLOOD_BOTTLE.get()), 2))
+                .offering(RitualIngredient.of(Ingredient.of(ModItems.SANGUINE_GLAND.get()), 3))
+                .requirement(new NightRequirement())
+                .requirement(new RaceRequirement(RaceType.VAMPIRE))
+                .requirement(new AffinityRequirement(AffinityType.VAMPIRIC, 35))
+                .requiresInitiatorNearby(true)
+                .effect(new AddRacialXpEffect(120))
+                .build();
+    }
+
+    /** Caçada da Lua Cheia (Altar da Lua): Essência Lunar + Presas + Lingotes em troca de 120 de XP racial. Lobisomens com Afinidade Lupina 35+. */
+    private static Ritual buildWerewolfFullMoonHunt() {
+        return Ritual.builder(WEREWOLF_FULL_MOON_HUNT_ID, "Full Moon Hunt", RitualCategory.WEREWOLF)
+                .circleSize(RitualCircleSize.MEDIUM)
+                .durationTicks(200) // 10s
+                .ritualPowerCost(60)
+                .primaryIngredient(RitualIngredient.of(Ingredient.of(ModItems.LUNAR_ESSENCE.get()), 1))
+                .offering(RitualIngredient.of(Ingredient.of(ModItems.WEREWOLF_FANG.get()), 2))
+                .offering(RitualIngredient.of(Ingredient.of(com.soldierskull.eclipse.block.ModOres.LUNAR.ingot.get()), 3))
+                .requirement(new NightRequirement())
+                .requirement(new RaceRequirement(RaceType.WEREWOLF))
+                .requirement(new AffinityRequirement(AffinityType.LUPINE, 35))
+                .requiresInitiatorNearby(true)
+                .effect(new AddRacialXpEffect(120))
                 .build();
     }
 }

@@ -36,7 +36,7 @@ public enum EclipseMaterial implements IItemTier, IArmorMaterial {
     AETHERITE("aetherite", 3,  900, 8.0F, 3.0F, 18, 27, new int[]{3, 6, 8, 3}, 1.5F, 0.0F, SoundEvents.ARMOR_EQUIP_DIAMOND,   () -> Ingredient.of(ModOres.AETHERITE.ingot.get())),
     TENEBRIUM("tenebrium", 4, 1800, 8.5F, 4.0F, 15, 34, new int[]{3, 6, 8, 3}, 3.0F, 0.1F, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(ModOres.TENEBRIUM.ingot.get())),
     // So armadura (sem ferramentas): ver isArmorOnly(). Os numeros de ferramenta abaixo nao sao usados.
-    PURE_SILVER("pure_silver", 2, 300, 6.0F, 2.0F, 25, 20, new int[]{2, 5, 6, 2}, 0.5F, 0.0F, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(ModItems.PURE_SILVER.get()));
+    PURE_SILVER("pure_silver", 2, 300, 6.0F, 2.0F, 25, 20, new int[]{2, 5, 6, 2}, 0.5F, 0.0F, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(ModItems.PURE_SILVER_INGOT.get()));
 
     /** Durabilidade base por slot (botas, calca, peito, capacete), igual a vanilla. */
     private static final int[] BASE_DURABILITY = {13, 15, 16, 11};

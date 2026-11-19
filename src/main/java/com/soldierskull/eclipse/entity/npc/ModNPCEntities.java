@@ -40,7 +40,15 @@ public class ModNPCEntities {
                     .sized(0.6F, 1.95F)
                     .build(new ResourceLocation(Eclipse.MOD_ID, "vampire_duke_npc").toString()));
 
-    /** Lobisomem humanoide: so conversa com Afinidade Lupina >= 15. */
+    /**
+     * O NPC Lobisomem foi APOSENTADO (as missões de lobisomem agora chegam por memória, ver WerewolfMemory).
+     * Entidade, modelo, renderer, diálogo e ovo ficam guardados para uso futuro; com {@code false} ele não
+     * nasce mais nas cabanas e os já existentes em mundos salvos somem ao carregar.
+     * Para reativar: troque para {@code true}.
+     */
+    public static final boolean WEREWOLF_NPC_ENABLED = false;
+
+    /** Lobisomem humanoide (aposentado - ver WEREWOLF_NPC_ENABLED): so conversa com Afinidade Lupina >= 15. */
     public static final RegistryObject<EntityType<com.soldierskull.eclipse.entity.npc.werewolf.WerewolfNPCEntity>> WEREWOLF_NPC =
             ENTITY_TYPES.register("werewolf_npc", () -> EntityType.Builder
                     .of(com.soldierskull.eclipse.entity.npc.werewolf.WerewolfNPCEntity::new, EntityClassification.CREATURE)

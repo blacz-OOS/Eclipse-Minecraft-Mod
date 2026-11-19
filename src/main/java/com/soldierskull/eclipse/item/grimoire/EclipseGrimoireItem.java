@@ -128,6 +128,10 @@ public class EclipseGrimoireItem extends Item {
             if (!matchesCategory(quest, stats)) {
                 continue;
             }
+            // missões de lobisomem chegam por memória (ver WerewolfMemory), não pelo grimório
+            if (stats.getRace() == RaceType.WEREWOLF && com.soldierskull.eclipse.player.race.WerewolfMemory.isMemoryQuest(quest)) {
+                continue;
+            }
             QuestManager.AcceptResult result = QuestManager.accept(stats, quest.getId());
             if (result == QuestManager.AcceptResult.OK) {
                 player.displayClientMessage(

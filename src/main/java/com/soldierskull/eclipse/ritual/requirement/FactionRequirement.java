@@ -17,6 +17,10 @@ public class FactionRequirement implements RitualRequirement {
         this.required = required;
     }
 
+    public FactionType getRequired() {
+        return this.required;
+    }
+
     @Override
     public boolean test(RitualContext context) {
         if (context.getInitiator() == null) {

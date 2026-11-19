@@ -18,7 +18,7 @@ public enum CultistMaskArmorMaterial implements IArmorMaterial {
 
     CULTIST_MASK("eclipse_cultist_mask", 13, new int[]{1, 2, 2, 1}, 9,
             SoundEvents.ARMOR_EQUIP_LEATHER, 0.0F, 0.0F,
-            () -> Ingredient.of(com.soldierskull.eclipse.item.ModItems.PURE_SILVER.get()));
+            () -> Ingredient.of(com.soldierskull.eclipse.item.ModItems.PURE_SILVER_INGOT.get()));
 
     private final String name;
     private final int durabilityMultiplier;

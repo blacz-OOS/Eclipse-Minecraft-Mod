@@ -17,6 +17,10 @@ public class RaceRequirement implements RitualRequirement {
         this.required = required;
     }
 
+    public RaceType getRequired() {
+        return this.required;
+    }
+
     @Override
     public boolean test(RitualContext context) {
         if (context.getInitiator() == null) {

@@ -20,6 +20,10 @@ public class FactionLevelRequirement implements RitualRequirement {
         this.minLevel = minLevel;
     }
 
+    public int getMinLevel() {
+        return this.minLevel;
+    }
+
     @Override
     public boolean test(RitualContext context) {
         if (context.getInitiator() == null) {

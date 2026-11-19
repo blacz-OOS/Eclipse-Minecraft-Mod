@@ -32,8 +32,8 @@ public final class HunterItemFilter {
         if (hunterItems == null) {
             hunterItems = new HashSet<>();
             hunterItems.add(ModItems.RAW_SILVER.get());
-            hunterItems.add(ModItems.SILVER.get());
-            hunterItems.add(ModItems.PURE_SILVER.get());
+            hunterItems.add(ModItems.SILVER_INGOT.get());
+            hunterItems.add(ModItems.PURE_SILVER_INGOT.get());
             hunterItems.add(ModItems.SILVER_SWORD.get());
             hunterItems.add(ModItems.SILVER_DAGGER.get());
             hunterItems.add(ModItems.HOLY_WATER.get());

@@ -11,6 +11,6 @@ import net.minecraft.item.SwordItem;
 public class SilverDaggerItem extends SwordItem implements SilverWeapon {
 
     public SilverDaggerItem(Item.Properties properties) {
-        super(EclipseItemTiers.SILVER, 2, -1.6F, properties);
+        super(EclipseItemTiers.SILVER_INGOT, 2, -1.6F, properties);
     }
 }

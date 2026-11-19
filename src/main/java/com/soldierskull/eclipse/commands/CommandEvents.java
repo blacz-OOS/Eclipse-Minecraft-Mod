@@ -10,6 +10,5 @@ public class CommandEvents {
     @SubscribeEvent
     public static void registerCommands(RegisterCommandsEvent event) {
         EclipseCommand.register(event.getDispatcher());
-        NPCDialogueCommand.register(event.getDispatcher()); // Etapa 3 - clique em opção de diálogo de NPC
     }
 }

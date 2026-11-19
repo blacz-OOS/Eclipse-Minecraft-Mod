@@ -9,6 +9,8 @@ import com.soldierskull.eclipse.player.stats.AffinityType;
 import com.soldierskull.eclipse.player.stats.AttributeType;
 import com.soldierskull.eclipse.player.stats.PlayerStats;
 import com.soldierskull.eclipse.player.stats.ReputationFaction;
+import com.soldierskull.eclipse.quests.Quest;
+import com.soldierskull.eclipse.quests.QuestRegistry;
 import net.minecraft.network.PacketBuffer;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.network.NetworkEvent;
@@ -39,6 +41,9 @@ public class PacketSyncStats {
     private final String[] unlockedSkills;
     private final String[] cooldownSkillIds;
     private final long[] cooldownEndMillis;
+    /** Missões em andamento e o progresso gravado de cada objetivo (itens do inventário o cliente conta sozinho). */
+    private final String[] activeQuestIds;
+    private final int[][] activeQuestProgress;
 
     public PacketSyncStats(PlayerStats stats) {
         this.level = stats.getLevel();
@@ -89,6 +94,18 @@ public class PacketSyncStats {
         for (int i = 0; i < this.cooldownSkillIds.length; i++) {
             this.cooldownEndMillis[i] = cooldowns.get(this.cooldownSkillIds[i]);
         }
+
+        Set<String> active = stats.getActiveQuests();
+        this.activeQuestIds = active.toArray(new String[0]);
+        this.activeQuestProgress = new int[this.activeQuestIds.length][];
+        for (int i = 0; i < this.activeQuestIds.length; i++) {
+            Quest quest = QuestRegistry.get(this.activeQuestIds[i]);
+            int objectives = quest == null ? 0 : quest.getObjectives().size();
+            this.activeQuestProgress[i] = new int[objectives];
+            for (int j = 0; j < objectives; j++) {
+                this.activeQuestProgress[i][j] = stats.getQuestObjectiveProgress(this.activeQuestIds[i], j);
+            }
+        }
     }
 
     private PacketSyncStats(int level, int currentXp, int maxXp, int points, int[] attributes,
@@ -96,7 +113,8 @@ public class PacketSyncStats {
                             int[] affinities, int[] reputations, int race, int racialLevel, int racialXp, int racialMaxXp,
                             int faction, int factionLevel, int factionXp, int factionMaxXp,
                             int skillPoints, int factionSkillPoints, String[] unlockedSkills,
-                            String[] cooldownSkillIds, long[] cooldownEndMillis) {
+                            String[] cooldownSkillIds, long[] cooldownEndMillis,
+                            String[] activeQuestIds, int[][] activeQuestProgress) {
         this.level = level;
         this.currentXp = currentXp;
         this.maxXp = maxXp;
@@ -121,6 +139,8 @@ public class PacketSyncStats {
         this.unlockedSkills = unlockedSkills;
         this.cooldownSkillIds = cooldownSkillIds;
         this.cooldownEndMillis = cooldownEndMillis;
+        this.activeQuestIds = activeQuestIds;
+        this.activeQuestProgress = activeQuestProgress;
     }
 
     public static void encode(PacketSyncStats msg, PacketBuffer buf) {
@@ -166,6 +186,15 @@ public class PacketSyncStats {
         for (int i = 0; i < msg.cooldownSkillIds.length; i++) {
             buf.writeUtf(msg.cooldownSkillIds[i]);
             buf.writeLong(msg.cooldownEndMillis[i]);
+        }
+
+        buf.writeVarInt(msg.activeQuestIds.length);
+        for (int i = 0; i < msg.activeQuestIds.length; i++) {
+            buf.writeUtf(msg.activeQuestIds[i]);
+            buf.writeVarInt(msg.activeQuestProgress[i].length);
+            for (int value : msg.activeQuestProgress[i]) {
+                buf.writeVarInt(value);
+            }
         }
     }
 
@@ -221,11 +250,24 @@ public class PacketSyncStats {
             cooldownEndMillis[i] = buf.readLong();
         }
 
+        int questCount = buf.readVarInt();
+        String[] activeQuestIds = new String[questCount];
+        int[][] activeQuestProgress = new int[questCount][];
+        for (int i = 0; i < questCount; i++) {
+            activeQuestIds[i] = buf.readUtf(256);
+            int length = buf.readVarInt();
+            activeQuestProgress[i] = new int[length];
+            for (int j = 0; j < length; j++) {
+                activeQuestProgress[i][j] = buf.readVarInt();
+            }
+        }
+
         return new PacketSyncStats(level, currentXp, maxXp, points, attributes,
                 commonEnergy, commonEnergyMax, corruption, corruptionMax, affinities, reputations,
                 race, racialLevel, racialXp, racialMaxXp,
                 faction, factionLevel, factionXp, factionMaxXp,
-                skillPoints, factionSkillPoints, unlockedSkills, cooldownSkillIds, cooldownEndMillis);
+                skillPoints, factionSkillPoints, unlockedSkills, cooldownSkillIds, cooldownEndMillis,
+                activeQuestIds, activeQuestProgress);
     }
 
     public static void handle(PacketSyncStats msg, Supplier<NetworkEvent.Context> ctx) {
@@ -236,7 +278,8 @@ public class PacketSyncStats {
                         msg.affinities, msg.reputations, msg.race, msg.racialLevel, msg.racialXp, msg.racialMaxXp,
                         msg.faction, msg.factionLevel, msg.factionXp, msg.factionMaxXp,
                         msg.skillPoints, msg.factionSkillPoints, msg.unlockedSkills,
-                        msg.cooldownSkillIds, msg.cooldownEndMillis)));
+                        msg.cooldownSkillIds, msg.cooldownEndMillis,
+                        msg.activeQuestIds, msg.activeQuestProgress)));
         ctx.get().setPacketHandled(true);
     }
 }

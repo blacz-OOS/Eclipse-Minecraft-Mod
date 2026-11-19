@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.soldierskull.eclipse.entity.npc.dialogue.DialogueOption;
 import com.soldierskull.eclipse.entity.npc.dialogue.NPCDialogue;
+import com.soldierskull.eclipse.entity.npc.dialogue.NpcScreens;
 import com.soldierskull.eclipse.player.stats.AffinityType;
 import com.soldierskull.eclipse.player.stats.PlayerStats;
 import com.soldierskull.eclipse.player.stats.PlayerStatsProvider;
@@ -19,8 +20,8 @@ import net.minecraft.util.text.TranslationTextComponent;
 /**
  * Dialogo do Duque Vampiro. Exige Afinidade Vampirica >= {@link #MIN_AFFINITY};
  * abaixo disso o menu so tem uma resposta de recusa (o NPCInteractionHandler
- * ja barra antes, mas o menu e reconstruido a cada clique do comando
- * /eclipsenpc, entao a checagem tambem vive aqui).
+ * ja barra antes, mas o menu e reconstruido a cada acao na tela de conversa,
+ * entao a checagem tambem vive aqui).
  */
 public final class VampireDukeDialogue {
 
@@ -35,7 +36,7 @@ public final class VampireDukeDialogue {
     }
 
     public static void register() {
-        NPCDialogue.register(NPC_ID, "Duque da Noite Eterna", VampireDukeDialogue::buildMenu);
+        NPCDialogue.register(NPC_ID, VampireDukeDialogue::buildMenu);
     }
 
     /** Afinidade vampirica atual do jogador (0 se nao houver capability). */
@@ -53,35 +54,30 @@ public final class VampireDukeDialogue {
 
         if (stats.getAffinity(AffinityType.VAMPIRIC) < MIN_AFFINITY) {
             options.add(new DialogueOption(
-                    new TranslationTextComponent("dialogue.eclipse.vampire_duke.refuse_option").getString(),
-                    (p, s) -> p.displayClientMessage(new TranslationTextComponent("dialogue.eclipse.vampire_duke.refuse", MIN_AFFINITY), false)));
+                    new TranslationTextComponent("dialogue.eclipse.vampire_duke.refuse_option"),
+                    (p, s) -> NpcScreens.say(p, new TranslationTextComponent("dialogue.eclipse.vampire_duke.refuse", MIN_AFFINITY))));
             return options;
         }
 
         options.add(new DialogueOption(
-                new TranslationTextComponent("dialogue.eclipse.vampire_duke.who_option").getString(),
-                (p, s) -> p.displayClientMessage(new TranslationTextComponent("dialogue.eclipse.vampire_duke.who_response"), false)));
-
-        options.add(com.soldierskull.eclipse.entity.npc.dialogue.RaceQuestMenu.build(
-                player, stats, com.soldierskull.eclipse.player.race.RaceType.VAMPIRE, "dialogue.eclipse.vampire_duke"));
+                new TranslationTextComponent("dialogue.eclipse.vampire_duke.who_option"),
+                (p, s) -> NpcScreens.say(p, new TranslationTextComponent("dialogue.eclipse.vampire_duke.who_response"))));
 
         options.add(new DialogueOption(
-                new TranslationTextComponent("dialogue.eclipse.vampire_duke.affinity_option").getString(),
-                (p, s) -> p.displayClientMessage(
-                        new TranslationTextComponent("dialogue.eclipse.vampire_duke.affinity_response", s.getAffinity(AffinityType.VAMPIRIC)), false)));
+                new TranslationTextComponent("dialogue.eclipse.vampire_duke.affinity_option"),
+                (p, s) -> NpcScreens.say(p, new TranslationTextComponent("dialogue.eclipse.vampire_duke.affinity_response", s.getAffinity(AffinityType.VAMPIRIC)))));
 
         options.add(new DialogueOption(
-                new TranslationTextComponent("dialogue.eclipse.vampire_duke.reputation_option").getString(),
-                (p, s) -> p.displayClientMessage(
-                        new TranslationTextComponent("dialogue.eclipse.vampire_duke.reputation_response", s.getReputation(ReputationFaction.VAMPIRES)), false)));
+                new TranslationTextComponent("dialogue.eclipse.vampire_duke.reputation_option"),
+                (p, s) -> NpcScreens.say(p, new TranslationTextComponent("dialogue.eclipse.vampire_duke.reputation_response", s.getReputation(ReputationFaction.VAMPIRES)))));
 
         options.add(new DialogueOption(
-                new TranslationTextComponent("dialogue.eclipse.vampire_duke.rivals_option").getString(),
-                (p, s) -> p.displayClientMessage(new TranslationTextComponent("dialogue.eclipse.vampire_duke.rivals_response"), false)));
+                new TranslationTextComponent("dialogue.eclipse.vampire_duke.rivals_option"),
+                (p, s) -> NpcScreens.say(p, new TranslationTextComponent("dialogue.eclipse.vampire_duke.rivals_response"))));
 
         if (stats.getAffinity(AffinityType.VAMPIRIC) >= GIFT_AFFINITY) {
             options.add(new DialogueOption(
-                    new TranslationTextComponent("dialogue.eclipse.vampire_duke.gift_option").getString(),
+                    new TranslationTextComponent("dialogue.eclipse.vampire_duke.gift_option"),
                     VampireDukeDialogue::giveGift));
         }
         return options;
@@ -91,13 +87,13 @@ public final class VampireDukeDialogue {
         long now = player.level.getGameTime();
         long last = player.getPersistentData().contains(GIFT_KEY) ? player.getPersistentData().getLong(GIFT_KEY) : -GIFT_COOLDOWN_TICKS;
         if (now - last < GIFT_COOLDOWN_TICKS) {
-            player.displayClientMessage(new TranslationTextComponent("dialogue.eclipse.vampire_duke.gift_wait"), false);
+            NpcScreens.say(player, new TranslationTextComponent("dialogue.eclipse.vampire_duke.gift_wait"));
             return;
         }
         player.getPersistentData().putLong(GIFT_KEY, now);
         player.addEffect(new EffectInstance(Effects.NIGHT_VISION, 6000, 0));
         player.addEffect(new EffectInstance(Effects.MOVEMENT_SPEED, 2400, 0));
         player.addEffect(new EffectInstance(Effects.REGENERATION, 400, 0));
-        player.displayClientMessage(new TranslationTextComponent("dialogue.eclipse.vampire_duke.gift_response"), false);
+        NpcScreens.say(player, new TranslationTextComponent("dialogue.eclipse.vampire_duke.gift_response"));
     }
 }

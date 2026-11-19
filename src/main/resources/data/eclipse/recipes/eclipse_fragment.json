@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     { "item": "eclipse:abyss_core" },
-    { "item": "eclipse:pure_silver" }
+    { "item": "eclipse:pure_silver_ingot" }
   ],
   "result": { "item": "eclipse:eclipse_fragment", "count": 2 }
 }

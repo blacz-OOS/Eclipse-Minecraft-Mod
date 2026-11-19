@@ -55,5 +55,18 @@ public class PacketHandler {
         INSTANCE.registerMessage(id++, PacketSyncRaceVisual.class,
                 PacketSyncRaceVisual::encode, PacketSyncRaceVisual::decode, PacketSyncRaceVisual::handle,
                 java.util.Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        // Abre o Livro de Missões (em andamento / concluídas) no cliente.
+        INSTANCE.registerMessage(id++, PacketOpenQuestBook.class,
+                PacketOpenQuestBook::encode, PacketOpenQuestBook::decode, PacketOpenQuestBook::handle,
+                java.util.Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        // Tela de conversa com NPCs: abrir/atualizar (S2C) e ação do jogador (C2S).
+        INSTANCE.registerMessage(id++, PacketOpenNpcScreen.class,
+                PacketOpenNpcScreen::encode, PacketOpenNpcScreen::decode, PacketOpenNpcScreen::handle,
+                java.util.Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        INSTANCE.registerMessage(id++, PacketNpcAction.class,
+                PacketNpcAction::encode, PacketNpcAction::decode, PacketNpcAction::handle,
+                java.util.Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
 }

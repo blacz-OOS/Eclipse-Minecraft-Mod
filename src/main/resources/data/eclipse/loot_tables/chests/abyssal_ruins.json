@@ -111,7 +111,7 @@
         {
           "type": "minecraft:item",
           "weight": 2,
-          "name": "eclipse:silver"
+          "name": "eclipse:silver_ingot"
         }
       ]
     },

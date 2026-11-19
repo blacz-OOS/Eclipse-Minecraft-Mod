@@ -105,7 +105,7 @@ public final class ModOres {
     static {
         //                         nome         pick  dureza resist luz  gema
         // Prata: bloco e item do minerio agora registrados aqui; raw_silver/silver ficam em ModItems.
-        SILVER    = define("silver",    2, 2.5F, 2.5F, 0, ModItems.RAW_SILVER, ModItems.SILVER);
+        SILVER    = define("silver",    2, 2.5F, 2.5F, 0, ModItems.RAW_SILVER, ModItems.SILVER_INGOT);
         TENEBRIUM = define("tenebrium", 3, 5.0F, 6.0F, 0, false);
         CINDERITE = define("cinderite", 2, 3.5F, 3.5F, 6, false);
         AETHERITE = define("aetherite", 3, 4.5F, 6.0F, 8, false);

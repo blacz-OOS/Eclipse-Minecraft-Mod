@@ -6,6 +6,6 @@ import net.minecraft.item.SwordItem;
 public class SilverSwordItem extends SwordItem implements SilverWeapon {
 
     public SilverSwordItem(Item.Properties properties) {
-        super(EclipseItemTiers.SILVER, 3, -2.4F, properties);
+        super(EclipseItemTiers.SILVER_INGOT, 3, -2.4F, properties);
     }
 }

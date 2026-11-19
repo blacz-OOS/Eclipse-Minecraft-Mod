@@ -322,7 +322,7 @@ public final class SkillTree {
                 "skill.eclipse.lobisomem_olfato_predatorio.description",
                 RaceType.WEREWOLF,
                 SkillType.PASSIVE,
-                2,
+                1,
                 1,
                 null,
                 0,

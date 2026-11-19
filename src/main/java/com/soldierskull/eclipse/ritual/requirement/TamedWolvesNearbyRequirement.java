@@ -29,6 +29,10 @@ public class TamedWolvesNearbyRequirement implements RitualRequirement {
         this.requiredCount = requiredCount;
     }
 
+    public int getRequiredCount() {
+        return this.requiredCount;
+    }
+
     @Override
     public boolean test(RitualContext context) {
         return findTamedWolves(context).size() >= this.requiredCount;

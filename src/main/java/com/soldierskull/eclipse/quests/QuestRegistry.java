@@ -55,7 +55,7 @@ public final class QuestRegistry {
                 "quest.eclipse.cacadores_entrega_prata.title",
                 "quest.eclipse.cacadores_entrega_prata.desc",
                 null, FactionType.HUNTERS,
-                objectives(new QuestObjective(QuestObjectiveType.COLLECT_ITEM, "eclipse:pure_silver", 4, "quest.eclipse.cacadores_entrega_prata.obj.0")),
+                objectives(new QuestObjective(QuestObjectiveType.COLLECT_ITEM, "eclipse:pure_silver_ingot", 4, "quest.eclipse.cacadores_entrega_prata.obj.0")),
                 QuestReward.builder()
                         .factionXp(15)
                         .factionSkillPoints(1)
@@ -117,7 +117,7 @@ public final class QuestRegistry {
                 QuestReward.builder()
                         .factionXp(15)
                         .reputation(ReputationFaction.HUNTERS, 8)
-                        .item("eclipse:pure_silver", 1)
+                        .item("eclipse:pure_silver_ingot", 1)
                         .build(),
                 prereqs("cacadores_entrega_prata"),
                 true
@@ -192,7 +192,7 @@ public final class QuestRegistry {
                 QuestReward.builder()
                         .factionXp(25)
                         .reputation(ReputationFaction.HUNTERS, 14)
-                        .item("eclipse:pure_silver", 2)
+                        .item("eclipse:pure_silver_ingot", 2)
                         .build(),
                 prereqs("cacadores_cinzas_que_ouvem"),
                 false
@@ -383,7 +383,8 @@ public final class QuestRegistry {
                 objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "minecraft:zombie", 10, "quest.eclipse.vampiro_rastro_de_sangue.obj.0"),
                         new QuestObjective(QuestObjectiveType.KILL_MOB, "minecraft:skeleton", 6, "quest.eclipse.vampiro_rastro_de_sangue.obj.1")),
                 QuestReward.builder()
-                        .racialXp(30)
+                        .affinity(AffinityType.VAMPIRIC, 3)
+                        .racialXp(35)
                         .reputation(ReputationFaction.VAMPIRES, 3)
                         .build(),
                 prereqs("vampiro_asas_da_noite"),
@@ -446,6 +447,7 @@ public final class QuestRegistry {
                 RaceType.VAMPIRE, null,
                 objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:hunter_npc", 3, "quest.eclipse.vampiro_assalto_aos_cacadores.obj.0")),
                 QuestReward.builder()
+                        .affinity(AffinityType.VAMPIRIC, 3)
                         .racialXp(90)
                         .skillPoints(1)
                         .reputation(ReputationFaction.VAMPIRES, 8)
@@ -480,6 +482,7 @@ public final class QuestRegistry {
                         new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:void_observer", 3, "quest.eclipse.vampiro_descida_ao_abismo.obj.1"),
                         new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:ember_imp", 4, "quest.eclipse.vampiro_descida_ao_abismo.obj.2")),
                 QuestReward.builder()
+                        .affinity(AffinityType.VAMPIRIC, 2)
                         .racialXp(140)
                         .skillPoints(1)
                         .item("eclipse:abyss_shard", 2)
@@ -764,6 +767,7 @@ public final class QuestRegistry {
                 QuestReward.builder()
                         .racialXp(100)
                         .item("eclipse:vampire_heart", 1)
+                        .item("eclipse:vampire_fang", 1)
                         .reputation(ReputationFaction.VAMPIRES, 5)
                         .build(),
                 prereqs("vampiro_guerra_de_sangue"),
@@ -825,7 +829,8 @@ public final class QuestRegistry {
                 objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:brasilian_werewolf", 1, "quest.eclipse.lobisomem_ordem_da_matilha.obj.0")),
                 QuestReward.builder()
                         .racialXp(100)
-                        .item("eclipse:werewolf_fur", 2)
+                        .item("eclipse:werewolf_liver", 1)
+                        .item("eclipse:werewolf_fur", 1)
                         .reputation(ReputationFaction.WEREWOLFS, 5)
                         .build(),
                 prereqs("lobisomem_desafio_do_alfa"),
@@ -840,6 +845,7 @@ public final class QuestRegistry {
                 objectives(new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:vampire_blood_offering", 2, "quest.eclipse.vampiro_oferenda_noturna.obj.0")),
                 QuestReward.builder()
                         .racialXp(12)
+                        .item("eclipse:blood_chalk", 2)
                         .reputation(ReputationFaction.VAMPIRES, 1)
                         .build(),
                 prereqs("vampiro_primeiro_banquete"),
@@ -854,6 +860,7 @@ public final class QuestRegistry {
                 objectives(new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:werewolf_moon_offering", 2, "quest.eclipse.lobisomem_uivo_a_lua.obj.0")),
                 QuestReward.builder()
                         .racialXp(12)
+                        .item("eclipse:ritual_chalk", 2)
                         .reputation(ReputationFaction.WEREWOLFS, 1)
                         .build(),
                 prereqs("lobisomem_instinto_selvagem"),
@@ -1165,6 +1172,110 @@ public final class QuestRegistry {
                 prereqs("cultistas_pacto_de_sangue"),
                 true
         ));
+
+        // =====================================================================
+        // MARCOS DE AFINIDADE (25 / 60 / 75) - um trio por raça, espelhado (mesmos objetivos em
+        // número, mesmas recompensas). A de 25 também abre para humanos com Afinidade 25+ e é uma
+        // fonte limitada de afinidade (+4, única); as de 60 e 75 são só para quem já é da raça.
+        // =====================================================================
+
+        register(new Quest(
+                "vampiro_investigacao_de_linhagem",
+                "quest.eclipse.vampiro_investigacao_de_linhagem.title",
+                "quest.eclipse.vampiro_investigacao_de_linhagem.desc",
+                RaceType.VAMPIRE, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:vampire", 3, "quest.eclipse.vampiro_investigacao_de_linhagem.obj.0"),
+                        new QuestObjective(QuestObjectiveType.COLLECT_ITEM, "eclipse:sanguine_gland", 2, "quest.eclipse.vampiro_investigacao_de_linhagem.obj.1")),
+                QuestReward.builder()
+                        .racialXp(60)
+                        .affinity(AffinityType.VAMPIRIC, 4)
+                        .reputation(ReputationFaction.VAMPIRES, 2)
+                        .build(),
+                prereqs(),
+                false
+        ).requireAffinity(AffinityType.VAMPIRIC, 25).humanAccess(AffinityType.VAMPIRIC, 25));
+
+        register(new Quest(
+                "lobisomem_cacada_sobrenatural",
+                "quest.eclipse.lobisomem_cacada_sobrenatural.title",
+                "quest.eclipse.lobisomem_cacada_sobrenatural.desc",
+                RaceType.WEREWOLF, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:hispo_werewolf", 2, "quest.eclipse.lobisomem_cacada_sobrenatural.obj.0"),
+                        new QuestObjective(QuestObjectiveType.COLLECT_ITEM, "eclipse:werewolf_fur", 2, "quest.eclipse.lobisomem_cacada_sobrenatural.obj.1")),
+                QuestReward.builder()
+                        .racialXp(60)
+                        .affinity(AffinityType.LUPINE, 4)
+                        .reputation(ReputationFaction.WEREWOLFS, 2)
+                        .build(),
+                prereqs(),
+                false
+        ).requireAffinity(AffinityType.LUPINE, 25).humanAccess(AffinityType.LUPINE, 25));
+
+        register(new Quest(
+                "vampiro_sangue_antigo",
+                "quest.eclipse.vampiro_sangue_antigo.title",
+                "quest.eclipse.vampiro_sangue_antigo.desc",
+                RaceType.VAMPIRE, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:vampire", 8, "quest.eclipse.vampiro_sangue_antigo.obj.0"),
+                        new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:vampire_blood_communion", 2, "quest.eclipse.vampiro_sangue_antigo.obj.1")),
+                QuestReward.builder()
+                        .racialXp(300)
+                        .skillPoints(1)
+                        .reputation(ReputationFaction.VAMPIRES, 6)
+                        .build(),
+                prereqs(),
+                false
+        ).requireAffinity(AffinityType.VAMPIRIC, 60));
+
+        register(new Quest(
+                "lobisomem_chamado_ancestral",
+                "quest.eclipse.lobisomem_chamado_ancestral.title",
+                "quest.eclipse.lobisomem_chamado_ancestral.desc",
+                RaceType.WEREWOLF, null,
+                objectives(new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:hispo_werewolf", 4, "quest.eclipse.lobisomem_chamado_ancestral.obj.0"),
+                        new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:werewolf_pack_howl", 2, "quest.eclipse.lobisomem_chamado_ancestral.obj.1")),
+                QuestReward.builder()
+                        .racialXp(300)
+                        .skillPoints(1)
+                        .reputation(ReputationFaction.WEREWOLFS, 6)
+                        .build(),
+                prereqs(),
+                false
+        ).requireAffinity(AffinityType.LUPINE, 60));
+
+        register(new Quest(
+                "vampiro_dominio_de_sangue",
+                "quest.eclipse.vampiro_dominio_de_sangue.title",
+                "quest.eclipse.vampiro_dominio_de_sangue.desc",
+                RaceType.VAMPIRE, null,
+                objectives(new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:vampire_ancestral_feast", 2, "quest.eclipse.vampiro_dominio_de_sangue.obj.0"),
+                        new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:vampire", 10, "quest.eclipse.vampiro_dominio_de_sangue.obj.1")),
+                QuestReward.builder()
+                        .racialXp(400)
+                        .skillPoints(2)
+                        .item("eclipse:tenebrium_ingot", 2)
+                        .reputation(ReputationFaction.VAMPIRES, 8)
+                        .build(),
+                prereqs("vampiro_sangue_antigo"),
+                false
+        ).requireAffinity(AffinityType.VAMPIRIC, 75));
+
+        register(new Quest(
+                "lobisomem_dominio_da_matilha",
+                "quest.eclipse.lobisomem_dominio_da_matilha.title",
+                "quest.eclipse.lobisomem_dominio_da_matilha.desc",
+                RaceType.WEREWOLF, null,
+                objectives(new QuestObjective(QuestObjectiveType.COMPLETE_RITUAL, "eclipse:werewolf_full_moon_hunt", 2, "quest.eclipse.lobisomem_dominio_da_matilha.obj.0"),
+                        new QuestObjective(QuestObjectiveType.KILL_MOB, "eclipse:hispo_werewolf", 6, "quest.eclipse.lobisomem_dominio_da_matilha.obj.1")),
+                QuestReward.builder()
+                        .racialXp(400)
+                        .skillPoints(2)
+                        .item("eclipse:tenebrium_ingot", 2)
+                        .reputation(ReputationFaction.WEREWOLFS, 8)
+                        .build(),
+                prereqs("lobisomem_chamado_ancestral"),
+                false
+        ).requireAffinity(AffinityType.LUPINE, 75));
     }
 
     private static List<QuestObjective> objectives(QuestObjective... objectives) {

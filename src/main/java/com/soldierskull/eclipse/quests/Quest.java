@@ -29,6 +29,9 @@ public class Quest {
     /** Se != null, um HUMANO com esta Afinidade >= humanAccessMinAffinity tambem pode fazer a quest (mesmo exigindo raça). */
     private AffinityType humanAccessAffinity = null;
     private int humanAccessMinAffinity = 0;
+    /** Se != null, exige Afinidade minima (marcos de afinidade) de QUALQUER jogador que tente aceitar a quest. */
+    private AffinityType affinityRequirement = null;
+    private int minAffinity = 0;
 
     public Quest(String id, String displayNameKey, String descriptionKey, RaceType raceRequirement,
                  FactionType factionRequirement, List<QuestObjective> objectives, QuestReward reward,
@@ -71,7 +74,17 @@ public class Quest {
                 return false;
             }
         }
+        if (this.affinityRequirement != null && stats.getAffinity(this.affinityRequirement) < this.minAffinity) {
+            return false;
+        }
         return true;
+    }
+
+    /** Exige Afinidade minima para aceitar a quest (marco de afinidade). Retorna this (encadeavel). */
+    public Quest requireAffinity(AffinityType type, int minimum) {
+        this.affinityRequirement = type;
+        this.minAffinity = minimum;
+        return this;
     }
 
     /** Libera esta quest (de raça) para humanos não transformados com Afinidade suficiente. Retorna this (encadeável). */

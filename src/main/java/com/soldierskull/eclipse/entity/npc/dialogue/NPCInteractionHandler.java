@@ -1,8 +1,6 @@
 package com.soldierskull.eclipse.entity.npc.dialogue;
 
-import com.soldierskull.eclipse.entity.npc.cultist.CultistDialogue;
 import com.soldierskull.eclipse.entity.npc.cultist.CultistNPCEntity;
-import com.soldierskull.eclipse.entity.npc.hunter.HunterDialogue;
 import com.soldierskull.eclipse.entity.npc.hunter.HunterNPCEntity;
 import com.soldierskull.eclipse.entity.npc.vampire.VampireDukeDialogue;
 import com.soldierskull.eclipse.entity.npc.vampire.VampireDukeNPCEntity;
@@ -78,15 +76,15 @@ public final class NPCInteractionHandler {
         ServerPlayerEntity player = (ServerPlayerEntity) event.getPlayer();
 
         if (event.getTarget() instanceof HunterNPCEntity) {
-            NPCDialogue.open(player, HunterDialogue.NPC_ID);
+            NpcScreens.open(player, event.getTarget());
             event.setCanceled(true);
         } else if (event.getTarget() instanceof CultistNPCEntity) {
-            NPCDialogue.open(player, CultistDialogue.NPC_ID);
+            NpcScreens.open(player, event.getTarget());
             event.setCanceled(true);
         } else if (event.getTarget() instanceof VampireDukeNPCEntity) {
             // So conversa com Afinidade Vampirica >= 15; senao, apenas a recusa.
             if (VampireDukeDialogue.canTalk(player)) {
-                NPCDialogue.open(player, VampireDukeDialogue.NPC_ID);
+                NpcScreens.open(player, event.getTarget());
             } else {
                 player.displayClientMessage(new TranslationTextComponent(
                         "dialogue.eclipse.vampire_duke.refuse", VampireDukeDialogue.MIN_AFFINITY), false);
@@ -95,7 +93,7 @@ public final class NPCInteractionHandler {
         } else if (event.getTarget() instanceof WerewolfNPCEntity) {
             // So conversa com Afinidade Lupina >= 15; senao, apenas a recusa.
             if (WerewolfDialogue.canTalk(player)) {
-                NPCDialogue.open(player, WerewolfDialogue.NPC_ID);
+                NpcScreens.open(player, event.getTarget());
             } else {
                 player.displayClientMessage(new TranslationTextComponent(
                         "dialogue.eclipse.werewolf.refuse", WerewolfDialogue.MIN_AFFINITY), false);

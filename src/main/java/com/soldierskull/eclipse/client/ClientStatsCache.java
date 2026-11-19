@@ -3,6 +3,7 @@ package com.soldierskull.eclipse.client;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -38,6 +39,8 @@ public final class ClientStatsCache {
     public static Set<String> unlockedSkills = new HashSet<>();
     /** skillId -> epoch millis em que volta a ficar pronta (mesmo formato persistente do servidor). */
     public static Map<String, Long> skillCooldowns = new HashMap<>();
+    /** Missões em andamento: id -> progresso gravado de cada objetivo (coletar itens é contado no inventário pela tela). */
+    public static Map<String, int[]> activeQuests = new LinkedHashMap<>();
 
     private ClientStatsCache() {
     }
@@ -47,7 +50,8 @@ public final class ClientStatsCache {
                               int[] affinities, int[] reputations, int race, int racialLevel, int racialXp, int racialMaxXp,
                               int faction, int factionLevel, int factionXp, int factionMaxXp,
                               int skillPoints, int factionSkillPoints, String[] unlockedSkills,
-                              String[] cooldownSkillIds, long[] cooldownEndMillis) {
+                              String[] cooldownSkillIds, long[] cooldownEndMillis,
+                              String[] activeQuestIds, int[][] activeQuestProgress) {
         ClientStatsCache.level = level;
         ClientStatsCache.currentXp = currentXp;
         ClientStatsCache.maxXp = maxXp;
@@ -76,6 +80,12 @@ public final class ClientStatsCache {
             cooldowns.put(cooldownSkillIds[i], cooldownEndMillis[i]);
         }
         ClientStatsCache.skillCooldowns = cooldowns;
+
+        Map<String, int[]> quests = new LinkedHashMap<>();
+        for (int i = 0; i < activeQuestIds.length; i++) {
+            quests.put(activeQuestIds[i], activeQuestProgress[i]);
+        }
+        ClientStatsCache.activeQuests = quests;
     }
 
     public static int getAttribute(AttributeType type) {

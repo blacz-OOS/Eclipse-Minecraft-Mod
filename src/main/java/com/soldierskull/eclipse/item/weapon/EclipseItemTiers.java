@@ -13,7 +13,7 @@ import net.minecraft.item.crafting.Ingredient;
  */
 public enum EclipseItemTiers implements IItemTier {
 
-    SILVER(2, 300, 7.0F, 2.5F, 14, () -> Ingredient.of(com.soldierskull.eclipse.item.ModItems.PURE_SILVER.get()));
+    SILVER_INGOT(2, 300, 7.0F, 2.5F, 14, () -> Ingredient.of(com.soldierskull.eclipse.item.ModItems.PURE_SILVER_INGOT.get()));
 
     private final int level;
     private final int uses;

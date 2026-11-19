@@ -32,9 +32,7 @@ import net.minecraft.world.server.ServerWorld;
  *      TODO (nunca sair), ganha a conquista "O Corrompido" ao completar.
  *   2. Vampírica e Lupina são inversamente proporcionais (confirmado -
  *      subir uma sempre desce a outra), então as duas nunca ficam >=50%
- *      ao mesmo tempo. O código ainda escolhe a maior por segurança
- *      (defensivo), mas esse cenário de empate não deve acontecer na
- *      prática.
+ *      ao mesmo tempo - sem empate a resolver. Vence sempre a maior.
  *   3. Se o jogador estiver na facção Caçadores (que exige ser Humano)
  *      quando a transformação completa, ele é removido da facção
  *      automaticamente (confirmado - mantém como está).
@@ -54,6 +52,9 @@ public final class TransformationManager {
         }
 
         if (stats.isTransforming()) {
+            long currentDay = ((ServerWorld) player.level).getDayTime() / 24000L;
+            TransformationSymptoms.tick(player, stats.getTransformationTargetRace(),
+                    currentDay - stats.getTransformationStartDay());
             checkProgress(player, stats);
         } else {
             checkEligibilityAndStart(player, stats);
@@ -69,7 +70,9 @@ public final class TransformationManager {
             return;
         }
 
-        RaceType target = vampirica >= lupina ? RaceType.VAMPIRE : RaceType.WEREWOLF;
+        // As afinidades são inversas (subir uma desce a outra), então nunca empatam acima de 50.
+        RaceType target = vampirica > lupina ? RaceType.VAMPIRE : RaceType.WEREWOLF;
+        TransformationSymptoms.reset(player);
 
         long currentDay = ((ServerWorld) player.level).getDayTime() / 24000L;
         stats.startTransformation(target, currentDay);
@@ -97,6 +100,12 @@ public final class TransformationManager {
 
     private static void complete(ServerPlayerEntity player, PlayerStats stats) {
         RaceType target = stats.getTransformationTargetRace();
+        int vampirica = stats.getAffinity(AffinityType.VAMPIRIC);
+        int lupina = stats.getAffinity(AffinityType.LUPINE);
+        if (vampirica != lupina) {
+            // a raça resultante corresponde à afinidade dominante AGORA (ela pode ter virado durante os 5 dias)
+            target = vampirica > lupina ? RaceType.VAMPIRE : RaceType.WEREWOLF;
+        }
         boolean stayedWholeTime = !stats.didLeaveAbyssDuringTransformation();
 
         // Cacadores so aceita Humano (regra confirmada anteriormente) - se o
@@ -117,6 +126,12 @@ public final class TransformationManager {
 
         if (stayedWholeTime) {
             grantOCorrompido(player);
+        }
+
+        if (target == RaceType.WEREWOLF) {
+            // a primeira missão chega como memória do que a fera viveu na transformação
+            com.soldierskull.eclipse.player.race.WerewolfMemory.deliver(
+                    player, com.soldierskull.eclipse.player.race.WerewolfMemory.Trigger.BECAME);
         }
     }
 

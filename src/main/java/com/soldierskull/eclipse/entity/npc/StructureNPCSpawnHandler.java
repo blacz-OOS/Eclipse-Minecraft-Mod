@@ -23,7 +23,7 @@ import net.minecraftforge.fml.common.Mod;
  * Coloca os NPCs de Afinidade nas estruturas, no mesmo padrao do
  * {@code HunterCampSpawnHandler} (a peca .nbt nao spawna entidade sozinha):
  *   - Cemiterio ({@code cemetery})       -> Duque Vampiro
- *   - Cabana do Lobisomem ({@code werewolf_hut}) -> Lobisomem humanoide
+ *   - Cabana do Lobisomem ({@code werewolf_hut}) -> Lobisomem humanoide (APOSENTADO, ver ModNPCEntities.WEREWOLF_NPC_ENABLED)
  * Verifica a cada 5s se o jogador esta dentro da estrutura e, se ainda nao ha
  * o NPC la, cria um no centro. Rastreio "ja tem NPC" so em memoria.
  */
@@ -50,8 +50,18 @@ public final class StructureNPCSpawnHandler {
 
         ensureNpc(world, playerPos, ModStructures.CEMETERY.get(),
                 VampireDukeNPCEntity.class, ModNPCEntities.VAMPIRE_DUKE_NPC.get(), CEMETERIES_WITH_NPC);
-        ensureNpc(world, playerPos, ModStructures.WEREWOLF_HUT.get(),
-                WerewolfNPCEntity.class, ModNPCEntities.WEREWOLF_NPC.get(), HUTS_WITH_NPC);
+        if (ModNPCEntities.WEREWOLF_NPC_ENABLED) {
+            ensureNpc(world, playerPos, ModStructures.WEREWOLF_HUT.get(),
+                    WerewolfNPCEntity.class, ModNPCEntities.WEREWOLF_NPC.get(), HUTS_WITH_NPC);
+        }
+    }
+
+    /** NPC Lobisomem aposentado: impede que entre no mundo (inclusive os já salvos em mundos antigos). */
+    @SubscribeEvent
+    public static void onEntityJoin(net.minecraftforge.event.entity.EntityJoinWorldEvent event) {
+        if (!ModNPCEntities.WEREWOLF_NPC_ENABLED && event.getEntity() instanceof WerewolfNPCEntity) {
+            event.setCanceled(true);
+        }
     }
 
     private static <T extends MobEntity> void ensureNpc(ServerWorld world, BlockPos playerPos,

@@ -6,7 +6,7 @@
   ],
   "key": {
     "C": { "item": "eclipse:corrupted_leather" },
-    "P": { "item": "eclipse:pure_silver" }
+    "P": { "item": "eclipse:pure_silver_ingot" }
   },
   "result": {
     "item": "eclipse:cultist_mask",

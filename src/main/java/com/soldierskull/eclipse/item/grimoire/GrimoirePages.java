@@ -42,6 +42,7 @@ public class GrimoirePages {
         pages.add(new TranslationTextComponent("grimoire.eclipse.werewolf.2.1"));
         pages.add(new TranslationTextComponent("grimoire.eclipse.werewolf.2.2"));
         pages.add(new TranslationTextComponent("grimoire.eclipse.werewolf.3.1"));
+        pages.add(new TranslationTextComponent("grimoire.eclipse.werewolf.4.1"));
 
         // Seção III: Caçadores
         pages.add(new TranslationTextComponent("grimoire.eclipse.hunters.1.1"));
