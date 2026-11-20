@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "axis=x": { "model": "eclipse:block/abyssal_rift" },
+    "axis=z": { "model": "eclipse:block/abyssal_rift", "y": 90 }
+  }
+}

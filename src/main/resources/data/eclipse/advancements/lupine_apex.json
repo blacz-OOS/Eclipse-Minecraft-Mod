@@ -1,0 +1,23 @@
+{
+  "parent": "eclipse:root",
+  "display": {
+    "icon": {
+      "item": "eclipse:werewolf_liver"
+    },
+    "title": {
+      "translate": "advancements.eclipse.lupine_apex.title"
+    },
+    "description": {
+      "translate": "advancements.eclipse.lupine_apex.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "granted_by_code": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

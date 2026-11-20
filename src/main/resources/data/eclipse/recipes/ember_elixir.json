@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "type": "forge:nbt",
+      "item": "minecraft:potion",
+      "nbt": {
+        "Potion": "minecraft:water"
+      }
+    },
+    {
+      "item": "eclipse:cinderite_ingot"
+    },
+    {
+      "item": "eclipse:corrupted_bone"
+    }
+  ],
+  "result": {
+    "item": "eclipse:ember_elixir",
+    "count": 1
+  }
+}

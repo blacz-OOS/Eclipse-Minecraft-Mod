@@ -1,0 +1,58 @@
+{
+  "entity.ghost.ambient": {
+    "category": "hostile",
+    "sounds": []
+  },
+  "entity.ghost.hurt": {
+    "category": "hostile",
+    "sounds": []
+  },
+  "entity.ghost.death": {
+    "category": "hostile",
+    "sounds": []
+  },
+  "entity.hispo_werewolf.ambient": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.wolf.growl",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.hispo_werewolf.hurt": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.wolf.hurt",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.hispo_werewolf.death": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.wolf.death",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.hispo_werewolf.pounce": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.wolf.howl",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.7
+      }
+    ]
+  }
+}

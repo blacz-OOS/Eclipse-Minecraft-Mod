@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "FIF",
+    "I I"
+  ],
+  "key": {
+    "F": {
+      "item": "eclipse:werewolf_fang"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "item": "eclipse:werewolf_fang_knuckles",
+    "count": 1
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "eclipse:tenebrium_ore"
+  },
+  "result": "eclipse:tenebrium_ingot",
+  "experience": 0.9,
+  "cookingtime": 200
+}

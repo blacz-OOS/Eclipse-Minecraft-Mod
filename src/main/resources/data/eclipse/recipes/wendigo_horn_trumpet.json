@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "eclipse:wendigo_horn"
+    },
+    {
+      "item": "eclipse:silver_ingot"
+    },
+    {
+      "item": "eclipse:silver_ingot"
+    },
+    {
+      "item": "minecraft:leather"
+    }
+  ],
+  "result": {
+    "item": "eclipse:wendigo_horn_trumpet",
+    "count": 1
+  }
+}

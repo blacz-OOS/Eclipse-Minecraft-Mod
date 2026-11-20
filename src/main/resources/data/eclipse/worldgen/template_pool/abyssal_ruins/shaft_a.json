@@ -1,0 +1,15 @@
+{
+  "name": "eclipse:abyssal_ruins/shaft_a",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "eclipse:abyssal_ruins/shaft_segment_01",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

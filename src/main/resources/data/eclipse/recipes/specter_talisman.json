@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " T ",
+    "ICI",
+    " I "
+  ],
+  "key": {
+    "T": {
+      "item": "minecraft:string"
+    },
+    "I": {
+      "item": "eclipse:espectum_ingot"
+    },
+    "C": {
+      "item": "eclipse:ectoplasmic_dust"
+    }
+  },
+  "result": {
+    "item": "eclipse:specter_talisman",
+    "count": 1
+  }
+}

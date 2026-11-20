@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "eclipse:silver_ingot"
+    },
+    {
+      "item": "eclipse:holy_water"
+    }
+  ],
+  "result": {
+    "item": "eclipse:hunter_bestiary"
+  }
+}

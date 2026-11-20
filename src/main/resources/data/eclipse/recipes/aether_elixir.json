@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "type": "forge:nbt",
+      "item": "minecraft:potion",
+      "nbt": {
+        "Potion": "minecraft:water"
+      }
+    },
+    {
+      "item": "eclipse:spectral_shroud"
+    },
+    {
+      "item": "eclipse:aetherite_ingot"
+    }
+  ],
+  "result": {
+    "item": "eclipse:aether_elixir",
+    "count": 1
+  }
+}

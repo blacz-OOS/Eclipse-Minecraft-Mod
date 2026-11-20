@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " T ",
+    "ICI",
+    " I "
+  ],
+  "key": {
+    "T": {
+      "item": "minecraft:string"
+    },
+    "I": {
+      "item": "eclipse:ruby"
+    },
+    "C": {
+      "item": "eclipse:sanguine_gland"
+    }
+  },
+  "result": {
+    "item": "eclipse:blood_talisman",
+    "count": 1
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "type": "forge:nbt",
+      "item": "minecraft:potion",
+      "nbt": {
+        "Potion": "minecraft:water"
+      }
+    },
+    {
+      "item": "eclipse:tenebrium_ingot"
+    },
+    {
+      "item": "eclipse:abyss_dust"
+    }
+  ],
+  "result": {
+    "item": "eclipse:abyss_elixir",
+    "count": 1
+  }
+}

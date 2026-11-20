@@ -1,0 +1,23 @@
+{
+  "parent": "eclipse:root",
+  "display": {
+    "icon": {
+      "item": "eclipse:vampire_heart"
+    },
+    "title": {
+      "translate": "advancements.eclipse.vampiric_apex.title"
+    },
+    "description": {
+      "translate": "advancements.eclipse.vampiric_apex.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "granted_by_code": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

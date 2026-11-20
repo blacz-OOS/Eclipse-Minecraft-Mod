@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " T ",
+    "ICI",
+    " I "
+  ],
+  "key": {
+    "T": {
+      "item": "minecraft:string"
+    },
+    "I": {
+      "item": "eclipse:cinderite_ingot"
+    },
+    "C": {
+      "item": "minecraft:magma_cream"
+    }
+  },
+  "result": {
+    "item": "eclipse:ember_talisman",
+    "count": 1
+  }
+}

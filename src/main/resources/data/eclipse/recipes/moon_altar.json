@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "QIQ",
+    "IAI",
+    "QIQ"
+  ],
+  "key": {
+    "Q": {
+      "item": "minecraft:quartz_block"
+    },
+    "I": {
+      "item": "eclipse:silver_ingot"
+    },
+    "A": {
+      "item": "eclipse:altar"
+    }
+  },
+  "result": {
+    "item": "eclipse:moon_altar",
+    "count": 1
+  }
+}

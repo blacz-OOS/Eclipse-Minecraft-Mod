@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "item": "eclipse:aetherite_ore"
+  },
+  "result": "eclipse:aetherite_ingot",
+  "experience": 0.9,
+  "cookingtime": 100
+}

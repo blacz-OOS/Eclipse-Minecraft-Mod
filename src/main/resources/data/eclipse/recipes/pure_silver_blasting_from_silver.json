@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "item": "eclipse:silver_ingot"
+  },
+  "result": "eclipse:pure_silver_ingot",
+  "experience": 1.0,
+  "cookingtime": 100
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:arrow"
+    },
+    {
+      "item": "minecraft:arrow"
+    },
+    {
+      "item": "minecraft:arrow"
+    },
+    {
+      "item": "minecraft:arrow"
+    },
+    {
+      "item": "eclipse:silver_ingot"
+    },
+    {
+      "item": "eclipse:holy_water"
+    }
+  ],
+  "result": {
+    "item": "eclipse:hunter_special_arrow",
+    "count": 4
+  }
+}

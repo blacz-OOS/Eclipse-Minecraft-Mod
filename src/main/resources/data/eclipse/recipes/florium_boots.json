@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "X X",
+    "X X"
+  ],
+  "key": {
+    "X": {
+      "item": "eclipse:florium_ingot"
+    }
+  },
+  "result": {
+    "item": "eclipse:florium_boots",
+    "count": 1
+  }
+}
