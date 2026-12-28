@@ -65,10 +65,10 @@ public class AbyssalRuinsStructure extends Structure<NoFeatureConfig> {
         /** Raiz + 2-3 trechos de poco + sala de descida + ~8 pecas de corredor/salas. */
         private static final int DEPTH = 14;
 
-        /** Chao do Abismo aceito para a entrada: acima do mar de lava (y<=32), abaixo do teto. */
-        private static final int GROUND_MIN = 64;
-        private static final int GROUND_MAX = 100;
-        private static final int MIN_Y = 34;
+        /** Superficie do Abismo aceita para a entrada (ceu aberto, relevo de ~62 a ~150); salas vao ate perto do fundo. */
+        private static final int GROUND_MIN = 62;
+        private static final int GROUND_MAX = 150;
+        private static final int MIN_Y = 8;
 
         /** Altura do chao achada na primeira coluna; as demais colunas procuram perto dela. */
         private int abyssRef = Integer.MIN_VALUE;

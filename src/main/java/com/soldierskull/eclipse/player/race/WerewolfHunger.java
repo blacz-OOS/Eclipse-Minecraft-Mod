@@ -25,10 +25,11 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Fome do Lobisomem TRANSFORMADO (Transformação ou Forma Alfa):
+ * Fome do Lobisomem TRANSFORMADO (Glabro da noite, Transformação ou Forma Alfa):
  *  - a fome desce o dobro da velocidade normal do jogo;
- *  - só come carne crua (boi, porco, carneiro, frango, coelho), que sacia como a assada, sem o
- *    efeito de Fome da carne de frango crua; qualquer outra comida é recusada;
+ *  - só come carnes e peixes (crus ou assados; qualquer comida que o jogo marque como carne, mais
+ *    bacalhau, salmão, peixe-tropical e baiacu); o resto é recusado. A carne crua sacia como a
+ *    assada e não dá o efeito de Fome;
  *  - matar um ser vivo alimenta um pouco (2 pontos de fome, 1 se for uma criatura minúscula).
  * Fora da transformação nada disto vale.
  *
@@ -56,10 +57,30 @@ public final class WerewolfHunger {
         if (player.level.isClientSide) {
             return player instanceof AbstractClientPlayerEntity
                     && ClientRaceVisuals.get((AbstractClientPlayerEntity) player) != RaceVisual.NONE
-                    && ClientRaceVisuals.get((AbstractClientPlayerEntity) player) != RaceVisual.VAMPIRE;
+                    && ClientRaceVisuals.get((AbstractClientPlayerEntity) player) != RaceVisual.VAMPIRE
+                    && ClientRaceVisuals.get((AbstractClientPlayerEntity) player) != RaceVisual.GLABRO;
         }
         UUID id = player.getUUID();
         return WerewolfSkillEffects.isPartialTransformed(id) || WerewolfSkillEffects.isAlphaForm(id);
+    }
+
+    /** True se a dieta restrita (só carnes e peixes) vale agora: Glabro, Transformação ou Forma Alfa. */
+    public static boolean isMeatOnly(PlayerEntity player) {
+        if (player.level.isClientSide) {
+            return player instanceof AbstractClientPlayerEntity
+                    && ClientRaceVisuals.get((AbstractClientPlayerEntity) player) != RaceVisual.NONE
+                    && ClientRaceVisuals.get((AbstractClientPlayerEntity) player) != RaceVisual.VAMPIRE;
+        }
+        return isTransformed(player) || WerewolfSkillEffects.isGlabro(player.getUUID());
+    }
+
+    /** Carne (a que o jogo marca como carne: boi, porco, frango, carneiro, coelho, carne podre, fígado de lobisomem...) ou peixe. */
+    private static boolean isMeatOrFish(Item item) {
+        if (item.getFoodProperties() != null && item.getFoodProperties().isMeat()) {
+            return true;
+        }
+        return item == Items.COD || item == Items.SALMON || item == Items.TROPICAL_FISH || item == Items.PUFFERFISH
+                || item == Items.COOKED_COD || item == Items.COOKED_SALMON;
     }
 
     /** Carne crua permitida -> a versão assada de que ela herda a saciedade; null se não for carne crua. */
@@ -85,7 +106,8 @@ public final class WerewolfHunger {
         int food = player.getFoodData().getFoodLevel();
         float saturation = player.getFoodData().getSaturationLevel();
 
-        if (isTransformed(player) && player.isAlive()
+        // fome 2x vale também na forma Glabro (noite); só carne crua e "matar alimenta" ficam só nas formas maiores
+        if ((isTransformed(player) || WerewolfSkillEffects.isGlabro(player.getUUID())) && player.isAlive()
                 && (food < state.food || saturation < state.saturation - 0.001F)) {
             if (state.pending > 0) {
                 state.pending--;
@@ -108,7 +130,7 @@ public final class WerewolfHunger {
     public static void onEatStart(LivingEntityUseItemEvent.Start event) {
         Entity entity = event.getEntity();
         if (!(entity instanceof PlayerEntity) || !event.getItem().isEdible()
-                || cookedOf(event.getItem().getItem()) != null || !isTransformed((PlayerEntity) entity)) {
+                || isMeatOrFish(event.getItem().getItem()) || !isMeatOnly((PlayerEntity) entity)) {
             return;
         }
         event.setCanceled(true);
@@ -126,7 +148,7 @@ public final class WerewolfHunger {
         ServerPlayerEntity player = (ServerPlayerEntity) event.getEntity();
         Item raw = event.getItem().getItem();
         Item cooked = cookedOf(raw);
-        if (cooked == null || !isTransformed(player) || raw.getFoodProperties() == null || cooked.getFoodProperties() == null) {
+        if (cooked == null || !isMeatOnly(player) || raw.getFoodProperties() == null || cooked.getFoodProperties() == null) {
             return;
         }
         int extraFood = cooked.getFoodProperties().getNutrition() - raw.getFoodProperties().getNutrition();

@@ -1,0 +1,21 @@
+{
+  "inputs": [
+    {
+      "item": "eclipse:soul_blossom",
+      "count": 2
+    }
+  ],
+  "jars": 1,
+  "outputs": [
+    {
+      "item": "eclipse:ectoplasmic_dust",
+      "count": 2
+    },
+    {
+      "item": "minecraft:bone_meal",
+      "count": 1
+    }
+  ],
+  "power": 10,
+  "time": 220
+}

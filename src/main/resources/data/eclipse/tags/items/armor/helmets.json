@@ -1,0 +1,37 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:aetherite_helmet",
+      "required": false
+    },
+    {
+      "id": "eclipse:cinderite_helmet",
+      "required": false
+    },
+    {
+      "id": "eclipse:espectum_helmet",
+      "required": false
+    },
+    {
+      "id": "eclipse:florium_helmet",
+      "required": false
+    },
+    {
+      "id": "eclipse:lunar_helmet",
+      "required": false
+    },
+    {
+      "id": "eclipse:ruby_helmet",
+      "required": false
+    },
+    {
+      "id": "eclipse:tenebrium_helmet",
+      "required": false
+    },
+    {
+      "id": "eclipse:pure_silver_helmet",
+      "required": false
+    }
+  ]
+}

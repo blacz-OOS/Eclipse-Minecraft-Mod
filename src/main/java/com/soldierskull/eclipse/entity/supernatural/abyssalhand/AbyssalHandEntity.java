@@ -203,7 +203,7 @@ public class AbyssalHandEntity extends MonsterEntity implements ISupernaturalMob
         this.lockPos = player.position();
         this.holdPos = computeHoldPos(player);
         this.entityData.set(GRAB_TICKS_REMAINING, GRAB_DURATION_TICKS);
-        this.playSound(net.minecraft.util.SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, 1.0F, 0.6F);
+        this.playSound(com.soldierskull.eclipse.entity.supernatural.ModMobSounds.ABYSSAL_HAND_GRAB.get(), 1.0F, 1.0F);
         if (this.level instanceof net.minecraft.world.server.ServerWorld) {
             ((net.minecraft.world.server.ServerWorld) this.level).sendParticles(
                     net.minecraft.particles.ParticleTypes.SOUL,
@@ -322,5 +322,15 @@ public class AbyssalHandEntity extends MonsterEntity implements ISupernaturalMob
     @Override
     public SupernaturalRank getSupernaturalRank() {
         return SupernaturalRank.COMMON;
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getHurtSound(net.minecraft.util.DamageSource source) {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.ABYSSAL_HAND_HURT.get();
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getDeathSound() {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.ABYSSAL_HAND_DEATH.get();
     }
 }

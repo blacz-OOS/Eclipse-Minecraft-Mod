@@ -1,0 +1,21 @@
+{
+  "inputs": [
+    {
+      "item": "minecraft:prismarine_crystals",
+      "count": 2
+    }
+  ],
+  "jars": 2,
+  "outputs": [
+    {
+      "item": "eclipse:lunar_essence",
+      "count": 2
+    },
+    {
+      "item": "minecraft:prismarine_shard",
+      "count": 1
+    }
+  ],
+  "power": 15,
+  "time": 300
+}

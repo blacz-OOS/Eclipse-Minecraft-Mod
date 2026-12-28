@@ -9,9 +9,7 @@ import java.util.TreeMap;
 import javax.annotation.Nonnull;
 
 import com.mojang.blaze3d.matrix.MatrixStack;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.soldierskull.eclipse.client.ClientStatsCache;
-import com.soldierskull.eclipse.client.SkillHotkeys;
 import com.soldierskull.eclipse.network.PacketHandler;
 import com.soldierskull.eclipse.network.PacketRequestStats;
 import com.soldierskull.eclipse.network.PacketUnlockSkill;
@@ -24,9 +22,9 @@ import com.soldierskull.eclipse.skills.SkillType;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.button.Button;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.StringTextComponent;
-import org.lwjgl.glfw.GLFW;
 import net.minecraft.client.resources.I18n;
 
 import net.minecraft.util.text.ITextComponent;
@@ -56,13 +54,12 @@ public class SkillTreeScreen extends Screen {
     // =========================
 
     private static final int NODE_SIZE = 20;
-    private static final int HORIZONTAL_GAP = 44;
-    private static final int VERTICAL_GAP = 30;
-    private static final int VIEW_MARGIN = 8;
+    private static final int HORIZONTAL_GAP = 50;
+    private static final int VERTICAL_GAP = 35;
     private static final int SCROLL_SPEED = 20;
 
-    private static final int TAB_BUTTON_WIDTH = 64;
-    private static final int TAB_BUTTON_HEIGHT = 16;
+    private static final int TAB_BUTTON_WIDTH = 90;
+    private static final int TAB_BUTTON_HEIGHT = 20;
 
     // =========================
     // CORES
@@ -105,17 +102,25 @@ public class SkillTreeScreen extends Screen {
     private int lastMouseY;
 
     /** skillId -> numero da tecla de habilidade (1..5) que a dispara; recalculado a cada frame. */
-    private Map<String, Integer> hotkeyBindings = new HashMap<>();
 
+    // janela unificada (mesmo quadro da tela de Status)
     private final StatusFrame frame = new StatusFrame();
     private NpcTheme theme = StatusFrame.currentTheme();
     private boolean needsRebuild = false;
 
-    /** Área visível da árvore (dentro da janela). */
-    private int viewX;
-    private int viewY;
-    private int viewW;
-    private int viewH;
+    /** Área visível da árvore, em coordenadas da tela (dentro do painel de conteúdo da janela). */
+    private int viewLeft;
+    private int viewRight;
+    private int viewTop;
+    private int viewBottom;
+    private int treeCenterX;
+    private int panelX;
+    private int panelY;
+    private int panelW;
+    private int panelH;
+
+    private ThemedButton raceTabButton;
+    private ThemedButton factionTabButton;
 
     public SkillTreeScreen() {
         super(new StringTextComponent(I18n.get("gui.eclipse.skill_tree.title")));
@@ -130,35 +135,70 @@ public class SkillTreeScreen extends Screen {
         super.init();
 
         scrollOffset = 0;
+        this.theme = StatusFrame.currentTheme();
 
         PacketHandler.INSTANCE.sendToServer(new PacketRequestStats());
 
         this.frame.layout(this.width, this.height);
-        this.viewX = this.frame.left + StatusFrame.PAD;
-        this.viewY = this.frame.contentTop();
-        this.viewW = this.frame.w - 2 * StatusFrame.PAD;
-        this.viewH = this.frame.contentHeight();
+        final int pad = StatusFrame.PAD;
+        int rx = this.frame.left + pad;
+        int rw = this.frame.w - 2 * pad;
 
-        // seletor Status | Habilidades no cabeçalho
+        // seletor Status | Habilidades no cabeçalho (Habilidades marcada)
         for (ThemedButton button : this.frame.toggle(this.theme, true,
                 () -> Minecraft.getInstance().setScreen(new StatsScreen()), () -> { })) {
             this.addButton(button);
         }
 
-        // abas Raça | Facção
+        // abas: humanos só veem a de Facção; a de Raça aparece para Vampiros/Lobisomens
         int tabY = this.frame.bodyTop();
-        ThemedButton race = new ThemedButton(this.theme, this.viewX, tabY, TAB_BUTTON_WIDTH, TAB_BUTTON_HEIGHT,
-                new StringTextComponent(I18n.get("gui.eclipse.skill_tree.race")), button -> switchTab(Tab.RACE));
-        ThemedButton faction = new ThemedButton(this.theme, this.viewX + TAB_BUTTON_WIDTH + 2, tabY, TAB_BUTTON_WIDTH,
-                TAB_BUTTON_HEIGHT, new StringTextComponent(I18n.get("gui.eclipse.skill_tree.faction")),
-                button -> switchTab(Tab.FACTION));
-        race.selected = this.currentTab == Tab.RACE;
-        faction.selected = this.currentTab == Tab.FACTION;
-        this.addButton(race);
-        this.addButton(faction);
+        this.raceTabButton = null;
+        this.factionTabButton = null;
+        if (showRaceTab()) {
+            int half = (rw - 2) / 2;
+            this.raceTabButton = this.addButton(new ThemedButton(this.theme, rx, tabY, half, 16,
+                    new StringTextComponent(I18n.get("gui.eclipse.skill_tree.race")), b -> switchTab(Tab.RACE)));
+            this.factionTabButton = this.addButton(new ThemedButton(this.theme, rx + half + 2, tabY, rw - half - 2, 16,
+                    new StringTextComponent(I18n.get("gui.eclipse.skill_tree.faction")), b -> switchTab(Tab.FACTION)));
+        } else {
+            this.factionTabButton = this.addButton(new ThemedButton(this.theme, rx, tabY, rw, 16,
+                    new StringTextComponent(I18n.get("gui.eclipse.skill_tree.faction")), b -> switchTab(Tab.FACTION)));
+            this.currentTab = Tab.FACTION;
+        }
+
+        // painel de conteúdo e área da árvore (a linha de pontos fica no topo do painel)
+        this.panelX = rx;
+        this.panelY = this.frame.contentTop();
+        this.panelW = rw;
+        this.panelH = this.frame.contentHeight();
+        this.viewLeft = this.panelX + 1;
+        this.viewRight = this.panelX + this.panelW - 1;
+        this.viewTop = this.panelY + 16;
+        this.viewBottom = this.panelY + this.panelH - 4;
+        this.treeCenterX = this.panelX + this.panelW / 2;
+
+        if (currentTab == Tab.RACE && !showRaceTab()) {
+            currentTab = Tab.FACTION;
+        }
+        refreshTabButtons();
 
         recalculateLayout();
         clampScroll();
+    }
+
+    /** Humano não tem raça para evoluir: a aba de Raça só existe para as outras raças. */
+    private static boolean showRaceTab() {
+        return ClientStatsCache.getRace() != RaceType.HUMAN;
+    }
+
+    /** Marca a aba atual. */
+    private void refreshTabButtons() {
+        if (this.raceTabButton != null) {
+            this.raceTabButton.selected = currentTab == Tab.RACE;
+        }
+        if (this.factionTabButton != null) {
+            this.factionTabButton.selected = currentTab == Tab.FACTION;
+        }
     }
 
     // =========================================================
@@ -168,7 +208,10 @@ public class SkillTreeScreen extends Screen {
     private void switchTab(Tab tab) {
         this.currentTab = tab;
         this.scrollOffset = 0;
-        this.needsRebuild = true;
+        refreshTabButtons();
+
+        recalculateLayout();
+        clampScroll();
     }
 
     // =========================================================
@@ -186,19 +229,21 @@ public class SkillTreeScreen extends Screen {
                     .add(skill);
         }
 
-        int centerX = this.viewX + this.viewW / 2;
-        int currentY = this.viewY + VIEW_MARGIN;
+        int centerX = this.treeCenterX;
+        int currentY = viewTop + 4;
 
         for (Map.Entry<Integer, List<Skill>> entry : porNivel.entrySet()) {
 
             List<Skill> skillsDoNivel = entry.getValue();
 
-            // se a linha for larga demais para a janela, aperta o espaço entre os nós
-            int n = skillsDoNivel.size();
-            int gap = n > 1
-                    ? Math.min(HORIZONTAL_GAP, (this.viewW - 2 * VIEW_MARGIN - n * NODE_SIZE) / (n - 1))
-                    : HORIZONTAL_GAP;
-            int totalWidth = n * NODE_SIZE + Math.max(0, n - 1) * gap;
+            // o espaçamento encolhe se a fileira não couber na janela
+            int count = skillsDoNivel.size();
+            int gap = HORIZONTAL_GAP;
+            if (count > 1) {
+                int room = (this.viewRight - this.viewLeft) - 16 - count * NODE_SIZE;
+                gap = Math.max(4, Math.min(HORIZONTAL_GAP, room / (count - 1)));
+            }
+            int totalWidth = count * NODE_SIZE + Math.max(0, count - 1) * gap;
 
             int startX = centerX - totalWidth / 2;
 
@@ -251,10 +296,9 @@ public class SkillTreeScreen extends Screen {
     // ALTURA TOTAL DA ÁRVORE
     // =========================================================
 
-    /** Y (sem rolagem) do fim da árvore, já com a margem de baixo. */
-    private int getTreeBottom() {
+    private int getTreeHeight() {
 
-        int maxY = this.viewY;
+        int maxY = viewTop;
 
         for (int[] pos : nodePositions.values()) {
 
@@ -262,14 +306,24 @@ public class SkillTreeScreen extends Screen {
                 continue;
             }
 
-            maxY = Math.max(maxY, pos[1] + NODE_SIZE);
+            maxY = Math.max(
+                    maxY,
+                    pos[1] + NODE_SIZE
+            );
         }
 
-        return maxY + VIEW_MARGIN;
+        return maxY;
     }
 
     private int getMaxScroll() {
-        return Math.max(0, getTreeBottom() - (this.viewY + this.viewH));
+
+        int treeHeight = getTreeHeight();
+        int visibleBottom = viewBottom;
+
+        return Math.max(
+                0,
+                treeHeight - visibleBottom
+        );
     }
 
     private void clampScroll() {
@@ -285,15 +339,6 @@ public class SkillTreeScreen extends Screen {
         }
     }
 
-    private boolean inView(double mouseX, double mouseY) {
-        return mouseX >= this.viewX && mouseX < this.viewX + this.viewW
-                && mouseY >= this.viewY && mouseY < this.viewY + this.viewH;
-    }
-
-    private boolean nodeVisible(int drawY) {
-        return drawY + NODE_SIZE > this.viewY && drawY < this.viewY + this.viewH;
-    }
-
     // =========================================================
     // TICK
     // =========================================================
@@ -303,10 +348,13 @@ public class SkillTreeScreen extends Screen {
         super.tick();
 
         if (StatusFrame.currentTheme() != this.theme) {
-            this.theme = StatusFrame.currentTheme();
             this.needsRebuild = true;
         }
-
+        // os dados chegam do servidor depois de abrir a tela: mostra/esconde a aba de Raça conforme a raça
+        if (showRaceTab() != (this.raceTabButton != null)) {
+            this.needsRebuild = true;
+        }
+        refreshTabButtons();
         recalculateLayout();
         clampScroll();
     }
@@ -465,39 +513,30 @@ public class SkillTreeScreen extends Screen {
 
         this.renderBackground(matrixStack);
         this.frame.drawWindow(matrixStack, this.theme, this.font, this.title.getString());
+        this.theme.drawPanel(matrixStack, this.panelX, this.panelY, this.panelW, this.panelH);
 
         this.lastMouseX = mouseX;
         this.lastMouseY = mouseY;
-        this.hotkeyBindings = SkillHotkeys.currentBindings();
 
         int pontosDisponiveis = currentTab == Tab.RACE
                 ? ClientStatsCache.skillPoints
                 : ClientStatsCache.factionSkillPoints;
 
-        String points = I18n.get("gui.eclipse.skill_tree.available_points", pontosDisponiveis);
-        this.font.draw(matrixStack, points,
-                this.viewX + this.viewW - this.font.width(points),
-                this.frame.bodyTop() + 4,
-                0xFFFFD34D);
+        this.font.draw(
+                matrixStack,
+                I18n.get("gui.eclipse.skill_tree.available_points", pontosDisponiveis),
+                this.panelX + 6,
+                this.panelY + 5,
+                this.theme.accent
+        );
 
-        // área da árvore
-        this.theme.drawPanel(matrixStack, this.viewX, this.viewY, this.viewW, this.viewH);
-
-        boolean empty = !currentTreeSkills().iterator().hasNext();
-        if (empty) {
-            String key = currentTab == Tab.RACE ? "gui.eclipse.skill_tree.empty_race" : "gui.eclipse.skill_tree.empty_faction";
-            int y = this.viewY + 10;
-            for (net.minecraft.util.IReorderingProcessor line : this.font.split(new TranslationTextComponent(key), this.viewW - 20)) {
-                this.font.draw(matrixStack, line, this.viewX + 10, y, this.theme.dim);
-                y += 10;
-            }
-        }
-
-        // tudo da árvore é cortado pela área visível
-        double scale = this.minecraft.getWindow().getGuiScale();
-        RenderSystem.enableScissor((int) ((this.viewX + 1) * scale),
-                (int) (this.minecraft.getWindow().getHeight() - (this.viewY + this.viewH - 1) * scale),
-                (int) ((this.viewW - 2) * scale), (int) ((this.viewH - 2) * scale));
+        // a árvore é cortada pela caixa do painel (rola com a roda do mouse)
+        double gs = this.minecraft.getWindow().getGuiScale();
+        com.mojang.blaze3d.systems.RenderSystem.enableScissor(
+                (int) (this.viewLeft * gs),
+                (int) (this.minecraft.getWindow().getHeight() - this.viewBottom * gs),
+                (int) ((this.viewRight - this.viewLeft) * gs),
+                (int) ((this.viewBottom - this.viewTop) * gs));
 
         // =====================================================
         // LINHAS DE PRÉ-REQUISITO
@@ -522,6 +561,18 @@ public class SkillTreeScreen extends Screen {
                 }
 
                 int fromY = from[1] - scrollOffset;
+
+                boolean lineAbove =
+                        fromY + NODE_SIZE < viewTop
+                                && toY + NODE_SIZE < viewTop;
+
+                boolean lineBelow =
+                        fromY > viewBottom
+                                && toY > viewBottom;
+
+                if (lineAbove || lineBelow) {
+                    continue;
+                }
 
                 drawLine(
                         matrixStack,
@@ -548,7 +599,8 @@ public class SkillTreeScreen extends Screen {
 
             int drawY = pos[1] - scrollOffset;
 
-            if (!nodeVisible(drawY)) {
+            if (drawY + NODE_SIZE < viewTop
+                    || drawY > viewBottom) {
                 continue;
             }
 
@@ -577,32 +629,27 @@ public class SkillTreeScreen extends Screen {
                     pos[0],
                     drawY
             );
-
-            // Selo com o numero da tecla de habilidade (1..5) que dispara esta skill.
-            Integer boundSlot = hotkeyBindings.get(skill.getId());
-            if (boundSlot != null) {
-                fill(matrixStack,
-                        pos[0] + NODE_SIZE - 9,
-                        drawY + NODE_SIZE - 10,
-                        pos[0] + NODE_SIZE + 1,
-                        drawY + NODE_SIZE + 1,
-                        0xD0000000);
-                this.font.drawShadow(matrixStack, String.valueOf(boundSlot),
-                        pos[0] + NODE_SIZE - 6, drawY + NODE_SIZE - 9, 0xFFFFD700);
-            }
         }
 
-        RenderSystem.disableScissor();
+        com.mojang.blaze3d.systems.RenderSystem.disableScissor();
 
-        // barra de rolagem
-        int maxScroll = getMaxScroll();
-        if (maxScroll > 0) {
-            int trackX = this.viewX + this.viewW - 5;
-            int trackH = this.viewH - 8;
-            fill(matrixStack, trackX, this.viewY + 4, trackX + 2, this.viewY + 4 + trackH, this.theme.barBg);
-            int thumbH = Math.max(10, trackH * trackH / (trackH + maxScroll));
-            int thumbY = this.viewY + 4 + (trackH - thumbH) * scrollOffset / maxScroll;
-            fill(matrixStack, trackX, thumbY, trackX + 2, thumbY + thumbH, this.theme.accent);
+        // =====================================================
+        // ESTADO VAZIO (humano / sem facção): explica em vez de mostrar tela em branco
+        // =====================================================
+
+        if (nodePositions.isEmpty()) {
+            String key = currentTab == Tab.RACE
+                    ? "gui.eclipse.skill_tree.empty_race"
+                    : "gui.eclipse.skill_tree.empty_faction";
+            int maxW = this.panelW - 24;
+            List<net.minecraft.util.IReorderingProcessor> lines =
+                    this.font.split(new StringTextComponent(I18n.get(key)), maxW);
+            int y = this.panelY + (this.panelH - lines.size() * 11) / 2;
+            for (net.minecraft.util.IReorderingProcessor line : lines) {
+                this.font.draw(matrixStack, line,
+                        this.panelX + (this.panelW - this.font.width(line)) / 2.0F, y, this.theme.dim);
+                y += 11;
+            }
         }
 
         // =====================================================
@@ -620,14 +667,32 @@ public class SkillTreeScreen extends Screen {
         // TOOLTIP
         // =====================================================
 
-        Skill hovered = skillAt(mouseX, mouseY);
-        if (hovered != null) {
-            renderComponentTooltip(
-                    matrixStack,
-                    buildTooltip(hovered),
-                    mouseX,
-                    mouseY
-            );
+        for (Skill skill : currentTreeSkills()) {
+
+            int[] pos = nodePositions.get(skill.getId());
+
+            if (pos == null) {
+                continue;
+            }
+
+            int drawY = pos[1] - scrollOffset;
+
+            if (mouseX >= pos[0]
+                    && mouseX <= pos[0] + NODE_SIZE
+                    && mouseY >= drawY
+                    && mouseY <= drawY + NODE_SIZE) {
+
+                if (drawY + NODE_SIZE >= viewTop
+                        && drawY <= viewBottom) {
+
+                    renderComponentTooltip(
+                            matrixStack,
+                            buildTooltip(skill),
+                            mouseX,
+                            mouseY
+                    );
+                }
+            }
         }
     }
 
@@ -811,19 +876,6 @@ public class SkillTreeScreen extends Screen {
             }
         }
 
-        // Tecla de habilidade (so pra habilidades ativas ja desbloqueadas)
-        if ((skill.getType() == SkillType.ACTIVE || skill.getType() == SkillType.TRANSFORMATION)
-                && ClientStatsCache.unlockedSkills.contains(skill.getId())) {
-            Integer boundSlot = hotkeyBindings.get(skill.getId());
-            if (boundSlot != null) {
-                lines.add(new StringTextComponent("\u00a76" + I18n.get("skill.eclipse.hotkey_bound") + " " + boundSlot
-                        + (boundSlot == 1 ? " (" + I18n.get("skill.eclipse.hotkey_fixed") + ")" : "")));
-            }
-            if (!skill.getId().equals(SkillHotkeys.signatureId())) {
-                lines.add(new StringTextComponent("\u00a77" + I18n.get("skill.eclipse.hotkey_hint")));
-            }
-        }
-
         return lines;
     }
 
@@ -877,60 +929,21 @@ public class SkillTreeScreen extends Screen {
 
     /** Habilidade sob o mouse (respeitando a area visivel da arvore), ou null. */
     private Skill skillAt(double mouseX, double mouseY) {
-        if (!inView(mouseX, mouseY)) {
-            return null;
-        }
         for (Skill skill : currentTreeSkills()) {
             int[] pos = nodePositions.get(skill.getId());
             if (pos == null) {
                 continue;
             }
             int drawY = pos[1] - scrollOffset;
+            if (drawY + NODE_SIZE < viewTop || drawY > viewBottom) {
+                continue;
+            }
             if (mouseX >= pos[0] && mouseX <= pos[0] + NODE_SIZE
                     && mouseY >= drawY && mouseY <= drawY + NODE_SIZE) {
                 return skill;
             }
         }
         return null;
-    }
-
-    /** Teclas 2..5 (linha de numeros ou teclado numerico) -> slot 2..5; qualquer outra -> 0. */
-    private static int slotForKey(int keyCode) {
-        if (keyCode >= GLFW.GLFW_KEY_1 && keyCode <= GLFW.GLFW_KEY_5) {
-            return keyCode - GLFW.GLFW_KEY_1 + 1;
-        }
-        if (keyCode >= GLFW.GLFW_KEY_KP_1 && keyCode <= GLFW.GLFW_KEY_KP_5) {
-            return keyCode - GLFW.GLFW_KEY_KP_1 + 1;
-        }
-        return 0;
-    }
-
-    private void say(String text) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null) {
-            mc.player.displayClientMessage(new StringTextComponent(text), true);
-        }
-    }
-
-    /**
-     * Com o mouse sobre uma habilidade: 2..5 atribui a habilidade a essa tecla de habilidade;
-     * Delete/Backspace remove a atribuicao (a tecla volta ao padrao). A tecla 1 e fixa.
-     */
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        Skill hovered = skillAt(lastMouseX, lastMouseY);
-        if (hovered != null) {
-            int slot = slotForKey(keyCode);
-            if (slot != 0) {
-                say(SkillHotkeys.assign(slot, hovered.getId()));
-                return true;
-            }
-            if (keyCode == GLFW.GLFW_KEY_DELETE || keyCode == GLFW.GLFW_KEY_BACKSPACE) {
-                say(SkillHotkeys.clear(hovered.getId()));
-                return true;
-            }
-        }
-        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     // =========================================================
@@ -943,13 +956,34 @@ public class SkillTreeScreen extends Screen {
             double mouseY,
             int button) {
 
-        Skill clicked = skillAt(mouseX, mouseY);
+        for (Map.Entry<String, int[]> entry :
+                nodePositions.entrySet()) {
 
-        if (clicked != null) {
-            PacketHandler.INSTANCE.sendToServer(
-                    new PacketUnlockSkill(clicked.getId())
-            );
-            return true;
+            int[] pos = entry.getValue();
+
+            if (pos == null) {
+                continue;
+            }
+
+            int drawY = pos[1] - scrollOffset;
+
+            if (drawY + NODE_SIZE < viewTop
+                    || drawY > viewBottom) {
+
+                continue;
+            }
+
+            if (mouseX >= pos[0]
+                    && mouseX <= pos[0] + NODE_SIZE
+                    && mouseY >= drawY
+                    && mouseY <= drawY + NODE_SIZE) {
+
+                PacketHandler.INSTANCE.sendToServer(
+                        new PacketUnlockSkill(entry.getKey())
+                );
+
+                return true;
+            }
         }
 
         return super.mouseClicked(
@@ -969,7 +1003,8 @@ public class SkillTreeScreen extends Screen {
             double mouseY,
             double delta) {
 
-        if (getMaxScroll() > 0) {
+        if (getTreeHeight()
+                > viewBottom) {
 
             scrollOffset -=
                     (int) (delta * SCROLL_SPEED);

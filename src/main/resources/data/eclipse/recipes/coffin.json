@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "WWW",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "eclipse:deadwood_planks"
+    },
+    "W": {
+      "tag": "minecraft:wool"
+    }
+  },
+  "result": {
+    "item": "eclipse:coffin",
+    "count": 1
+  }
+}

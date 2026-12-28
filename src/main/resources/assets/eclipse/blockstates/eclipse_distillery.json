@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "eclipse:block/eclipse_distillery"
+    },
+    "lit=true": {
+      "model": "eclipse:block/eclipse_distillery_lit"
+    }
+  }
+}

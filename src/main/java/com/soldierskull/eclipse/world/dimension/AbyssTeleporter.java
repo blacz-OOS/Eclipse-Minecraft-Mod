@@ -15,6 +15,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.util.text.StringTextComponent;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.Heightmap;
 import net.minecraft.world.server.ServerWorld;
 
 /**
@@ -38,9 +39,10 @@ public final class AbyssTeleporter {
     /** Ticks de espera entre duas viagens (evita ir e voltar sem parar). */
     private static final long COOLDOWN_TICKS = 100L;
 
-    private static final int SEARCH_TOP = 110;
-    private static final int SEARCH_BOTTOM = 34;
-    private static final int FALLBACK_FLOOR_Y = 64;
+    /** Abismo de ceu aberto (altura 256): a camara de chegada fica na SUPERFICIE, nunca abaixo do nivel do mar. */
+    private static final int MIN_FLOOR_Y = 64;
+    private static final int MAX_FLOOR_Y = 235;
+    private static final int RIFT_SCAN_TOP = 250;
 
     private AbyssTeleporter() {
     }
@@ -108,7 +110,7 @@ public final class AbyssTeleporter {
     /** Procura, na coluna do destino, um rift ja construido (retorna a altura "origem" da câmara ou -1). */
     private static int findExistingRiftOrigin(ServerWorld abyss, int x, int z) {
         BlockPos.Mutable pos = new BlockPos.Mutable();
-        for (int y = 2; y < 120; y++) {
+        for (int y = 2; y < RIFT_SCAN_TOP; y++) {
             pos.set(x, y, z);
             if (abyss.getBlockState(pos).getBlock() == ModBlocks.ABYSSAL_RIFT.get()) {
                 // o rift de baixo fica em origin+1 (ver buildArrivalChamber)
@@ -135,6 +137,16 @@ public final class AbyssTeleporter {
             for (int dz = -3; dz <= 3; dz++) {
                 p.set(cx + dx, floorY, cz + dz);
                 abyss.setBlock(p, Blocks.CRACKED_STONE_BRICKS.defaultBlockState(), 3);
+                // fundacao: terreno irregular/agua nao deixa o piso flutuando
+                for (int dy = 1; dy <= 10; dy++) {
+                    p.set(cx + dx, floorY - dy, cz + dz);
+                    BlockState below = abyss.getBlockState(p);
+                    if (below.isAir() || !below.getFluidState().isEmpty()) {
+                        abyss.setBlock(p, Blocks.STONE_BRICKS.defaultBlockState(), 3);
+                    } else {
+                        break;
+                    }
+                }
                 for (int dy = 0; dy <= 6; dy++) {
                     p.set(cx + dx, originY + dy, cz + dz);
                     abyss.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
@@ -160,26 +172,13 @@ public final class AbyssTeleporter {
         return originY;
     }
 
-    /** Procura um piso sólido com ar em cima; se não achar, usa uma altura fixa (a câmara é reconstruída por cima). */
+    /**
+     * Piso da camara: a superficie do terreno (heightmap, ignorando folhas), com minimo acima do nivel do
+     * mar (se a coluna for agua/pantano, a camara fica numa plataforma acima da agua).
+     */
     private static int findFloorY(ServerWorld abyss, int x, int z) {
-        BlockPos.Mutable pos = new BlockPos.Mutable();
-        for (int y = SEARCH_TOP; y >= SEARCH_BOTTOM; y--) {
-            pos.set(x, y, z);
-            BlockState floor = abyss.getBlockState(pos);
-            if (floor.isAir() || !floor.getFluidState().isEmpty() || floor.getBlock() == Blocks.BEDROCK) {
-                continue;
-            }
-            boolean clear = true;
-            for (int dy = 1; dy <= 6 && clear; dy++) {
-                pos.set(x, y + dy, z);
-                BlockState above = abyss.getBlockState(pos);
-                clear = above.isAir();
-            }
-            if (clear) {
-                return y;
-            }
-        }
-        return FALLBACK_FLOOR_Y;
+        int top = abyss.getHeight(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+        return Math.max(MIN_FLOOR_Y, Math.min(MAX_FLOOR_Y, top - 1));
     }
 
     /* ============================================================

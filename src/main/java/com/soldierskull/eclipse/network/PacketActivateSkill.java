@@ -11,8 +11,8 @@ import net.minecraftforge.fml.network.NetworkEvent;
 import net.minecraftforge.fml.network.PacketDistributor;
 
 /**
- * Cliente -> servidor: "quero ativar a skill com este id". Usado pelas 5
- * teclas de habilidade (ver client/SkillHotkeys.java) e é o ponto de entrada
+ * Cliente -> servidor: "quero ativar a skill com este id". Usado pelo
+ * seletor de habilidades da HUD (client/gui/SkillSelectorHud.java) e é o ponto de entrada
  * genérico pra qualquer gatilho (tecla, item, GUI) - toda a validação real
  * (raça/facção, desbloqueada, cooldown, energia) acontece no servidor via
  * SkillManager.activate(), nunca confiando no que o cliente mandou além

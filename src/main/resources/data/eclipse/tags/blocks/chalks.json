@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:ritual_chalk",
+      "required": false
+    },
+    {
+      "id": "eclipse:blood_chalk",
+      "required": false
+    },
+    {
+      "id": "eclipse:lunar_chalk",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#forge:ingots/silver",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/tenebrium",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/cinderite",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/aetherite",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/lunar",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/florium",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/espectum",
+      "required": false
+    },
+    {
+      "id": "#forge:ingots/pure_silver",
+      "required": false
+    }
+  ]
+}

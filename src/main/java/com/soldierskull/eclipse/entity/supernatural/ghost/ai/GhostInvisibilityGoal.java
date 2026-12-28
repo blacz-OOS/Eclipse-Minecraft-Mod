@@ -15,7 +15,7 @@ public class GhostInvisibilityGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        return !this.ghost.isGhostInvisible() && this.ghost.getRandom().nextInt(100) < 5;
+        return !this.ghost.isGhostInvisible() && this.ghost.getTarget() != null && this.ghost.getRandom().nextInt(100) < 1;
     }
 
     @Override

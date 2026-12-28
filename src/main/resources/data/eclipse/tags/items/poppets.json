@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:death_poppet",
+      "required": false
+    },
+    {
+      "id": "eclipse:fire_poppet",
+      "required": false
+    },
+    {
+      "id": "eclipse:drowning_poppet",
+      "required": false
+    },
+    {
+      "id": "eclipse:explosion_poppet",
+      "required": false
+    },
+    {
+      "id": "eclipse:void_poppet",
+      "required": false
+    }
+  ]
+}

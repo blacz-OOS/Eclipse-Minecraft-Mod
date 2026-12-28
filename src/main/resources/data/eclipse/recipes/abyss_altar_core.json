@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "TET",
+    "OAO",
+    "TOT"
+  ],
+  "key": {
+    "T": {
+      "item": "eclipse:tenebrium_ingot"
+    },
+    "E": {
+      "item": "eclipse:eclipse_crystal"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "A": {
+      "item": "eclipse:altar"
+    }
+  },
+  "result": {
+    "item": "eclipse:abyss_altar_core",
+    "count": 1
+  }
+}

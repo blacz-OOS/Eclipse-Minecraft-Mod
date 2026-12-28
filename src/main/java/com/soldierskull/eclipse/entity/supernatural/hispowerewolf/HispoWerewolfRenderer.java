@@ -11,6 +11,7 @@ public class HispoWerewolfRenderer extends MobRenderer<HispoWerewolfEntity, Hisp
 
     public HispoWerewolfRenderer(EntityRendererManager manager) {
         super(manager, new HispoWerewolfModel(), 0.9F);
+        this.addLayer(new HispoEyesLayer(this));
     }
 
     @Override

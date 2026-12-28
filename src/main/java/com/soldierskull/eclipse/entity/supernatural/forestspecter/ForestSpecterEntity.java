@@ -3,6 +3,7 @@ package com.soldierskull.eclipse.entity.supernatural.forestspecter;
 import com.soldierskull.eclipse.entity.supernatural.ISupernaturalMob;
 import com.soldierskull.eclipse.entity.supernatural.SupernaturalOrigin;
 import com.soldierskull.eclipse.entity.supernatural.SupernaturalRank;
+import com.soldierskull.eclipse.entity.supernatural.ai.SupernaturalAi;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.attributes.AttributeModifierMap;
@@ -133,16 +134,32 @@ public class ForestSpecterEntity extends MonsterEntity implements ISupernaturalM
         }
 
         private void pulse() {
-            mob.playSound(SoundEvents.GENERIC_EXPLODE, 0.6F, 1.5F);
+            mob.playSound(com.soldierskull.eclipse.entity.supernatural.ModMobSounds.FOREST_SPECTER_PULSE.get(), 0.5F, 1.0F);
             List<LivingEntity> hit = mob.level.getEntitiesOfClass(LivingEntity.class,
                     mob.getBoundingBox().inflate(3.0D));
             for (LivingEntity entity : hit) {
-                if (entity == mob) continue;
+                // sem fogo amigo e sem atravessar paredes
+                if (!SupernaturalAi.isValidAoeTarget(mob, entity) || !mob.canSee(entity)) continue;
                 entity.hurt(DamageSource.mobAttack(mob), 4.0F);
                 double dx = entity.getX() - mob.getX();
                 double dz = entity.getZ() - mob.getZ();
                 entity.knockback(1.6F, -dx, -dz); // ~5 blocos em condicoes normais
             }
         }
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getAmbientSound() {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.FOREST_SPECTER_AMBIENT.get();
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getHurtSound(net.minecraft.util.DamageSource source) {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.FOREST_SPECTER_HURT.get();
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getDeathSound() {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.FOREST_SPECTER_DEATH.get();
     }
 }

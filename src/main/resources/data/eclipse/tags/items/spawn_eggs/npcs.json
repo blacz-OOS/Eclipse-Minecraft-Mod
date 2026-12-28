@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:cultist_npc_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "eclipse:hunter_npc_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "eclipse:vampire_duke_npc_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "eclipse:werewolf_npc_spawn_egg",
+      "required": false
+    }
+  ]
+}

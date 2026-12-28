@@ -44,6 +44,10 @@ public class DryBodyEntity extends MonsterEntity implements ISupernaturalMob {
 
     @Override
     protected void registerGoals() {
+        this.goalSelector.addGoal(0, new net.minecraft.entity.ai.goal.SwimGoal(this));
+        this.targetSelector.addGoal(0, new net.minecraft.entity.ai.goal.HurtByTargetGoal(this));
+        this.goalSelector.addGoal(8, new net.minecraft.entity.ai.goal.LookAtGoal(this, net.minecraft.entity.player.PlayerEntity.class, 8.0F));
+        this.goalSelector.addGoal(9, new net.minecraft.entity.ai.goal.LookRandomlyGoal(this));
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0D, false));
         this.goalSelector.addGoal(2, new WaterAvoidingRandomWalkingGoal(this, 1.0D));
         this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, PlayerEntity.class, true));
@@ -91,5 +95,20 @@ public class DryBodyEntity extends MonsterEntity implements ISupernaturalMob {
 
     public int getDeathTime() {
         return this.deathTime;
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getAmbientSound() {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.DRY_BODY_AMBIENT.get();
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getHurtSound(net.minecraft.util.DamageSource source) {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.DRY_BODY_HURT.get();
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getDeathSound() {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.DRY_BODY_DEATH.get();
     }
 }

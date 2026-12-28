@@ -1,0 +1,18 @@
+{
+  "inputs": [
+    {
+      "item": "eclipse:pure_silver_ingot",
+      "count": 1
+    },
+    {
+      "item": "minecraft:glass_bottle",
+      "count": 3
+    }
+  ],
+  "output": {
+    "item": "eclipse:holy_water",
+    "count": 3
+  },
+  "power": 20,
+  "time": 200
+}

@@ -27,5 +27,7 @@ public class HispoSounds {
 
     public static void register(IEventBus eventBus) {
         SOUNDS.register(eventBus);
+        // registra junto os sons dos demais mobs hostis (ModMobSounds), sem precisar tocar no Eclipse.java
+        com.soldierskull.eclipse.entity.supernatural.ModMobSounds.register(eventBus);
     }
 }

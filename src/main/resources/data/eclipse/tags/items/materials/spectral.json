@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:ectoplasmic_dust",
+      "required": false
+    },
+    {
+      "id": "eclipse:spectral_shroud",
+      "required": false
+    }
+  ]
+}

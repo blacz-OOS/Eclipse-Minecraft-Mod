@@ -21,4 +21,9 @@ public class BloodAltarTileEntity extends AltarTileEntity {
     protected int ritualPowerMax() {
         return 250;
     }
+
+    @Override
+    protected String altarKind() {
+        return "blood";
+    }
 }

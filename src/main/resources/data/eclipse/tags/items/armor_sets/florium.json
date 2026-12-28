@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:florium_helmet",
+      "required": false
+    },
+    {
+      "id": "eclipse:florium_chestplate",
+      "required": false
+    },
+    {
+      "id": "eclipse:florium_leggings",
+      "required": false
+    },
+    {
+      "id": "eclipse:florium_boots",
+      "required": false
+    }
+  ]
+}

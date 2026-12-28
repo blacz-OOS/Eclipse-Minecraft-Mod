@@ -1,0 +1,22 @@
+{
+  "inputs": [
+    {
+      "item": "eclipse:poppet",
+      "count": 1
+    },
+    {
+      "item": "minecraft:prismarine_crystals",
+      "count": 2
+    },
+    {
+      "item": "minecraft:pufferfish",
+      "count": 1
+    }
+  ],
+  "output": {
+    "item": "eclipse:drowning_poppet",
+    "count": 1
+  },
+  "power": 60,
+  "time": 300
+}

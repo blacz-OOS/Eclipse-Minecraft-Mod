@@ -1,0 +1,47 @@
+{
+  "altars": [
+    "moon"
+  ],
+  "sources": [
+    {
+      "tag": "minecraft:flowers",
+      "power": 3,
+      "limit": 30
+    },
+    {
+      "block": "minecraft:water",
+      "power": 2,
+      "limit": 30
+    },
+    {
+      "block": "minecraft:lily_pad",
+      "power": 3,
+      "limit": 15
+    },
+    {
+      "block": "minecraft:quartz_block",
+      "power": 3,
+      "limit": 30
+    },
+    {
+      "block": "minecraft:sea_lantern",
+      "power": 4,
+      "limit": 20
+    },
+    {
+      "block": "minecraft:snow_block",
+      "power": 2,
+      "limit": 30
+    },
+    {
+      "block": "minecraft:glowstone",
+      "power": 3,
+      "limit": 18
+    },
+    {
+      "tag": "minecraft:leaves",
+      "power": 1,
+      "limit": 24
+    }
+  ]
+}

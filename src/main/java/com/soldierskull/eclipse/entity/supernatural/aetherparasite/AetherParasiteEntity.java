@@ -346,6 +346,7 @@ public class AetherParasiteEntity extends MonsterEntity implements ISupernatural
 
         this.attachedTo = player;
         this.attachSlot = slot;
+        this.playSound(com.soldierskull.eclipse.entity.supernatural.ModMobSounds.AETHER_PARASITE_ATTACH.get(), 0.8F, 1.0F);
         this.entityData.set(ATTACHED, true);
         this.entityData.set(ATTACHED_TO_ID, player.getId());
         this.entityData.set(ATTACH_SLOT, slot);
@@ -427,5 +428,20 @@ public class AetherParasiteEntity extends MonsterEntity implements ISupernatural
     @Override
     public SupernaturalRank getSupernaturalRank() {
         return SupernaturalRank.TRIVIAL;
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getAmbientSound() {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.AETHER_PARASITE_AMBIENT.get();
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getHurtSound(net.minecraft.util.DamageSource source) {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.AETHER_PARASITE_HURT.get();
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getDeathSound() {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.AETHER_PARASITE_DEATH.get();
     }
 }

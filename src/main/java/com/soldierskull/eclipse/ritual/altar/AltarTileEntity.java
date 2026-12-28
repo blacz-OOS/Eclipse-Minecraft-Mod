@@ -12,6 +12,7 @@ import com.soldierskull.eclipse.ritual.RitualContext;
 import com.soldierskull.eclipse.ritual.RitualManager;
 import com.soldierskull.eclipse.ritual.RitualRegistry;
 import com.soldierskull.eclipse.ritual.RitualState;
+import com.soldierskull.eclipse.ritual.power.AltarPowerManager;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.item.ItemStack;
@@ -77,6 +78,72 @@ public class AltarTileEntity extends TileEntity implements ITickableTileEntity {
         return 100;
     }
 
+    /** Identificador do tipo de altar nos JSONs de data/eclipse/altar_power ("altar", "blood", "moon", "abyss"). */
+    protected String altarKind() {
+        return "altar";
+    }
+
+    /** Fator extra de recarga passiva (ex.: fase da lua no Altar da Lua). 1.0 = neutro. */
+    protected double rechargeScale(ServerWorld world) {
+        return 1.0D;
+    }
+
+    // ---- Poder passivo (fontes ao redor + upgrades, ver AltarPowerManager) ----
+    private static final int SCAN_INTERVAL_TICKS = 100;      // varredura de blocos a cada 5 s
+    private static final int RECHARGE_INTERVAL_TICKS = 20;   // aplica a recarga acumulada a cada 1 s
+    /** Pontos de "score ambiente" por tick de recarga: score 150 ~ 22 de poder por minuto. */
+    private static final double SCORE_TO_POWER_PER_TICK = 1.0D / 8000.0D;
+
+    private double environmentScore = 0.0D;
+    private double powerMultiplier = 1.0D;
+    private double rechargeMultiplier = 1.0D;
+    private double rechargeBuffer = 0.0D;
+    private int scanTimer = -1;
+    private int rechargeTimer = 0;
+
+    /** Recarga por minuto atual (para o overlay). */
+    public double getRechargePerMinute() {
+        return this.environmentScore * this.rechargeMultiplier * this.lastRechargeScale * SCORE_TO_POWER_PER_TICK * 1200.0D;
+    }
+
+    private double lastRechargeScale = 1.0D;
+
+    /** Chamado todo tick por {@link RitualManager#tick}. Barato: a varredura so roda a cada 5 s. */
+    public void tickPassivePower(ServerWorld world) {
+        if (this.scanTimer < 0) {
+            // espalha as varreduras de altares diferentes no tempo
+            this.scanTimer = Math.floorMod(this.worldPosition.hashCode(), SCAN_INTERVAL_TICKS);
+        }
+        if (this.scanTimer-- <= 0) {
+            this.scanTimer = SCAN_INTERVAL_TICKS;
+            AltarPowerManager.Scan scan = AltarPowerManager.INSTANCE.scan(world, this.worldPosition, this.altarKind());
+            if (scan != null) {
+                this.environmentScore = scan.score;
+                this.powerMultiplier = scan.powerMultiplier;
+                this.rechargeMultiplier = scan.rechargeMultiplier;
+            }
+        }
+        if (this.rechargeTimer++ < RECHARGE_INTERVAL_TICKS) {
+            return;
+        }
+        this.rechargeTimer = 0;
+        this.lastRechargeScale = this.rechargeScale(world);
+        if (this.ritualPower >= this.getRitualPowerMax() || this.environmentScore <= 0.0D) {
+            this.rechargeBuffer = 0.0D;
+            return;
+        }
+        this.rechargeBuffer += this.environmentScore * this.rechargeMultiplier * this.lastRechargeScale
+                * SCORE_TO_POWER_PER_TICK * RECHARGE_INTERVAL_TICKS;
+        int whole = (int) this.rechargeBuffer;
+        if (whole >= 1) {
+            this.rechargeBuffer -= whole;
+            this.addRitualPower(whole);
+            world.sendParticles(net.minecraft.particles.ParticleTypes.ENCHANT,
+                    this.worldPosition.getX() + 0.5D, this.worldPosition.getY() + 1.1D, this.worldPosition.getZ() + 0.5D,
+                    4, 0.35D, 0.25D, 0.35D, 0.4D);
+        }
+    }
+
     /**
      * Verificação de círculo (Bloco A/#17) - por padrão, chalk desenhado
      * no perímetro (Altar comum/Blood Altar). Moon Altar sobrescreve pra
@@ -86,7 +153,12 @@ public class AltarTileEntity extends TileEntity implements ITickableTileEntity {
      * chalk.
      */
     public boolean isCircleValid(World world, BlockPos pos, Ritual ritual) {
-        return RitualCircleManager.isCircleValid(world, pos, ritual.getCircleSize(), ritual.getCategory());
+        return RitualCircleManager.isCircleValid(world, pos, ritual);
+    }
+
+    /** Sem mensagem sobre circulos (nulo). Altares com outra estrutura (Abismo) sobrescrevem com o que falta nela. */
+    public String describeCircleProblem(World world, BlockPos pos, Ritual ritual) {
+        return null;
     }
 
     @Override
@@ -101,8 +173,9 @@ public class AltarTileEntity extends TileEntity implements ITickableTileEntity {
         return this.allowedCategories();
     }
 
+    /** Limite de poder atual: base do tipo de altar x multiplicador dos upgrades proximos (caveiras, lanternas...). */
     public int getRitualPowerMax() {
-        return this.ritualPowerMax();
+        return (int) Math.round(this.ritualPowerMax() * this.powerMultiplier);
     }
 
     public int getRitualPower() {
@@ -110,7 +183,7 @@ public class AltarTileEntity extends TileEntity implements ITickableTileEntity {
     }
 
     public void addRitualPower(int amount) {
-        this.ritualPower = Math.min(this.ritualPowerMax(), this.ritualPower + amount);
+        this.ritualPower = Math.min(this.getRitualPowerMax(), this.ritualPower + amount);
         this.setChanged();
     }
 

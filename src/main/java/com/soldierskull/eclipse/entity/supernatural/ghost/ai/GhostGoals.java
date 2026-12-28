@@ -12,7 +12,7 @@ public class GhostGoals {
 
     public static void registerGoals(GhostEntity ghost) {
         ghost.goalSelector.addGoal(1, new GhostAttackGoal(ghost));
-        ghost.goalSelector.addGoal(2, new GhostTeleportGoal(ghost));
+        ghost.goalSelector.addGoal(0, new GhostTeleportGoal(ghost));   // interrompe a perseguição (aparece perto de quem fugiu)
         ghost.goalSelector.addGoal(3, new GhostSummonGoal(ghost));
         ghost.goalSelector.addGoal(4, new GhostInvisibilityGoal(ghost));
         ghost.goalSelector.addGoal(5, new RandomFlyGoal(ghost));

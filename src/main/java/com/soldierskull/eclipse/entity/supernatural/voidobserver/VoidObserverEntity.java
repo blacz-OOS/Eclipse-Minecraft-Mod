@@ -200,6 +200,7 @@ public class VoidObserverEntity extends MonsterEntity implements ISupernaturalMo
             } else if (hasLineOfSight && shootCooldown <= 0 && dist <= 16.0D) {
                 windup = WINDUP_DURATION;
                 mob.entityData.set(WINDUP_TICKS, windup);
+                mob.playSound(com.soldierskull.eclipse.entity.supernatural.ModMobSounds.VOID_OBSERVER_CHARGE.get(), 0.6F, 1.0F); // aviso sonoro do tiro
             }
         }
 
@@ -228,7 +229,7 @@ public class VoidObserverEntity extends MonsterEntity implements ISupernaturalMo
                         mob.getZ() - target.getZ());
             }
 
-            mob.playSound(net.minecraft.util.SoundEvents.ILLUSIONER_CAST_SPELL, 1.0F, 1.0F);
+            mob.playSound(com.soldierskull.eclipse.entity.supernatural.ModMobSounds.VOID_OBSERVER_SHOOT.get(), 1.0F, 1.0F);
 
             // feixe de particulas ate o ponto final, gerado so neste instante
             spawnLaserBeam(mob.level, from, end);
@@ -264,5 +265,20 @@ public class VoidObserverEntity extends MonsterEntity implements ISupernaturalMo
                 serverWorld.sendParticles(ModParticleTypes.LASER.get(), px, py, pz, 0, 0.0D, 0.0D, 0.0D, 0.0D);
             }
         }
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getAmbientSound() {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.VOID_OBSERVER_AMBIENT.get();
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getHurtSound(net.minecraft.util.DamageSource source) {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.VOID_OBSERVER_HURT.get();
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getDeathSound() {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.VOID_OBSERVER_DEATH.get();
     }
 }

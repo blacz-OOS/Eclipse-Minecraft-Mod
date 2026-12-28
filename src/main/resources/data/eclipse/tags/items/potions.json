@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#eclipse:elixirs",
+      "required": false
+    },
+    {
+      "id": "eclipse:holy_water",
+      "required": false
+    },
+    {
+      "id": "eclipse:vampire_blood_bottle",
+      "required": false
+    }
+  ]
+}

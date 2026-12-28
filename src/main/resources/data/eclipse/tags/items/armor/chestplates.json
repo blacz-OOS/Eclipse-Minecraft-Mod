@@ -1,0 +1,37 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:aetherite_chestplate",
+      "required": false
+    },
+    {
+      "id": "eclipse:cinderite_chestplate",
+      "required": false
+    },
+    {
+      "id": "eclipse:espectum_chestplate",
+      "required": false
+    },
+    {
+      "id": "eclipse:florium_chestplate",
+      "required": false
+    },
+    {
+      "id": "eclipse:lunar_chestplate",
+      "required": false
+    },
+    {
+      "id": "eclipse:ruby_chestplate",
+      "required": false
+    },
+    {
+      "id": "eclipse:tenebrium_chestplate",
+      "required": false
+    },
+    {
+      "id": "eclipse:pure_silver_chestplate",
+      "required": false
+    }
+  ]
+}

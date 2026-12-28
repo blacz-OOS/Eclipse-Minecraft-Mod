@@ -1,8 +1,8 @@
 {
   "precipitation": "none",
-  "category": "none",
-  "depth": 0.1,
-  "scale": 0.2,
+  "category": "extreme_hills",
+  "depth": 0.9,
+  "scale": 0.55,
   "temperature": 0.2,
   "downfall": 0.0,
   "effects": {
@@ -18,46 +18,184 @@
       "offset": 2.0
     }
   },
-  "surface_builder": "minecraft:nether",
+  "surface_builder": {
+    "type": "minecraft:default",
+    "config": {
+      "top_material": {
+        "Name": "minecraft:stone"
+      },
+      "under_material": {
+        "Name": "minecraft:stone"
+      },
+      "underwater_material": {
+        "Name": "minecraft:gravel"
+      }
+    }
+  },
   "carvers": {
-    "air": ["minecraft:cave"]
+    "air": [
+      {
+        "type": "minecraft:cave",
+        "config": {
+          "probability": 0.45
+        }
+      },
+      {
+        "type": "minecraft:canyon",
+        "config": {
+          "probability": 0.08
+        }
+      }
+    ]
   },
   "features": [
-    [], [], [], [], [], [], [], [], [], []
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_coal",
+      "minecraft:ore_iron",
+      "minecraft:ore_gold",
+      "minecraft:ore_redstone",
+      "minecraft:ore_diamond"
+    ],
+    [
+      "minecraft:spring_lava"
+    ],
+    [
+      {
+        "type": "eclipse:abyss_crystal_thistles",
+        "config": {}
+      }
+    ],
+    []
   ],
   "starts": [],
   "spawners": {
     "monster": [
-      {"type": "eclipse:abyssal_hand", "weight": 6, "minCount": 1, "maxCount": 2},
-      {"type": "eclipse:blood_worm", "weight": 10, "minCount": 3, "maxCount": 5},
-      {"type": "eclipse:aether_parasite", "weight": 10, "minCount": 3, "maxCount": 6},
-      {"type": "eclipse:ash_ghoul", "weight": 8, "minCount": 2, "maxCount": 3},
-      {"type": "eclipse:void_observer", "weight": 8, "minCount": 2, "maxCount": 3},
-      {"type": "eclipse:ember_imp", "weight": 8, "minCount": 3, "maxCount": 5},
-      {"type": "eclipse:dry_body", "weight": 2, "minCount": 1, "maxCount": 2},
-      {"type": "eclipse:mist_ghoulin", "weight": 2, "minCount": 1, "maxCount": 1},
-      {"type": "eclipse:corrupted_saci", "weight": 2, "minCount": 1, "maxCount": 1},
-      {"type": "eclipse:sulfur_hound", "weight": 3, "minCount": 2, "maxCount": 3},
-      {"type": "eclipse:forest_specter", "weight": 2, "minCount": 1, "maxCount": 1},
-      {"type": "eclipse:wendigo", "weight": 1, "minCount": 1, "maxCount": 1},
-      {"type": "eclipse:ghost", "weight": 2, "minCount": 1, "maxCount": 1},
-      {"type": "minecraft:zombie", "weight": 4, "minCount": 2, "maxCount": 4},
-      {"type": "minecraft:zombie_villager", "weight": 1, "minCount": 1, "maxCount": 1},
-      {"type": "minecraft:husk", "weight": 2, "minCount": 2, "maxCount": 3},
-      {"type": "minecraft:skeleton", "weight": 4, "minCount": 2, "maxCount": 3},
-      {"type": "minecraft:stray", "weight": 2, "minCount": 1, "maxCount": 3},
-      {"type": "minecraft:wither_skeleton", "weight": 2, "minCount": 1, "maxCount": 2},
-      {"type": "minecraft:creeper", "weight": 4, "minCount": 1, "maxCount": 2},
-      {"type": "minecraft:spider", "weight": 4, "minCount": 2, "maxCount": 3},
-      {"type": "minecraft:cave_spider", "weight": 3, "minCount": 2, "maxCount": 3},
-      {"type": "minecraft:enderman", "weight": 2, "minCount": 1, "maxCount": 2},
-      {"type": "minecraft:witch", "weight": 1, "minCount": 1, "maxCount": 1},
-      {"type": "minecraft:slime", "weight": 3, "minCount": 1, "maxCount": 2},
-      {"type": "minecraft:magma_cube", "weight": 2, "minCount": 1, "maxCount": 2},
-      {"type": "minecraft:silverfish", "weight": 2, "minCount": 2, "maxCount": 3},
-      {"type": "minecraft:blaze", "weight": 2, "minCount": 1, "maxCount": 2},
-      {"type": "minecraft:ghast", "weight": 1, "minCount": 1, "maxCount": 1},
-      {"type": "minecraft:hoglin", "weight": 2, "minCount": 1, "maxCount": 2}
+      {
+        "type": "eclipse:abyssal_hand",
+        "weight": 6,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "eclipse:blood_worm",
+        "weight": 10,
+        "minCount": 3,
+        "maxCount": 5
+      },
+      {
+        "type": "eclipse:aether_parasite",
+        "weight": 10,
+        "minCount": 3,
+        "maxCount": 6
+      },
+      {
+        "type": "eclipse:ash_ghoul",
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "eclipse:void_observer",
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "eclipse:ember_imp",
+        "weight": 8,
+        "minCount": 3,
+        "maxCount": 5
+      },
+      {
+        "type": "eclipse:sulfur_hound",
+        "weight": 3,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "eclipse:wendigo",
+        "weight": 1,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "eclipse:ghost",
+        "weight": 2,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "minecraft:zombie",
+        "weight": 4,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:zombie_villager",
+        "weight": 1,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "minecraft:skeleton",
+        "weight": 4,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "minecraft:stray",
+        "weight": 2,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "minecraft:wither_skeleton",
+        "weight": 2,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "minecraft:creeper",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "minecraft:spider",
+        "weight": 4,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "minecraft:cave_spider",
+        "weight": 3,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "minecraft:enderman",
+        "weight": 2,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "minecraft:magma_cube",
+        "weight": 2,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "minecraft:silverfish",
+        "weight": 2,
+        "minCount": 2,
+        "maxCount": 3
+      }
     ],
     "creature": [],
     "ambient": [],

@@ -1,0 +1,21 @@
+{
+  "inputs": [
+    {
+      "item": "eclipse:sanguine_gland",
+      "count": 1
+    }
+  ],
+  "jars": 1,
+  "outputs": [
+    {
+      "item": "eclipse:vampire_blood_bottle",
+      "count": 1
+    },
+    {
+      "item": "minecraft:bone_meal",
+      "count": 2
+    }
+  ],
+  "power": 10,
+  "time": 240
+}

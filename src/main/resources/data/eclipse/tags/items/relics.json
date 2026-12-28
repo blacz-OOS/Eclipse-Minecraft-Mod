@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:eclipse_relic",
+      "required": false
+    },
+    {
+      "id": "eclipse:abyssal_relic",
+      "required": false
+    }
+  ]
+}

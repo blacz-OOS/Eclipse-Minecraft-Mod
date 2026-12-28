@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:altar",
+      "required": false
+    },
+    {
+      "id": "eclipse:blood_altar",
+      "required": false
+    },
+    {
+      "id": "eclipse:moon_altar",
+      "required": false
+    },
+    {
+      "id": "eclipse:abyss_altar_core",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#eclipse:hunter/arrows",
+      "required": false
+    },
+    {
+      "id": "eclipse:hunter_badge",
+      "required": false
+    },
+    {
+      "id": "eclipse:hunter_bestiary",
+      "required": false
+    },
+    {
+      "id": "eclipse:hunter_special_bow",
+      "required": false
+    },
+    {
+      "id": "eclipse:hunter_trap",
+      "required": false
+    },
+    {
+      "id": "eclipse:wendigo_horn_trumpet",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:abyssal_pillar",
+      "required": false
+    },
+    {
+      "id": "eclipse:abyssal_rune",
+      "required": false
+    },
+    {
+      "id": "eclipse:abyssal_ruin_foundation",
+      "required": false
+    },
+    {
+      "id": "eclipse:abyss_altar_core",
+      "required": false
+    },
+    {
+      "id": "eclipse:abyss_crystal",
+      "required": false
+    },
+    {
+      "id": "eclipse:charged_abyss_crystal",
+      "required": false
+    }
+  ]
+}

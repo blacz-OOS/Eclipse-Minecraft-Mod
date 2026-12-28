@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:deadwood_log",
+      "required": false
+    },
+    {
+      "id": "eclipse:deadwood_planks",
+      "required": false
+    },
+    {
+      "id": "eclipse:deadwood_sapling",
+      "required": false
+    }
+  ]
+}

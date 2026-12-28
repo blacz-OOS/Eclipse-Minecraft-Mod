@@ -1,0 +1,37 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:aetherite_leggings",
+      "required": false
+    },
+    {
+      "id": "eclipse:cinderite_leggings",
+      "required": false
+    },
+    {
+      "id": "eclipse:espectum_leggings",
+      "required": false
+    },
+    {
+      "id": "eclipse:florium_leggings",
+      "required": false
+    },
+    {
+      "id": "eclipse:lunar_leggings",
+      "required": false
+    },
+    {
+      "id": "eclipse:ruby_leggings",
+      "required": false
+    },
+    {
+      "id": "eclipse:tenebrium_leggings",
+      "required": false
+    },
+    {
+      "id": "eclipse:pure_silver_leggings",
+      "required": false
+    }
+  ]
+}

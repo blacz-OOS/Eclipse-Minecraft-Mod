@@ -1,0 +1,37 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:aetherite_boots",
+      "required": false
+    },
+    {
+      "id": "eclipse:cinderite_boots",
+      "required": false
+    },
+    {
+      "id": "eclipse:espectum_boots",
+      "required": false
+    },
+    {
+      "id": "eclipse:florium_boots",
+      "required": false
+    },
+    {
+      "id": "eclipse:lunar_boots",
+      "required": false
+    },
+    {
+      "id": "eclipse:ruby_boots",
+      "required": false
+    },
+    {
+      "id": "eclipse:tenebrium_boots",
+      "required": false
+    },
+    {
+      "id": "eclipse:pure_silver_boots",
+      "required": false
+    }
+  ]
+}

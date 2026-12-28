@@ -1,0 +1,42 @@
+{
+  "altars": [
+    "blood"
+  ],
+  "sources": [
+    {
+      "block": "minecraft:nether_wart_block",
+      "power": 3,
+      "limit": 40
+    },
+    {
+      "block": "minecraft:red_mushroom_block",
+      "power": 2,
+      "limit": 30
+    },
+    {
+      "block": "minecraft:redstone_block",
+      "power": 4,
+      "limit": 20
+    },
+    {
+      "block": "minecraft:red_nether_bricks",
+      "power": 2,
+      "limit": 30
+    },
+    {
+      "block": "minecraft:crimson_nylium",
+      "power": 2,
+      "limit": 24
+    },
+    {
+      "block": "minecraft:bone_block",
+      "power": 3,
+      "limit": 24
+    },
+    {
+      "block": "minecraft:red_wool",
+      "power": 1,
+      "limit": 20
+    }
+  ]
+}

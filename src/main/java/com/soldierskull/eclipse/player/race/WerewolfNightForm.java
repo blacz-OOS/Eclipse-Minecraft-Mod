@@ -6,7 +6,6 @@ import com.soldierskull.eclipse.player.stats.PlayerStats;
 import com.soldierskull.eclipse.skills.WerewolfSkillEffects;
 
 import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.util.text.TranslationTextComponent;
 import net.minecraft.world.server.ServerWorld;
 
 /**
@@ -31,10 +30,7 @@ public final class WerewolfNightForm {
         if (!(player.level instanceof ServerWorld) || !isForcedFormTime((ServerWorld) player.level)) {
             return;
         }
-        boolean already = WerewolfSkillEffects.forceNightTransformation(player);
-        if (!already) {
-            player.displayClientMessage(new TranslationTextComponent("message.eclipse.werewolf_night_form"), true);
-        }
+        WerewolfSkillEffects.forceNightTransformation(player);
     }
 
     /** True se, neste mundo, a transformação forçada deve estar ligada agora. */

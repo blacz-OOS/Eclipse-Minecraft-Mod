@@ -1,0 +1,18 @@
+{
+  "inputs": [
+    {
+      "item": "eclipse:murk_reed",
+      "count": 2
+    },
+    {
+      "item": "minecraft:rotten_flesh",
+      "count": 2
+    }
+  ],
+  "output": {
+    "item": "eclipse:corrupted_leather",
+    "count": 1
+  },
+  "power": 10,
+  "time": 180
+}

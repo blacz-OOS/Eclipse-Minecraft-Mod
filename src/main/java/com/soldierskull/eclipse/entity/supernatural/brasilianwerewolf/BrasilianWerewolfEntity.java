@@ -3,6 +3,7 @@ package com.soldierskull.eclipse.entity.supernatural.brasilianwerewolf;
 import com.soldierskull.eclipse.entity.supernatural.ISupernaturalMob;
 import com.soldierskull.eclipse.entity.supernatural.SupernaturalOrigin;
 import com.soldierskull.eclipse.entity.supernatural.SupernaturalRank;
+import com.soldierskull.eclipse.entity.supernatural.ai.SupernaturalAi;
 import com.soldierskull.eclipse.player.stats.PlayerStatsProvider;
 import com.soldierskull.eclipse.player.stats.ReputationFaction;
 import net.minecraft.entity.EntityType;
@@ -62,7 +63,7 @@ public class BrasilianWerewolfEntity extends MonsterEntity implements ISupernatu
     private static final double STOMP_RADIUS = 8.0D;  // 2x (4)
     private static final float STOMP_DAMAGE = 20.0F;  // 2x (10)
     private static final double ROAR_RADIUS = 24.0D;  // 2x (12)
-    private static final int ROAR_POISON_TICKS = 10 * 20; // 2x (5s)
+    private static final int ROAR_POISON_TICKS = 6 * 20;  // 6s de Veneno (antes 10s sem pausa)
 
     private static final DataParameter<Integer> ATTACK_TICKS =
             EntityDataManager.defineId(BrasilianWerewolfEntity.class, DataSerializers.INT);
@@ -75,8 +76,13 @@ public class BrasilianWerewolfEntity extends MonsterEntity implements ISupernatu
             (ServerBossInfo) (new ServerBossInfo(this.getDisplayName(), BossInfo.Color.RED, BossInfo.Overlay.NOTCHED_10))
                     .setDarkenScreen(false);
 
+    private static final java.util.UUID ENRAGE_ID = java.util.UUID.fromString("a7c1d2e3-4b5f-4a60-9d71-8e92a3b4c5d6");
+    private static final int STAGGER_AFTER_STOMP = 24;   // 1,2s sem golpear depois da pisada (janela de ataque)
+
     private int stompCooldown = 60;
     private int roarCooldown = 40;
+    private int staggerTicks = 0;
+    private boolean enraged = false;
 
     public BrasilianWerewolfEntity(EntityType<? extends MonsterEntity> type, World world) {
         super(type, world);
@@ -102,6 +108,8 @@ public class BrasilianWerewolfEntity extends MonsterEntity implements ISupernatu
 
     @Override
     protected void registerGoals() {
+        this.goalSelector.addGoal(0, new net.minecraft.entity.ai.goal.SwimGoal(this));
+        this.targetSelector.addGoal(0, new net.minecraft.entity.ai.goal.HurtByTargetGoal(this));
         this.goalSelector.addGoal(1, new StompGoal(this));
         this.goalSelector.addGoal(2, new RoarGoal(this));
         this.goalSelector.addGoal(3, new BossMeleeGoal(this));
@@ -124,6 +132,12 @@ public class BrasilianWerewolfEntity extends MonsterEntity implements ISupernatu
         if (this.roarCooldown > 0) {
             this.roarCooldown--;
         }
+        if (this.staggerTicks > 0) {
+            this.staggerTicks--;
+        }
+        if (this.tickCount % 10 == 0) {
+            updateEnrage();
+        }
         int roar = this.entityData.get(ROAR_TICKS);
         if (roar > 0) {
             this.entityData.set(ROAR_TICKS, roar - 1);
@@ -141,6 +155,33 @@ public class BrasilianWerewolfEntity extends MonsterEntity implements ISupernatu
                 }
             }
         }
+    }
+
+    /**
+     * Abaixo de 50% da vida o chefe se enfurece: +15% de velocidade e pisada/grito mais frequentes.
+     * Ruge uma vez ao entrar nessa fase (aviso para o jogador).
+     */
+    private void updateEnrage() {
+        boolean low = this.getHealth() < this.getMaxHealth() * 0.5F;
+        net.minecraft.entity.ai.attributes.ModifiableAttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) {
+            return;
+        }
+        if (low && !this.enraged) {
+            this.enraged = true;
+            speed.addTransientModifier(new net.minecraft.entity.ai.attributes.AttributeModifier(
+                    ENRAGE_ID, "Brasilian enrage", 0.15D, net.minecraft.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL));
+            this.roarCooldown = 0; // grito imediato
+            this.playSound(com.soldierskull.eclipse.entity.supernatural.ModMobSounds.BRASILIAN_WEREWOLF_ROAR.get(), 3.0F, 1.0F);
+        } else if (!low && this.enraged) {
+            this.enraged = false;
+            speed.removeModifier(ENRAGE_ID);
+        }
+    }
+
+    /** Fator dos cooldowns: 0,7 enfurecido. */
+    private float cooldownFactor() {
+        return this.enraged ? 0.7F : 1.0F;
     }
 
     @Override
@@ -214,17 +255,17 @@ public class BrasilianWerewolfEntity extends MonsterEntity implements ISupernatu
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.WOLF_GROWL;
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.BRASILIAN_WEREWOLF_AMBIENT.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.WOLF_HURT;
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.BRASILIAN_WEREWOLF_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.WOLF_DEATH;
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.BRASILIAN_WEREWOLF_DEATH.get();
     }
 
     // ---------- Consultado pelo BrasilianWerewolfModel (cliente) ----------
@@ -252,6 +293,7 @@ public class BrasilianWerewolfEntity extends MonsterEntity implements ISupernatu
     /** Golpe corpo a corpo com animacao: o dano cai no instante do contato (aiStep). */
     static class BossMeleeGoal extends Goal {
         private final BrasilianWerewolfEntity mob;
+        private int repath;
         private int cooldown = 0;
 
         BossMeleeGoal(BrasilianWerewolfEntity mob) {
@@ -280,13 +322,17 @@ public class BrasilianWerewolfEntity extends MonsterEntity implements ISupernatu
             if (cooldown > 0) {
                 cooldown--;
             }
-            if (mob.getAttackTicks() > 0) {
+            if (mob.getAttackTicks() > 0 || mob.staggerTicks > 0) {
                 mob.getNavigation().stop();
                 return;
             }
             double dist = mob.distanceToSqr(target);
             if (dist > mob.reachSqr(target)) {
-                mob.getNavigation().moveTo(target, 1.0D);
+                // recalcular o caminho todo tick é caro (A* por tick): refaz a cada 10 ticks ou quando termina
+                if (--repath <= 0 || mob.getNavigation().isDone()) {
+                    repath = 10;
+                    mob.getNavigation().moveTo(target, 1.0D);
+                }
             } else {
                 mob.getNavigation().stop();
                 if (cooldown <= 0 && mob.getSensing().canSee(target)) {
@@ -310,7 +356,7 @@ public class BrasilianWerewolfEntity extends MonsterEntity implements ISupernatu
         @Override
         public boolean canUse() {
             return mob.stompCooldown <= 0 && mob.getTarget() != null
-                    && mob.getAttackTicks() <= 0
+                    && mob.getAttackTicks() <= 0 && mob.staggerTicks <= 0
                     && mob.distanceTo(mob.getTarget()) <= STOMP_RADIUS;
         }
 
@@ -318,7 +364,7 @@ public class BrasilianWerewolfEntity extends MonsterEntity implements ISupernatu
         public void start() {
             windupTicks = STOMP_WINDUP_TICKS;
             mob.entityData.set(STOMP_WINDUP, windupTicks);
-            mob.playSound(SoundEvents.RAVAGER_ROAR, 1.5F, 0.5F);
+            mob.playSound(com.soldierskull.eclipse.entity.supernatural.ModMobSounds.BRASILIAN_WEREWOLF_STOMP_WINDUP.get(), 1.4F, 1.0F);
             mob.getNavigation().stop();
         }
 
@@ -329,7 +375,8 @@ public class BrasilianWerewolfEntity extends MonsterEntity implements ISupernatu
                 mob.entityData.set(STOMP_WINDUP, windupTicks);
                 if (windupTicks == 0) {
                     stomp();
-                    mob.stompCooldown = (3 + mob.random.nextInt(3)) * 20; // 2x mais rapido que o Mapinguari (5-8s)
+                    mob.stompCooldown = Math.round((3 + mob.random.nextInt(3)) * 20 * mob.cooldownFactor());
+                    mob.staggerTicks = STAGGER_AFTER_STOMP; // cansado: janela para o jogador contra-atacar
                 }
             }
         }
@@ -349,19 +396,19 @@ public class BrasilianWerewolfEntity extends MonsterEntity implements ISupernatu
             List<LivingEntity> hit = mob.level.getEntitiesOfClass(LivingEntity.class,
                     mob.getBoundingBox().inflate(STOMP_RADIUS));
             for (LivingEntity entity : hit) {
-                if (entity == mob || entity instanceof IMob || entity instanceof ISupernaturalMob) {
-                    continue;
+                if (!SupernaturalAi.isValidAoeTarget(mob, entity) || SupernaturalAi.jumpedOver(mob, entity)) {
+                    continue; // quem pula a onda de choque não toma dano
                 }
                 entity.hurt(DamageSource.mobAttack(mob), STOMP_DAMAGE);
                 double dx = entity.getX() - mob.getX();
                 double dz = entity.getZ() - mob.getZ();
                 entity.knockback(2.4F, -dx, -dz);
             }
-            mob.playSound(SoundEvents.GENERIC_BIG_FALL, 2.0F, 0.5F);
+            mob.playSound(com.soldierskull.eclipse.entity.supernatural.ModMobSounds.BRASILIAN_WEREWOLF_STOMP.get(), 2.0F, 1.0F);
         }
     }
 
-    /** Grito: raio 24, atravessa paredes, Veneno 10s. */
+    /** Grito: raio 24, exige linha de visão, Veneno 6s, a cada 10s. */
     static class RoarGoal extends Goal {
         private final BrasilianWerewolfEntity mob;
 
@@ -377,22 +424,27 @@ public class BrasilianWerewolfEntity extends MonsterEntity implements ISupernatu
 
         @Override
         public void start() {
-            mob.playSound(SoundEvents.WOLF_HOWL, 3.0F, 0.4F);
+            mob.playSound(com.soldierskull.eclipse.entity.supernatural.ModMobSounds.BRASILIAN_WEREWOLF_ROAR.get(), 3.0F, 1.0F);
             mob.entityData.set(ROAR_TICKS, ROAR_DURATION);
             List<LivingEntity> hit = mob.level.getEntitiesOfClass(LivingEntity.class,
                     mob.getBoundingBox().inflate(ROAR_RADIUS));
             for (LivingEntity entity : hit) {
-                if (entity == mob || entity instanceof IMob || entity instanceof ISupernaturalMob) {
-                    continue;
+                if (!SupernaturalAi.isValidAoeTarget(mob, entity) || !mob.canSee(entity)) {
+                    continue; // o grito não atravessa paredes
                 }
                 entity.addEffect(new EffectInstance(Effects.POISON, ROAR_POISON_TICKS, 0));
             }
-            mob.roarCooldown = 5 * 20; // 2x mais rapido que o Mapinguari (10s)
+            mob.roarCooldown = Math.round(10 * 20 * mob.cooldownFactor()); // 10s (7s enfurecido)
         }
 
         @Override
         public boolean canContinueToUse() {
             return false; // acao instantanea
         }
+    }
+
+    @Override
+    protected void playStepSound(net.minecraft.util.math.BlockPos pos, net.minecraft.block.BlockState state) {
+        this.playSound(com.soldierskull.eclipse.entity.supernatural.ModMobSounds.BRASILIAN_WEREWOLF_STEP.get(), 0.6F, 1.0F);
     }
 }

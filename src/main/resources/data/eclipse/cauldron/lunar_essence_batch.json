@@ -1,0 +1,23 @@
+{
+  "inputs": [
+    {
+      "item": "minecraft:prismarine_crystals",
+      "count": 1
+    },
+    {
+      "item": "minecraft:glass_bottle",
+      "count": 2
+    },
+    {
+      "item": "eclipse:silver_ingot",
+      "count": 1
+    }
+  ],
+  "output": {
+    "item": "eclipse:lunar_essence",
+    "count": 2
+  },
+  "power": 30,
+  "time": 240,
+  "night": true
+}

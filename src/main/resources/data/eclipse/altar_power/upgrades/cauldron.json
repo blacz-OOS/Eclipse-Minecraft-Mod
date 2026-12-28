@@ -1,0 +1,15 @@
+{
+  "altars": [
+    "altar",
+    "blood",
+    "moon"
+  ],
+  "values": [
+    {
+      "block": "minecraft:cauldron",
+      "powerMultiplier": 1.25,
+      "rechargeMultiplier": 1.0,
+      "priority": 0
+    }
+  ]
+}

@@ -56,6 +56,8 @@ public class CorruptedSaciEntity extends MonsterEntity implements ISupernaturalM
     private static final int FLEE_ATTACK_INTERVAL = 20;
     private static final int CURSE_INTERVAL_TICKS = 20;  // 1s
     private static final float CURSE_DAMAGE = 1.0F;      // 1 coracao
+    /** A maldição nunca mata sozinha: para de drenar quando a vítima chega a 2 corações. */
+    private static final float CURSE_MIN_HEALTH = 4.0F;
 
     private static final DataParameter<Boolean> FLEEING =
             EntityDataManager.defineId(CorruptedSaciEntity.class, DataSerializers.BOOLEAN);
@@ -95,6 +97,8 @@ public class CorruptedSaciEntity extends MonsterEntity implements ISupernaturalM
 
     @Override
     protected void registerGoals() {
+        this.goalSelector.addGoal(0, new net.minecraft.entity.ai.goal.SwimGoal(this));
+        this.targetSelector.addGoal(0, new net.minecraft.entity.ai.goal.HurtByTargetGoal(this));
         // nao persegue nem anda aleatoriamente enquanto foge
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.2D, true) {
             @Override
@@ -126,6 +130,18 @@ public class CorruptedSaciEntity extends MonsterEntity implements ISupernaturalM
         }
 
         tickCurse();
+
+        if (!stolenItem.isEmpty()) {
+            // com o item roubado ele brilha (dá pra caçar pelo mapa/através de paredes)...
+            if (this.tickCount % 20 == 0) {
+                this.addEffect(new net.minecraft.potion.EffectInstance(net.minecraft.potion.Effects.GLOWING, 60, 0, false, false));
+            }
+            // ...e continua fugindo enquanto o dono do item estiver perto (antes voltava a atacar após 10s)
+            LivingEntity chaser = this.getTarget();
+            if (fleeTicksRemaining <= 0 && chaser != null && this.distanceToSqr(chaser) < 14.0D * 14.0D) {
+                fleeTicksRemaining = 40;
+            }
+        }
 
         if (fleeTicksRemaining > 0) {
             tickFlee();
@@ -205,6 +221,7 @@ public class CorruptedSaciEntity extends MonsterEntity implements ISupernaturalM
 
         if (--curseTimer > 0) return;
         curseTimer = CURSE_INTERVAL_TICKS;
+        if (victim.getHealth() <= CURSE_MIN_HEALTH) return; // piso: a vítima tem tempo de caçar o saci
         victim.hurt(DamageSource.MAGIC, CURSE_DAMAGE); // MAGIC ignora armadura
     }
 
@@ -222,7 +239,7 @@ public class CorruptedSaciEntity extends MonsterEntity implements ISupernaturalM
         this.setPersistenceRequired(); // nao despawna carregando o item
         this.entityData.set(HOLDING_ITEM, true);
         this.entityData.set(STEAL_PULSE, STEAL_PULSE_DURATION);
-        this.playSound(net.minecraft.util.SoundEvents.FOX_SCREECH, 1.0F, 1.4F);
+        this.playSound(com.soldierskull.eclipse.entity.supernatural.ModMobSounds.CORRUPTED_SACI_STEAL.get(), 1.0F, 1.0F);
         return true;
     }
 
@@ -306,5 +323,20 @@ public class CorruptedSaciEntity extends MonsterEntity implements ISupernaturalM
 
     public int getDeathTime() {
         return this.deathTime;
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getAmbientSound() {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.CORRUPTED_SACI_AMBIENT.get();
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getHurtSound(net.minecraft.util.DamageSource source) {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.CORRUPTED_SACI_HURT.get();
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getDeathSound() {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.CORRUPTED_SACI_DEATH.get();
     }
 }

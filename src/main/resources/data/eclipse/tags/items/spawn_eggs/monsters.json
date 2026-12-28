@@ -1,0 +1,73 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:abyssal_hand_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "eclipse:aether_parasite_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "eclipse:ash_ghoul_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "eclipse:blood_worm_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "eclipse:brasilian_werewolf_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "eclipse:corrupted_saci_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "eclipse:dry_body_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "eclipse:ember_imp_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "eclipse:forest_specter_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "eclipse:ghost_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "eclipse:hispo_werewolf_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "eclipse:mapinguari_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "eclipse:mist_ghoulin_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "eclipse:sulfur_hound_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "eclipse:vampire_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "eclipse:void_observer_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "eclipse:wendigo_spawn_egg",
+      "required": false
+    }
+  ]
+}

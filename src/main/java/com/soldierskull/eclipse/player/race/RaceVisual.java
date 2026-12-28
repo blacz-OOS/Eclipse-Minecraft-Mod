@@ -10,14 +10,16 @@ import net.minecraft.entity.player.ServerPlayerEntity;
 /**
  * Aparência que o cliente deve desenhar sobre um jogador. A ordem (ordinal) vai pela rede.
  *  - WEREWOLF_FORM: modelo padrão de lobisomem; só enquanto a habilidade Transformação está ativa;
- *  - ALPHA_FORM: Forma Alfa; tem modelo próprio (ainda não incluído, o cliente não desenha nada);
+ *  - ALPHA_FORM: Forma Alfa; modelo Crinos próprio (WerewolfCrinosModel) que substitui o jogador;
+ *  - GLABRO: transformação base imposta pela noite (orelhas e semi-focinho, buffs fracos);
  *  - VAMPIRE: traços permanentes do Vampiro (orelhas, presas, olhos, gola).
  */
 public enum RaceVisual {
     NONE,
     WEREWOLF_FORM,
     ALPHA_FORM,
-    VAMPIRE;
+    VAMPIRE,
+    GLABRO; // sempre no fim: o ordinal vai pela rede
 
     public static RaceVisual of(ServerPlayerEntity player, PlayerStats stats) {
         if (!player.isAlive()) {
@@ -31,7 +33,10 @@ public enum RaceVisual {
                 if (WerewolfSkillEffects.isAlphaForm(id)) {
                     return ALPHA_FORM;
                 }
-                return WerewolfSkillEffects.isPartialTransformed(id) ? WEREWOLF_FORM : NONE;
+                if (WerewolfSkillEffects.isPartialTransformed(id)) {
+                    return WEREWOLF_FORM;
+                }
+                return WerewolfSkillEffects.isGlabro(id) ? GLABRO : NONE;
             default:
                 return NONE;
         }

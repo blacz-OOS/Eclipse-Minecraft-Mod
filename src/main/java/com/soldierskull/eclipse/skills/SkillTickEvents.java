@@ -56,6 +56,9 @@ public final class SkillTickEvents {
         player.getCapability(PlayerStatsProvider.PLAYER_STATS_CAP).ifPresent(stats ->
                 com.soldierskull.eclipse.player.race.RaceVisualSync.tick(player, stats));
 
+        // forma de lobisomem não usa armadura (Transformação / Forma Alfa): todo tick
+        com.soldierskull.eclipse.player.race.WerewolfNoArmor.tick(player);
+
         if (player.tickCount % 20 != 0) {
             return;
         }
@@ -67,6 +70,8 @@ public final class SkillTickEvents {
             SkillPassiveEvents.tickSecond(player, stats);
             BloodRegeneration.tick(player);
             com.soldierskull.eclipse.player.race.SunVulnerability.tick(player, stats);
+            // lobisomem: a noite impõe a forma Glabro (orelhas e semi-focinho)
+            com.soldierskull.eclipse.player.race.WerewolfNightForm.tick(player, stats);
             if (stats.hasUnlockedSkill("cultistas_ritual_de_invocacao")
                     || stats.hasUnlockedSkill("cultistas_invocacao_superior")
                     || stats.hasUnlockedSkill("cultistas_voz_do_abismo")) {
@@ -92,11 +97,8 @@ public final class SkillTickEvents {
         if (tick % 4 == 0) {
             TrapRegistry.tick();
         }
-        for (ServerWorld world : server.getAllLevels()) {
-            if (SkillUtil.throttle("eclipse:" + world.dimension().location(), world.getGameTime(), 1)) {
-                EclipseEventManager.tick(world);
-            }
-        }
+        // EclipseEventManager.tick(world) ja roda em ServerEvents.onWorldTick: chamar aqui duplicava o trabalho
+        // (e alocava uma String por mundo a cada tick).
     }
 
     // ---------------- login / respawn / logout ----------------

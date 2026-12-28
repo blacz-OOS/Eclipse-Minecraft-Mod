@@ -1,0 +1,25 @@
+{
+  "inputs": [
+    {
+      "item": "eclipse:eclipse_crystal",
+      "count": 1
+    },
+    {
+      "item": "eclipse:abyss_dust",
+      "count": 2
+    }
+  ],
+  "jars": 0,
+  "outputs": [
+    {
+      "item": "eclipse:eclipse_fragment",
+      "count": 2
+    },
+    {
+      "item": "eclipse:abyss_dust",
+      "count": 1
+    }
+  ],
+  "power": 40,
+  "time": 400
+}

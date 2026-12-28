@@ -53,6 +53,8 @@ public class HispoWerewolfEntity extends MonsterEntity implements ISupernaturalM
     public static final int STATE_NORMAL = 0;
     public static final int STATE_LEAPING = 1;
     public static final int STATE_RECOVERING = 2;
+    /** Agachado rosnando: aviso (~0,6s) antes do salto da Investida. */
+    public static final int STATE_CROUCHING = 3;
 
     private static final float SILVER_MULTIPLIER = 2.0F;
     private static final float BLEED_CHANCE = 0.30F;

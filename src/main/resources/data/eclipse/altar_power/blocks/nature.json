@@ -1,0 +1,67 @@
+{
+  "altars": [
+    "altar"
+  ],
+  "sources": [
+    {
+      "tag": "minecraft:flowers",
+      "power": 2,
+      "limit": 20
+    },
+    {
+      "tag": "minecraft:leaves",
+      "power": 1,
+      "limit": 40
+    },
+    {
+      "tag": "minecraft:logs",
+      "power": 2,
+      "limit": 30
+    },
+    {
+      "block": "minecraft:grass_block",
+      "power": 1,
+      "limit": 20
+    },
+    {
+      "block": "minecraft:vine",
+      "power": 2,
+      "limit": 16
+    },
+    {
+      "block": "minecraft:water",
+      "power": 1,
+      "limit": 20
+    },
+    {
+      "block": "minecraft:pumpkin",
+      "power": 3,
+      "limit": 15
+    },
+    {
+      "block": "minecraft:melon",
+      "power": 3,
+      "limit": 15
+    },
+    {
+      "block": "minecraft:sugar_cane",
+      "power": 2,
+      "limit": 16
+    },
+    {
+      "block": "minecraft:brown_mushroom",
+      "power": 3,
+      "limit": 15
+    },
+    {
+      "block": "minecraft:red_mushroom",
+      "power": 3,
+      "limit": 15
+    },
+    {
+      "block": "eclipse:death_grass_block",
+      "power": 3,
+      "limit": 30
+    }
+  ]
+}

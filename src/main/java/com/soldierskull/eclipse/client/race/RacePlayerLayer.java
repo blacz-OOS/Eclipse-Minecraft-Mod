@@ -27,11 +27,14 @@ public class RacePlayerLayer extends LayerRenderer<AbstractClientPlayerEntity, P
 
     static final ResourceLocation WEREWOLF_TEXTURE =
             new ResourceLocation("eclipse", "textures/entity/race/werewolf_player.png");
+    private static final ResourceLocation GLABRO_TEXTURE =
+            new ResourceLocation("eclipse", "textures/entity/race/werewolf_glabro_player.png");
     private static final ResourceLocation VAMPIRE_TEXTURE =
             new ResourceLocation("eclipse", "textures/entity/race/vampire_player.png");
 
     private final WerewolfOverlayModel werewolfModel = new WerewolfOverlayModel();
     private final VampireOverlayModel vampireModel = new VampireOverlayModel();
+    private final GlabroOverlayModel glabroModel = new GlabroOverlayModel();
 
     public RacePlayerLayer(IEntityRenderer<AbstractClientPlayerEntity, PlayerModel<AbstractClientPlayerEntity>> renderer) {
         super(renderer);
@@ -59,11 +62,14 @@ public class RacePlayerLayer extends LayerRenderer<AbstractClientPlayerEntity, P
         if (visual == RaceVisual.WEREWOLF_FORM) {
             model = this.werewolfModel;
             texture = WEREWOLF_TEXTURE;
+        } else if (visual == RaceVisual.GLABRO) {
+            model = this.glabroModel;
+            texture = GLABRO_TEXTURE;
         } else if (visual == RaceVisual.VAMPIRE) {
             model = this.vampireModel;
             texture = VAMPIRE_TEXTURE;
         } else {
-            return; // NONE e ALPHA_FORM (modelo da Forma Alfa ainda não incluído)
+            return; // NONE; a Forma Alfa é desenhada por AlphaFormRenderer (substitui o jogador)
         }
 
         model.setup(getParentModel(), player, limbSwing, limbSwingAmount, ageInTicks, partialTicks);

@@ -1,0 +1,22 @@
+{
+  "inputs": [
+    {
+      "item": "eclipse:poppet",
+      "count": 1
+    },
+    {
+      "item": "minecraft:blaze_rod",
+      "count": 1
+    },
+    {
+      "item": "minecraft:magma_cream",
+      "count": 1
+    }
+  ],
+  "output": {
+    "item": "eclipse:fire_poppet",
+    "count": 1
+  },
+  "power": 60,
+  "time": 300
+}

@@ -58,9 +58,18 @@ public class AltarBlock extends Block {
 
         if (held.isEmpty()) {
             boolean started = RitualManager.tryStart(altar, (ServerWorld) world, (ServerPlayerEntity) player);
-            player.displayClientMessage(started
-                    ? new net.minecraft.util.text.StringTextComponent("Ritual iniciado.")
-                    : new net.minecraft.util.text.StringTextComponent("O altar ainda nao esta pronto."), true);
+            if (started) {
+                player.displayClientMessage(new net.minecraft.util.text.StringTextComponent("Ritual iniciado."), true);
+            } else {
+                // Altares de estrutura (Lua/Abismo): o que falta aparece no chat so ao clicar, se estiver incompleto.
+                String problem = altar.describeCircleProblem(world, pos, null);
+                if (problem != null) {
+                    player.displayClientMessage(new net.minecraft.util.text.StringTextComponent(problem), false);
+                } else {
+                    player.displayClientMessage(
+                            new net.minecraft.util.text.StringTextComponent("O altar ainda nao esta pronto."), true);
+                }
+            }
             return ActionResultType.CONSUME;
         }
 

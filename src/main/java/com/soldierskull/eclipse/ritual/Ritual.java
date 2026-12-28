@@ -44,6 +44,7 @@ public class Ritual {
     private final List<RitualEffect> effects;
     private final boolean requiresInitiatorNearby;
     private final boolean circleExempt;
+    private final boolean cumulativeRings;
 
     private Ritual(Builder builder) {
         this.id = builder.id;
@@ -58,6 +59,7 @@ public class Ritual {
         this.effects = Collections.unmodifiableList(new ArrayList<>(builder.effects));
         this.requiresInitiatorNearby = builder.requiresInitiatorNearby;
         this.circleExempt = builder.circleExempt;
+        this.cumulativeRings = builder.cumulativeRings;
     }
 
     public ResourceLocation getId() {
@@ -110,6 +112,14 @@ public class Ritual {
         return this.circleExempt;
     }
 
+    /**
+     * True se o círculo é "cumulativo": exige TODOS os anéis até o tamanho do ritual, cada um com a sua cor de giz
+     * (branco 7x7, roxo 11x11, vermelho 15x15). Se false, só o anel do tamanho do ritual é exigido.
+     */
+    public boolean isCumulativeRings() {
+        return this.cumulativeRings;
+    }
+
     /** Testa todos os requirements; retorna o primeiro que falhou (null = todos passaram). */
     @Nullable
     public RitualRequirement findFailingRequirement(RitualContext context) {
@@ -144,6 +154,7 @@ public class Ritual {
         private final List<RitualEffect> effects = new ArrayList<>();
         private boolean requiresInitiatorNearby = false;
         private boolean circleExempt = false;
+        private boolean cumulativeRings = false;
 
         private Builder(ResourceLocation id, ITextComponent displayName, RitualCategory category) {
             this.id = id;
@@ -189,6 +200,12 @@ public class Ritual {
         /** Ritual simples que não precisa de círculo válido ao redor do altar. */
         public Builder noCircle(boolean circleExempt) {
             this.circleExempt = circleExempt;
+            return this;
+        }
+
+        /** Exige todos os anéis concêntricos (branco, roxo, vermelho) até o tamanho do círculo. */
+        public Builder cumulativeRings(boolean cumulativeRings) {
+            this.cumulativeRings = cumulativeRings;
             return this;
         }
 

@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:ritual_book",
+      "required": false
+    },
+    {
+      "id": "eclipse:quest_book",
+      "required": false
+    },
+    {
+      "id": "eclipse:hunter_bestiary",
+      "required": false
+    },
+    {
+      "id": "eclipse:eclipse_grimoire",
+      "required": false
+    },
+    {
+      "id": "eclipse:alchemy_book",
+      "required": false
+    }
+  ]
+}

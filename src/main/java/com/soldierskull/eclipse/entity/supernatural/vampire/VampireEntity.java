@@ -59,6 +59,8 @@ public class VampireEntity extends MonsterEntity implements ISupernaturalMob {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.1D, false));
+        // procura sombra quando o sol o queima e não há ninguém para atacar
+        this.goalSelector.addGoal(3, new net.minecraft.entity.ai.goal.FleeSunGoal(this, 1.1D));
         this.goalSelector.addGoal(4, new WaterAvoidingRandomWalkingGoal(this, 0.8D));
         this.goalSelector.addGoal(5, new LookAtGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(6, new LookRandomlyGoal(this));
@@ -81,6 +83,7 @@ public class VampireEntity extends MonsterEntity implements ISupernaturalMob {
         boolean hit = super.doHurtTarget(target);
         if (hit && !this.level.isClientSide && target instanceof LivingEntity) {
             this.heal((float) this.getAttributeValue(Attributes.ATTACK_DAMAGE) * LIFESTEAL);
+            this.playSound(com.soldierskull.eclipse.entity.supernatural.ModMobSounds.VAMPIRE_BITE.get(), 0.9F, 1.0F);
         }
         return hit;
     }
@@ -112,16 +115,16 @@ public class VampireEntity extends MonsterEntity implements ISupernaturalMob {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.ZOMBIE_VILLAGER_AMBIENT;
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.VAMPIRE_AMBIENT.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ZOMBIE_VILLAGER_HURT;
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.VAMPIRE_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ZOMBIE_VILLAGER_DEATH;
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.VAMPIRE_DEATH.get();
     }
 }

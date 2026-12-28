@@ -1,0 +1,22 @@
+{
+  "inputs": [
+    {
+      "item": "minecraft:glass_bottle",
+      "count": 2
+    },
+    {
+      "item": "eclipse:sanguine_gland",
+      "count": 1
+    },
+    {
+      "item": "minecraft:rotten_flesh",
+      "count": 2
+    }
+  ],
+  "output": {
+    "item": "eclipse:vampire_blood_bottle",
+    "count": 2
+  },
+  "power": 25,
+  "time": 200
+}

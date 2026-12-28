@@ -1,8 +1,5 @@
 package com.soldierskull.eclipse.client.book;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import com.soldierskull.eclipse.ritual.Ritual;
 import com.soldierskull.eclipse.ritual.RitualIngredient;
 import com.soldierskull.eclipse.ritual.RitualRegistry;
@@ -13,23 +10,18 @@ import com.soldierskull.eclipse.ritual.requirement.FactionRequirement;
 import com.soldierskull.eclipse.ritual.requirement.NightRequirement;
 import com.soldierskull.eclipse.ritual.requirement.RaceRequirement;
 import com.soldierskull.eclipse.ritual.requirement.TamedWolvesNearbyRequirement;
-
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.text.TranslationTextComponent;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-/**
- * Monta e abre o Livro de Rituais. Cada ritual do {@link RitualRegistry} ganha suas páginas:
- * nome, para que serve, custos e como fazer. Os dados mecânicos (poder, ingredientes, oferendas,
- * círculo, duração, requisitos) são lidos do próprio ritual, então nunca ficam desatualizados;
- * só nome, descrição e custos extras (Corrupção, lobos...) vêm do lang:
- * {@code ritual.eclipse.<id>.name / .desc / .cost}.
- */
+/** Monta e abre o Livro de Rituais (um capítulo por escola de rituais, uma entrada por ritual). */
 @OnlyIn(Dist.CLIENT)
 public final class RitualBookClient {
 
-    private static final int INDEX_PER_PAGE = 11;
+    private static final int INK = EclipseBookScreen.INK;
 
     private RitualBookClient() {
     }
@@ -42,106 +34,138 @@ public final class RitualBookClient {
         return t("ritual.eclipse." + ritual.getId().getPath() + ".name");
     }
 
-    public static void open() {
-        List<Ritual> rituals = new ArrayList<>(RitualRegistry.getAll().values());
-        BookPaginator book = new BookPaginator();
-
-        // Capa
-        book.text("§5§l", t("book.eclipse.ritual.title"));
-        book.blank();
-        book.text("§0", t("book.eclipse.ritual.subtitle"));
-        book.blank();
-        book.text("§6", t("book.eclipse.ritual.count", rituals.size()));
-
-        // Como funciona um ritual (vale para todos)
-        book.newPage();
-        book.text("§6§l", t("book.eclipse.ritual.basics.title"));
-        book.blank();
-        book.text("§0", t("book.eclipse.ritual.basics.body"));
-
-        // Índice
-        for (int start = 0; start < rituals.size(); start += INDEX_PER_PAGE) {
-            book.newPage();
-            book.text("§1§l", t("book.eclipse.ritual.index"));
-            for (int i = start; i < Math.min(rituals.size(), start + INDEX_PER_PAGE); i++) {
-                book.text("§0", (i + 1) + ". " + nameOf(rituals.get(i)));
-            }
+    /** 0 geral, 1 sangue, 2 lua, 3 abismo. */
+    private static int groupOf(Ritual ritual) {
+        switch (ritual.getCategory()) {
+            case GENERAL:
+            case HUNTER:
+                return 0;
+            case BLOOD:
+            case VAMPIRE:
+                return 1;
+            case LUNAR:
+            case WEREWOLF:
+                return 2;
+            default:
+                return 3;
         }
-
-        // Um bloco de páginas por ritual
-        for (int i = 0; i < rituals.size(); i++) {
-            appendRitual(book, rituals.get(i), i + 1);
-        }
-
-        BookPaginator.openBook("Book of Rituals", "Eclipse", book.build());
     }
 
-    private static void appendRitual(BookPaginator book, Ritual ritual, int number) {
+    public static void open() {
+        List<Ritual> all = new ArrayList<>(RitualRegistry.getAll().values());
+        EclipseBook book = new EclipseBook("ritual", t("item.eclipse.ritual_book"),
+                t("book.eclipse.ritual.subtitle") + "\n\n§8" + t("book.eclipse.ritual.count", all.size()),
+                BookIcons.of("eclipse:ritual_book"));
+
+        EclipseBook.Node basics = book.root.category("basics", t("book.eclipse.ritual.group.basics"),
+                BookIcons.of("eclipse:ritual_chalk"), t("book.eclipse.ritual.group.basics.desc"));
+        basics.entry("how", t("book.eclipse.ritual.basics.title"), BookIcons.of("eclipse:ritual_book"))
+                .text(t("book.eclipse.ritual.basics.body"));
+
+        String[] ids = {"general", "blood", "moon", "abyss"};
+        String[] icons = {"eclipse:ritual_chalk", "eclipse:blood_chalk", "eclipse:lunar_chalk", "eclipse:abyss_core"};
+        for (int group = 0; group < ids.length; group++) {
+            EclipseBook.Node category = null;
+            for (Ritual ritual : all) {
+                if (groupOf(ritual) != group) {
+                    continue;
+                }
+                if (category == null) {
+                    category = book.root.category(ids[group], t("book.eclipse.ritual.tab." + ids[group]),
+                            BookIcons.of(icons[group]), t("book.eclipse.ritual.group." + ids[group] + ".desc"));
+                }
+                appendRitual(category, ritual);
+            }
+        }
+        EclipseBookScreen.open(book);
+    }
+
+    private static ItemStack iconOf(Ritual ritual, String fallback) {
+        RitualIngredient primary = ritual.getPrimaryIngredient();
+        if (primary != null) {
+            ItemStack[] items = primary.getIngredient().getItems();
+            if (items.length > 0) {
+                return items[0];
+            }
+        }
+        return BookIcons.of(fallback);
+    }
+
+    private static void appendRitual(EclipseBook.Node category, Ritual ritual) {
         String path = ritual.getId().getPath();
-        book.newPage();
-        book.text("§5§l", number + ". " + nameOf(ritual));
-        book.text("§8", t("book.eclipse.ritual.altar.label") + " " + t("book.eclipse.ritual.altar." + ritual.getCategory().name().toLowerCase()));
-        book.blank();
+        EclipseBook.Node e = category.entry(path, nameOf(ritual), iconOf(ritual, "eclipse:ritual_chalk"));
+        e.text(0xFF6B5A3A, t("book.eclipse.ritual.altar.label") + " "
+                + t("book.eclipse.ritual.altar." + ritual.getCategory().name().toLowerCase()));
+        e.blank();
 
-        // Para que serve
-        book.text("§1§l", t("book.eclipse.ritual.purpose"));
-        book.text("§0", t("ritual.eclipse." + path + ".desc"));
-        book.blank();
+        e.heading(0xFF1E3A7A, t("book.eclipse.ritual.purpose"));
+        e.text(INK, t("ritual.eclipse." + path + ".desc"));
+        e.blank();
 
-        // Custos
-        book.ensureLines(5);
-        book.text("§6§l", t("book.eclipse.ritual.costs"));
+        e.keepTogether(5);
+        e.heading(0xFF7A4A10, t("book.eclipse.ritual.costs"));
         if (ritual.getRitualPowerCost() > 0) {
-            book.text("§0", "- " + t("book.eclipse.ritual.cost.power", ritual.getRitualPowerCost()));
+            e.text(INK, "- " + t("book.eclipse.ritual.cost.power", ritual.getRitualPowerCost()));
         }
         RitualIngredient primary = ritual.getPrimaryIngredient();
         if (primary != null) {
-            book.text("§0", "- " + ingredientText(primary));
+            e.text(INK, "- " + ingredientText(primary));
         }
         for (RitualIngredient offering : ritual.getOfferings()) {
-            book.text("§0", "- " + ingredientText(offering));
+            e.text(INK, "- " + ingredientText(offering));
         }
-        book.text("§0", "- " + t("ritual.eclipse." + path + ".cost"));
-        book.blank();
+        e.text(INK, "- " + t("ritual.eclipse." + path + ".cost"));
+        e.blank();
 
-        // Como fazer
-        book.ensureLines(6);
-        book.text("§2§l", t("book.eclipse.ritual.how"));
+        e.keepTogether(6);
+        e.heading(0xFF1E6A2A, t("book.eclipse.ritual.how"));
         int step = 1;
-        book.text("§0", (step++) + ". " + altarStep(ritual));
-        if (!ritual.isCircleExempt()) {
+        e.text(INK, (step++) + ". " + altarStep(ritual));
+        if (!ritual.isCircleExempt() && groupOf(ritual) == 3) {
+            // Altar do Abismo: nao usa circulo de giz, e a estrutura 9x9 (diagrama na pagina ao lado)
+            e.text(INK, (step++) + ". " + t("book.eclipse.ritual.step.abyss_structure"));
+        } else if (!ritual.isCircleExempt()) {
             int size = ritual.getCircleSize().getSize();
-            book.text("§0", (step++) + ". " + t("book.eclipse.ritual.step.circle", size, size));
+            String key;
+            if (groupOf(ritual) == 2) {
+                e.text(INK, (step++) + ". " + t("book.eclipse.ritual.step.moon_structure"));
+                key = null;
+            } else {
+                key = ritual.isCumulativeRings() ? "book.eclipse.ritual.step.circle_rings" : "book.eclipse.ritual.step.circle";
+            }
+            if (key != null) {
+                e.text(INK, (step++) + ". " + t(key, size, size));
+            }
         } else {
-            book.text("§0", (step++) + ". " + t("book.eclipse.ritual.step.no_circle"));
+            e.text(INK, (step++) + ". " + t("book.eclipse.ritual.step.no_circle"));
         }
         if (ritual.getRitualPowerCost() > 0) {
-            book.text("§0", (step++) + ". " + t("book.eclipse.ritual.step.power", ritual.getRitualPowerCost()));
+            e.text(INK, (step++) + ". " + t("book.eclipse.ritual.step.power", ritual.getRitualPowerCost()));
         }
         if (primary != null) {
-            book.text("§0", (step++) + ". " + t("book.eclipse.ritual.step.primary", ingredientName(primary)));
+            e.text(INK, (step++) + ". " + t("book.eclipse.ritual.step.primary", ingredientName(primary)));
         }
         if (!ritual.getOfferings().isEmpty()) {
-            book.text("§0", (step++) + ". " + t("book.eclipse.ritual.step.offerings"));
+            e.text(INK, (step++) + ". " + t("book.eclipse.ritual.step.offerings"));
         }
-        book.text("§0", (step++) + ". " + t("book.eclipse.ritual.step.start", Math.max(1, ritual.getDurationTicks() / 20)));
+        e.text(INK, (step++) + ". " + t("book.eclipse.ritual.step.start", Math.max(1, ritual.getDurationTicks() / 20)));
         if (ritual.requiresInitiatorNearby()) {
-            book.text("§8", t("book.eclipse.ritual.step.stay_close"));
+            e.text(0xFF6B5A3A, t("book.eclipse.ritual.step.stay_close"));
         }
 
-        // Requisitos
         List<String> requirements = new ArrayList<>();
         for (RitualRequirement requirement : ritual.getRequirements()) {
             requirements.add(requirementText(requirement));
         }
         if (!requirements.isEmpty()) {
-            book.blank();
-            book.ensureLines(3);
-            book.text("§4§l", t("book.eclipse.ritual.requirements"));
+            e.blank();
+            e.keepTogether(3);
+            e.heading(0xFF8A1E1E, t("book.eclipse.ritual.requirements"));
             for (String requirement : requirements) {
-                book.text("§0", "- " + requirement);
+                e.text(INK, "- " + requirement);
             }
         }
+        e.pin(new RitualCirclePage(ritual));
     }
 
     private static String altarStep(Ritual ritual) {

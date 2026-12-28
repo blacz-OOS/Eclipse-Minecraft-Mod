@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:aetherite_pickaxe",
+      "required": false
+    },
+    {
+      "id": "eclipse:cinderite_pickaxe",
+      "required": false
+    },
+    {
+      "id": "eclipse:espectum_pickaxe",
+      "required": false
+    },
+    {
+      "id": "eclipse:florium_pickaxe",
+      "required": false
+    },
+    {
+      "id": "eclipse:lunar_pickaxe",
+      "required": false
+    },
+    {
+      "id": "eclipse:ruby_pickaxe",
+      "required": false
+    },
+    {
+      "id": "eclipse:tenebrium_pickaxe",
+      "required": false
+    }
+  ]
+}

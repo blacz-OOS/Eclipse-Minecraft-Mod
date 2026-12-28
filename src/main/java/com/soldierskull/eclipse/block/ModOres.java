@@ -103,16 +103,16 @@ public final class ModOres {
     }
 
     static {
-        //                         nome         pick  dureza resist luz  gema
+        //                         nome         pick  dureza resist luz  gema   (pick = nivel de ferramenta exigido; subiu +1)
         // Prata: bloco e item do minerio agora registrados aqui; raw_silver/silver ficam em ModItems.
-        SILVER    = define("silver",    2, 2.5F, 2.5F, 0, ModItems.RAW_SILVER, ModItems.SILVER_INGOT);
-        TENEBRIUM = define("tenebrium", 3, 5.0F, 6.0F, 0, false);
-        CINDERITE = define("cinderite", 2, 3.5F, 3.5F, 6, false);
-        AETHERITE = define("aetherite", 3, 4.5F, 6.0F, 8, false);
-        LUNAR     = define("lunar",     2, 3.5F, 3.5F, 4, false);
-        FLORIUM   = define("florium",   1, 3.0F, 3.0F, 0, false);
-        ESPECTUM  = define("espectum",  2, 3.5F, 3.5F, 0, false);
-        RUBY      = define("ruby",      2, 3.0F, 3.0F, 0, true);
+        SILVER    = define("silver",    3, 2.5F, 2.5F, 0, ModItems.RAW_SILVER, ModItems.SILVER_INGOT);
+        TENEBRIUM = define("tenebrium", 4, 5.0F, 6.0F, 0, false);
+        CINDERITE = define("cinderite", 3, 3.5F, 3.5F, 6, false);
+        AETHERITE = define("aetherite", 4, 4.5F, 6.0F, 8, false);
+        LUNAR     = define("lunar",     3, 3.5F, 3.5F, 4, false);
+        FLORIUM   = define("florium",   2, 3.0F, 3.0F, 0, false);
+        ESPECTUM  = define("espectum",  3, 3.5F, 3.5F, 0, false);
+        RUBY      = define("ruby",      3, 3.0F, 3.0F, 0, true);
     }
 
     public static void register(IEventBus eventBus) {

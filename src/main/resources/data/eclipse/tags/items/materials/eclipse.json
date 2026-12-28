@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:eclipse_crystal",
+      "required": false
+    },
+    {
+      "id": "eclipse:eclipse_fragment",
+      "required": false
+    },
+    {
+      "id": "eclipse:eclipse_essence",
+      "required": false
+    }
+  ]
+}

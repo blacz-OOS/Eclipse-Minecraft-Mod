@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:aether_talisman",
+      "required": false
+    },
+    {
+      "id": "eclipse:blood_talisman",
+      "required": false
+    },
+    {
+      "id": "eclipse:ember_talisman",
+      "required": false
+    },
+    {
+      "id": "eclipse:lunar_talisman",
+      "required": false
+    },
+    {
+      "id": "eclipse:specter_talisman",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:tenebrium_helmet",
+      "required": false
+    },
+    {
+      "id": "eclipse:tenebrium_chestplate",
+      "required": false
+    },
+    {
+      "id": "eclipse:tenebrium_leggings",
+      "required": false
+    },
+    {
+      "id": "eclipse:tenebrium_boots",
+      "required": false
+    }
+  ]
+}

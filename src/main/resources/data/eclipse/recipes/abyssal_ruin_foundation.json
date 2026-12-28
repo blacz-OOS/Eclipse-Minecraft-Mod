@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "OTO",
+    "TCT",
+    "OTO"
+  ],
+  "key": {
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "T": {
+      "item": "eclipse:tenebrium_ingot"
+    },
+    "C": {
+      "item": "eclipse:abyss_crystal"
+    }
+  },
+  "result": {
+    "item": "eclipse:abyssal_ruin_foundation",
+    "count": 8
+  }
+}

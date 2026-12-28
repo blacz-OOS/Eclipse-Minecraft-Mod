@@ -1,9 +1,9 @@
 {
   "precipitation": "none",
-  "category": "none",
-  "depth": 0.1,
-  "scale": 0.2,
-  "temperature": 0.2,
+  "category": "forest",
+  "depth": 0.15,
+  "scale": 0.3,
+  "temperature": 0.4,
   "downfall": 0.0,
   "effects": {
     "sky_color": 1315860,
@@ -42,7 +42,18 @@
   },
   "carvers": {
     "air": [
-      "minecraft:cave"
+      {
+        "type": "minecraft:cave",
+        "config": {
+          "probability": 0.2
+        }
+      },
+      {
+        "type": "minecraft:canyon",
+        "config": {
+          "probability": 0.03
+        }
+      }
     ]
   },
   "features": [
@@ -52,11 +63,23 @@
     [],
     [],
     [],
-    [],
-    [],
+    [
+      "minecraft:ore_coal",
+      "minecraft:ore_iron",
+      "minecraft:ore_gold",
+      "minecraft:ore_redstone",
+      "minecraft:ore_diamond"
+    ],
+    [
+      "minecraft:spring_lava"
+    ],
     [
       {
         "type": "eclipse:death_lands_trees",
+        "config": {}
+      },
+      {
+        "type": "eclipse:abyss_ghost_caps",
         "config": {}
       }
     ],
@@ -85,9 +108,9 @@
       },
       {
         "type": "eclipse:ash_ghoul",
-        "weight": 14,
+        "weight": 8,
         "minCount": 2,
-        "maxCount": 4
+        "maxCount": 3
       },
       {
         "type": "eclipse:void_observer",
@@ -96,16 +119,10 @@
         "maxCount": 3
       },
       {
-        "type": "eclipse:ember_imp",
-        "weight": 8,
-        "minCount": 3,
-        "maxCount": 5
-      },
-      {
         "type": "eclipse:dry_body",
-        "weight": 10,
-        "minCount": 2,
-        "maxCount": 3
+        "weight": 2,
+        "minCount": 1,
+        "maxCount": 2
       },
       {
         "type": "eclipse:mist_ghoulin",
@@ -120,16 +137,10 @@
         "maxCount": 1
       },
       {
-        "type": "eclipse:sulfur_hound",
-        "weight": 3,
-        "minCount": 2,
-        "maxCount": 3
-      },
-      {
         "type": "eclipse:forest_specter",
-        "weight": 8,
+        "weight": 2,
         "minCount": 1,
-        "maxCount": 2
+        "maxCount": 1
       },
       {
         "type": "eclipse:wendigo",
@@ -139,9 +150,9 @@
       },
       {
         "type": "eclipse:ghost",
-        "weight": 8,
+        "weight": 2,
         "minCount": 1,
-        "maxCount": 3
+        "maxCount": 1
       },
       {
         "type": "minecraft:zombie",
@@ -156,12 +167,6 @@
         "maxCount": 1
       },
       {
-        "type": "minecraft:husk",
-        "weight": 2,
-        "minCount": 2,
-        "maxCount": 3
-      },
-      {
         "type": "minecraft:skeleton",
         "weight": 4,
         "minCount": 2,
@@ -172,12 +177,6 @@
         "weight": 2,
         "minCount": 1,
         "maxCount": 3
-      },
-      {
-        "type": "minecraft:wither_skeleton",
-        "weight": 2,
-        "minCount": 1,
-        "maxCount": 2
       },
       {
         "type": "minecraft:creeper",
@@ -192,12 +191,6 @@
         "maxCount": 3
       },
       {
-        "type": "minecraft:cave_spider",
-        "weight": 3,
-        "minCount": 2,
-        "maxCount": 3
-      },
-      {
         "type": "minecraft:enderman",
         "weight": 2,
         "minCount": 1,
@@ -208,42 +201,6 @@
         "weight": 1,
         "minCount": 1,
         "maxCount": 1
-      },
-      {
-        "type": "minecraft:slime",
-        "weight": 3,
-        "minCount": 1,
-        "maxCount": 2
-      },
-      {
-        "type": "minecraft:magma_cube",
-        "weight": 2,
-        "minCount": 1,
-        "maxCount": 2
-      },
-      {
-        "type": "minecraft:silverfish",
-        "weight": 2,
-        "minCount": 2,
-        "maxCount": 3
-      },
-      {
-        "type": "minecraft:blaze",
-        "weight": 2,
-        "minCount": 1,
-        "maxCount": 2
-      },
-      {
-        "type": "minecraft:ghast",
-        "weight": 1,
-        "minCount": 1,
-        "maxCount": 1
-      },
-      {
-        "type": "minecraft:hoglin",
-        "weight": 2,
-        "minCount": 1,
-        "maxCount": 2
       }
     ],
     "creature": [],

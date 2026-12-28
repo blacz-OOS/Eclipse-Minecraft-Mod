@@ -9,12 +9,11 @@ public class KeyInit {
 
     public static KeyBinding openStatusKey;
 
-    /**
-     * As 5 teclas de habilidade (key.eclipse.skill_1..5).
-     * A tecla 1 é fixa na habilidade-assinatura da raça/facção.
-     * As teclas 2..5 são atribuídas pelo jogador na Árvore de Habilidades.
-     */
-    public static final KeyBinding[] skillKeys = new KeyBinding[SkillHotkeys.SLOTS];
+    /** Ativa a habilidade selecionada no seletor da HUD (padrão: Alt esquerdo). */
+    public static KeyBinding activateSkillKey;
+
+    /** Segurar + rolar o scroll troca a habilidade selecionada (padrão: Ctrl esquerdo). */
+    public static KeyBinding cycleSkillKey;
 
     /**
      * Abre/fecha a SkillTreeScreen.
@@ -38,21 +37,26 @@ public class KeyInit {
         );
         ClientRegistry.registerKeyBinding(openStatusKey);
 
-        // Teclas de habilidades: G, H, J, V e B.
-        // IN_GAME permite ativá-las somente quando nenhuma GUI estiver aberta.
-        int[] defaultKeys = {71, 72, 74, 86, 66};
+        // Seletor de habilidades: Ctrl esquerdo + scroll troca, Alt esquerdo ativa.
+        // Lidas pelo evento cru de tecla/scroll (SkillSelectorHud), então funcionam mesmo
+        // que o jogador troque as teclas em Opções > Controles.
+        cycleSkillKey = new KeyBinding(
+                "key.eclipse.skill_cycle",
+                KeyConflictContext.IN_GAME,
+                Type.KEYSYM,
+                341, // GLFW_KEY_LEFT_CONTROL
+                "key.categories.eclipse"
+        );
+        ClientRegistry.registerKeyBinding(cycleSkillKey);
 
-        for (int i = 0; i < SkillHotkeys.SLOTS; i++) {
-            skillKeys[i] = new KeyBinding(
-                    "key.eclipse.skill_" + (i + 1),
-                    KeyConflictContext.IN_GAME,
-                    Type.KEYSYM,
-                    defaultKeys[i],
-                    "key.categories.eclipse"
-            );
-
-            ClientRegistry.registerKeyBinding(skillKeys[i]);
-        }
+        activateSkillKey = new KeyBinding(
+                "key.eclipse.skill_activate",
+                KeyConflictContext.IN_GAME,
+                Type.KEYSYM,
+                342, // GLFW_KEY_LEFT_ALT
+                "key.categories.eclipse"
+        );
+        ClientRegistry.registerKeyBinding(activateSkillKey);
 
         // N: abre/fecha a árvore de habilidades.
         // UNIVERSAL permite fechar a tela mesmo quando ela já está aberta.

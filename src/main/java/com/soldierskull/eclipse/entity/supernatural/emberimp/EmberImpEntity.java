@@ -60,6 +60,10 @@ public class EmberImpEntity extends MonsterEntity implements ISupernaturalMob {
 
     @Override
     protected void registerGoals() {
+        this.goalSelector.addGoal(0, new net.minecraft.entity.ai.goal.SwimGoal(this));
+        this.targetSelector.addGoal(0, new net.minecraft.entity.ai.goal.HurtByTargetGoal(this));
+        this.goalSelector.addGoal(8, new net.minecraft.entity.ai.goal.LookAtGoal(this, net.minecraft.entity.player.PlayerEntity.class, 8.0F));
+        this.goalSelector.addGoal(9, new net.minecraft.entity.ai.goal.LookRandomlyGoal(this));
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.3D, true));
         this.goalSelector.addGoal(2, new net.minecraft.entity.ai.goal.WaterAvoidingRandomWalkingGoal(this, 1.0D));
         this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, PlayerEntity.class, true));
@@ -70,6 +74,7 @@ public class EmberImpEntity extends MonsterEntity implements ISupernaturalMob {
         boolean result = super.doHurtTarget(target);
         if (result && this.random.nextFloat() < 0.20F) {
             target.setSecondsOnFire(5);
+            this.playSound(com.soldierskull.eclipse.entity.supernatural.ModMobSounds.EMBER_IMP_IGNITE.get(), 0.7F, 1.0F);
             this.entityData.set(IGNITE_PULSE, IGNITE_PULSE_DURATION);
         }
         return result;
@@ -93,5 +98,20 @@ public class EmberImpEntity extends MonsterEntity implements ISupernaturalMob {
     @Override
     public SupernaturalRank getSupernaturalRank() {
         return SupernaturalRank.COMMON;
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getAmbientSound() {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.EMBER_IMP_AMBIENT.get();
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getHurtSound(net.minecraft.util.DamageSource source) {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.EMBER_IMP_HURT.get();
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getDeathSound() {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.EMBER_IMP_DEATH.get();
     }
 }

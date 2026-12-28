@@ -1,0 +1,37 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#eclipse:ingots",
+      "required": false
+    },
+    {
+      "id": "#eclipse:gems",
+      "required": false
+    },
+    {
+      "id": "#eclipse:raw_materials",
+      "required": false
+    },
+    {
+      "id": "#eclipse:materials/abyss",
+      "required": false
+    },
+    {
+      "id": "#eclipse:materials/eclipse",
+      "required": false
+    },
+    {
+      "id": "#eclipse:materials/lunar",
+      "required": false
+    },
+    {
+      "id": "#eclipse:materials/spectral",
+      "required": false
+    },
+    {
+      "id": "#eclipse:mob_drops",
+      "required": false
+    }
+  ]
+}

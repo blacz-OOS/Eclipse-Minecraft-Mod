@@ -7,50 +7,48 @@ import net.minecraft.client.renderer.model.ModelRenderer;
 import net.minecraft.util.math.MathHelper;
 
 /**
- * Modelo do Lobisomem Hispo (GERADO por gen_hispo.py a partir de uma única lista de caixas -
- * a textura hispo_werewolf.png é empacotada da mesma lista, então o UV sempre bate).
+ * Modelo do Lobisomem Hispo (v2, gerado por gen.py a partir de uma única lista de caixas -
+ * a textura hispo_werewolf.png e o .bbmodel saem da mesma lista, então o UV sempre bate).
  *
- * Silhueta: quadrúpede de postura baixa, tronco alongado com peito e ombros largos e quadril mais
- * baixo; membros dianteiros compridos e musculosos com patas em forma de mão e garras; pernas
- * traseiras digitígradas (coxa, canela, metatarso e pé); crânio robusto, focinho largo, mandíbula
- * pesada articulada e presas; pelagem em volumes angulares na nuca, nos ombros, na coluna e nos flancos.
+ * Silhueta (referência: ilustração "fig. 5 - Hispo"): predador encurvado e magro; ombros altos e
+ * corcunda de pelos eriçados, costelas à mostra, braços longos que quase tocam o chão e terminam em
+ * patas com garras, pernas traseiras digitígradas, cabeça baixa de focinho longo, juba desgrenhada na
+ * nuca e cauda longa e farta. Olhos brancos brilhantes (camada HispoEyesLayer).
  *
- * Animações: andar e correr (marcha diagonal), rosnar/postura agressiva, ataque (garras + mordida),
- * investida (salto), recuperação (ofegante, vulnerável) e morte. A instância do modelo é compartilhada
- * por todos os Hispos, então a pose é restaurada por inteiro a cada quadro (resetPose).
+ * Animações: andar e correr (marcha diagonal), rosnar/postura de caça, ataque (garras + mordida),
+ * investida (salto), recuperação (ofegante) e morte. A instância do modelo é compartilhada por todos os
+ * Hispos, então a pose é restaurada por inteiro a cada quadro (resetPose).
  */
 public class HispoWerewolfModel extends EntityModel<HispoWerewolfEntity> {
 
     private static final float DEG = 0.017453292F;
 
     private final ModelRenderer all;
-    private final ModelRenderer chest;
-    private final ModelRenderer abdomen;
     private final ModelRenderer hips;
-    private final ModelRenderer ruff;
-    private final ModelRenderer mane;
+    private final ModelRenderer abdomen;
+    private final ModelRenderer chest;
+    private final ModelRenderer hump;
     private final ModelRenderer spikeA;
     private final ModelRenderer spikeB;
     private final ModelRenderer spikeC;
-    private final ModelRenderer tuftR;
-    private final ModelRenderer tuftL;
     private final ModelRenderer spineD;
     private final ModelRenderer spineE;
-    private final ModelRenderer spineF;
-    private final ModelRenderer flankR;
-    private final ModelRenderer flankL;
     private final ModelRenderer neck;
+    private final ModelRenderer maneNeck;
+    private final ModelRenderer maneSideR;
+    private final ModelRenderer maneSideL;
+    private final ModelRenderer ruff;
     private final ModelRenderer head;
     private final ModelRenderer jaw;
     private final ModelRenderer earR;
     private final ModelRenderer earL;
-    private final ModelRenderer cheekR;
-    private final ModelRenderer cheekL;
     private final ModelRenderer armR;
     private final ModelRenderer foreR;
+    private final ModelRenderer elbowR;
     private final ModelRenderer handR;
     private final ModelRenderer armL;
     private final ModelRenderer foreL;
+    private final ModelRenderer elbowL;
     private final ModelRenderer handL;
     private final ModelRenderer thighR;
     private final ModelRenderer shinR;
@@ -61,7 +59,8 @@ public class HispoWerewolfModel extends EntityModel<HispoWerewolfEntity> {
     private final ModelRenderer metaL;
     private final ModelRenderer footL;
     private final ModelRenderer tail;
-    private final ModelRenderer tailTip;
+    private final ModelRenderer tail2;
+    private final ModelRenderer tail3;
 
     private final ModelRenderer[] poseParts;
     private final float[][] basePose;
@@ -73,247 +72,241 @@ public class HispoWerewolfModel extends EntityModel<HispoWerewolfEntity> {
         all = new ModelRenderer(this);
         all.setPos(0.0F, 24.0F, 0.0F);
 
-        chest = new ModelRenderer(this);
-        chest.setPos(0.0F, -18.0F, -5.0F);
-        all.addChild(chest);
-        chest.texOffs(0, 0).addBox(-6.5F, -6.0F, -6.0F, 13.0F, 12.0F, 12.0F, 0.0F, false);
+        hips = new ModelRenderer(this);
+        hips.setPos(0.0F, -17.0F, 9.0F);
+        all.addChild(hips);
+        hips.texOffs(50, 0).addBox(-5.0F, -4.0F, -4.0F, 10.0F, 9.0F, 9.0F, 0.0F, false);
 
         abdomen = new ModelRenderer(this);
-        abdomen.setPos(0.0F, -17.0F, 3.0F);
+        abdomen.setPos(0.0F, -19.0F, 1.0F);
         all.addChild(abdomen);
-        abdomen.texOffs(50, 0).addBox(-5.0F, -5.0F, -1.0F, 10.0F, 10.0F, 10.0F, 0.0F, false);
+        abdomen.texOffs(88, 0).addBox(-4.5F, -3.0F, -4.0F, 9.0F, 9.0F, 8.0F, 0.0F, false);
 
-        hips = new ModelRenderer(this);
-        hips.setPos(0.0F, -16.5F, 12.0F);
-        all.addChild(hips);
-        hips.texOffs(0, 24).addBox(-5.0F, -4.5F, -2.0F, 10.0F, 9.0F, 7.0F, 0.0F, false);
+        chest = new ModelRenderer(this);
+        chest.setPos(0.0F, -22.0F, -7.0F);
+        all.addChild(chest);
+        chest.texOffs(0, 0).addBox(-6.5F, -6.0F, -6.0F, 13.0F, 14.0F, 12.0F, 0.0F, false);
 
-        ruff = new ModelRenderer(this);
-        ruff.setPos(0.0F, 6.0F, -2.0F);
-        chest.addChild(ruff);
-        setRotationAngle(ruff, 0.2F, 0.0F, 0.0F);
-        ruff.texOffs(32, 66).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 3.0F, 7.0F, 0.0F, false);
-
-        mane = new ModelRenderer(this);
-        mane.setPos(0.0F, -6.0F, -3.5F);
-        chest.addChild(mane);
-        setRotationAngle(mane, -0.22F, 0.0F, 0.0F);
-        mane.texOffs(48, 40).addBox(-5.0F, -4.0F, -4.0F, 10.0F, 5.0F, 8.0F, 0.0F, false);
+        hump = new ModelRenderer(this);
+        hump.setPos(0.0F, -5.0F, -1.0F);
+        chest.addChild(hump);
+        setRotationAngle(hump, 0.15F, 0.0F, 0.0F);
+        hump.texOffs(0, 59).addBox(-5.5F, -4.0F, -4.0F, 11.0F, 5.0F, 8.0F, 0.0F, false);
 
         spikeA = new ModelRenderer(this);
-        spikeA.setPos(-2.5F, -6.0F, -5.0F);
+        spikeA.setPos(-2.5F, -9.0F, -2.0F);
         chest.addChild(spikeA);
-        setRotationAngle(spikeA, 0.5F, 0.0F, -0.3F);
-        spikeA.texOffs(74, 66).addBox(-1.5F, -6.0F, -1.5F, 3.0F, 6.0F, 3.0F, 0.0F, false);
+        setRotationAngle(spikeA, 0.55F, 0.0F, -0.25F);
+        spikeA.texOffs(60, 83).addBox(-1.5F, -5.0F, -1.5F, 3.0F, 5.0F, 3.0F, 0.0F, false);
 
         spikeB = new ModelRenderer(this);
-        spikeB.setPos(2.5F, -6.0F, -5.0F);
+        spikeB.setPos(2.5F, -9.0F, -2.0F);
         chest.addChild(spikeB);
-        setRotationAngle(spikeB, 0.5F, 0.0F, 0.3F);
-        spikeB.texOffs(86, 66).addBox(-1.5F, -6.0F, -1.5F, 3.0F, 6.0F, 3.0F, 0.0F, false);
+        setRotationAngle(spikeB, 0.55F, 0.0F, 0.25F);
+        spikeB.texOffs(72, 83).addBox(-1.5F, -5.0F, -1.5F, 3.0F, 5.0F, 3.0F, 0.0F, false);
 
         spikeC = new ModelRenderer(this);
-        spikeC.setPos(0.0F, -6.5F, -1.5F);
+        spikeC.setPos(0.0F, -9.0F, 1.0F);
         chest.addChild(spikeC);
-        setRotationAngle(spikeC, 0.6F, 0.0F, 0.0F);
-        spikeC.texOffs(62, 66).addBox(-1.5F, -7.0F, -1.5F, 3.0F, 7.0F, 3.0F, 0.0F, false);
-
-        tuftR = new ModelRenderer(this);
-        tuftR.setPos(-6.0F, -5.0F, -2.0F);
-        chest.addChild(tuftR);
-        setRotationAngle(tuftR, 0.0F, 0.0F, -0.6F);
-        tuftR.texOffs(16, 54).addBox(-2.0F, -5.0F, -3.0F, 4.0F, 5.0F, 6.0F, 0.0F, false);
-
-        tuftL = new ModelRenderer(this);
-        tuftL.setPos(6.0F, -5.0F, -2.0F);
-        chest.addChild(tuftL);
-        setRotationAngle(tuftL, 0.0F, 0.0F, 0.6F);
-        tuftL.texOffs(36, 54).addBox(-2.0F, -5.0F, -3.0F, 4.0F, 5.0F, 6.0F, 0.0F, false);
+        setRotationAngle(spikeC, 0.7F, 0.0F, 0.0F);
+        spikeC.texOffs(108, 72).addBox(-1.5F, -6.0F, -1.5F, 3.0F, 6.0F, 3.0F, 0.0F, false);
 
         spineD = new ModelRenderer(this);
-        spineD.setPos(0.0F, -5.0F, 2.0F);
+        spineD.setPos(0.0F, -3.0F, 0.0F);
         abdomen.addChild(spineD);
-        setRotationAngle(spineD, 0.7F, 0.0F, 0.0F);
-        spineD.texOffs(44, 77).addBox(-1.0F, -5.0F, -1.5F, 2.0F, 5.0F, 3.0F, 0.0F, false);
+        setRotationAngle(spineD, 0.8F, 0.0F, 0.0F);
+        spineD.texOffs(52, 92).addBox(-1.0F, -4.0F, -1.5F, 2.0F, 4.0F, 3.0F, 0.0F, false);
 
         spineE = new ModelRenderer(this);
-        spineE.setPos(0.0F, -5.0F, 7.0F);
-        abdomen.addChild(spineE);
-        setRotationAngle(spineE, 0.75F, 0.0F, 0.0F);
-        spineE.texOffs(20, 86).addBox(-1.0F, -4.0F, -1.5F, 2.0F, 4.0F, 3.0F, 0.0F, false);
-
-        spineF = new ModelRenderer(this);
-        spineF.setPos(0.0F, -4.5F, 3.0F);
-        hips.addChild(spineF);
-        setRotationAngle(spineF, 0.85F, 0.0F, 0.0F);
-        spineF.texOffs(30, 86).addBox(-1.0F, -4.0F, -1.5F, 2.0F, 4.0F, 3.0F, 0.0F, false);
-
-        flankR = new ModelRenderer(this);
-        flankR.setPos(-5.0F, -1.0F, 3.0F);
-        abdomen.addChild(flankR);
-        setRotationAngle(flankR, 0.0F, 0.0F, -0.35F);
-        flankR.texOffs(56, 54).addBox(-1.0F, -3.0F, -3.0F, 2.0F, 5.0F, 6.0F, 0.0F, false);
-
-        flankL = new ModelRenderer(this);
-        flankL.setPos(5.0F, -1.0F, 3.0F);
-        abdomen.addChild(flankL);
-        setRotationAngle(flankL, 0.0F, 0.0F, 0.35F);
-        flankL.texOffs(72, 54).addBox(-1.0F, -3.0F, -3.0F, 2.0F, 5.0F, 6.0F, 0.0F, false);
+        spineE.setPos(0.0F, -4.0F, 2.0F);
+        hips.addChild(spineE);
+        setRotationAngle(spineE, 0.85F, 0.0F, 0.0F);
+        spineE.texOffs(62, 92).addBox(-1.0F, -4.0F, -1.5F, 2.0F, 4.0F, 3.0F, 0.0F, false);
 
         neck = new ModelRenderer(this);
-        neck.setPos(0.0F, -21.5F, -9.0F);
-        all.addChild(neck);
-        setRotationAngle(neck, 0.35F, 0.0F, 0.0F);
-        neck.texOffs(90, 0).addBox(-4.0F, -4.0F, -8.0F, 8.0F, 8.0F, 9.0F, 0.0F, false);
+        neck.setPos(0.0F, -3.0F, -4.0F);
+        chest.addChild(neck);
+        setRotationAngle(neck, 0.6F, 0.0F, 0.0F);
+        neck.texOffs(48, 26).addBox(-3.5F, -4.0F, -8.0F, 7.0F, 8.0F, 8.0F, 0.0F, false);
+
+        maneNeck = new ModelRenderer(this);
+        maneNeck.setPos(0.0F, -4.0F, -2.0F);
+        neck.addChild(maneNeck);
+        maneNeck.texOffs(82, 59).addBox(-4.5F, -3.0F, -6.0F, 9.0F, 4.0F, 8.0F, 0.0F, false);
+
+        maneSideR = new ModelRenderer(this);
+        maneSideR.setPos(-4.5F, 0.0F, -3.0F);
+        neck.addChild(maneSideR);
+        setRotationAngle(maneSideR, 0.0F, 0.0F, -0.2F);
+        maneSideR.texOffs(52, 43).addBox(-1.5F, -3.0F, -5.0F, 2.0F, 7.0F, 7.0F, 0.0F, false);
+
+        maneSideL = new ModelRenderer(this);
+        maneSideL.setPos(4.5F, 0.0F, -3.0F);
+        neck.addChild(maneSideL);
+        setRotationAngle(maneSideL, 0.0F, 0.0F, 0.2F);
+        maneSideL.texOffs(70, 43).addBox(-0.5F, -3.0F, -5.0F, 2.0F, 7.0F, 7.0F, 0.0F, false);
+
+        ruff = new ModelRenderer(this);
+        ruff.setPos(0.0F, 4.0F, -3.0F);
+        neck.addChild(ruff);
+        setRotationAngle(ruff, -0.2F, 0.0F, 0.0F);
+        ruff.texOffs(0, 72).addBox(-3.0F, 0.0F, -5.0F, 6.0F, 4.0F, 7.0F, 0.0F, false);
 
         head = new ModelRenderer(this);
         head.setPos(0.0F, 0.0F, -8.0F);
         neck.addChild(head);
         setRotationAngle(head, -0.35F, 0.0F, 0.0F);
-        head.texOffs(86, 24).addBox(-4.5F, -4.0F, -5.0F, 9.0F, 8.0F, 6.0F, 0.0F, false);
-        head.texOffs(66, 86).addBox(-4.5F, -5.5F, -5.5F, 9.0F, 2.0F, 2.0F, 0.0F, false);
-        head.texOffs(88, 54).addBox(-3.5F, -1.0F, -11.0F, 7.0F, 5.0F, 6.0F, 0.0F, false);
-        head.texOffs(24, 94).addBox(-1.5F, -1.0F, -11.5F, 3.0F, 2.0F, 1.0F, 0.0F, false);
-        head.texOffs(32, 94).addBox(-3.5F, 4.0F, -10.0F, 1.0F, 2.0F, 1.0F, 0.0F, false);
-        head.texOffs(36, 94).addBox(2.5F, 4.0F, -10.0F, 1.0F, 2.0F, 1.0F, 0.0F, false);
+        head.texOffs(88, 43).addBox(-4.5F, -4.0F, -6.0F, 9.0F, 8.0F, 6.0F, 0.0F, false);
+        head.texOffs(84, 92).addBox(-4.5F, -5.0F, -7.0F, 9.0F, 2.0F, 2.0F, 0.0F, false);
+        head.texOffs(26, 72).addBox(-2.5F, 0.0F, -13.0F, 5.0F, 4.0F, 7.0F, 0.0F, false);
+        head.texOffs(18, 100).addBox(-1.5F, -1.0F, -14.0F, 3.0F, 2.0F, 1.0F, 0.0F, false);
+        head.texOffs(26, 100).addBox(-2.5F, 4.0F, -12.0F, 1.0F, 2.0F, 1.0F, 0.0F, false);
+        head.texOffs(30, 100).addBox(1.5F, 4.0F, -12.0F, 1.0F, 2.0F, 1.0F, 0.0F, false);
 
         jaw = new ModelRenderer(this);
-        jaw.setPos(0.0F, 4.0F, -4.0F);
+        jaw.setPos(0.0F, 4.0F, -5.0F);
         head.addChild(jaw);
-        jaw.texOffs(98, 66).addBox(-3.0F, 0.0F, -7.0F, 6.0F, 2.0F, 7.0F, 0.0F, false);
-        jaw.texOffs(64, 94).addBox(-2.5F, -1.0F, -6.9F, 1.0F, 1.0F, 1.0F, 0.0F, false);
-        jaw.texOffs(68, 94).addBox(1.5F, -1.0F, -6.9F, 1.0F, 1.0F, 1.0F, 0.0F, false);
-        jaw.texOffs(52, 86).addBox(-2.0F, 2.0F, -5.0F, 4.0F, 2.0F, 3.0F, 0.0F, false);
+        jaw.texOffs(82, 72).addBox(-2.5F, 0.0F, -8.0F, 5.0F, 2.0F, 8.0F, 0.0F, false);
+        jaw.texOffs(70, 100).addBox(-2.0F, -1.0F, -7.0F, 1.0F, 1.0F, 1.0F, 0.0F, false);
+        jaw.texOffs(74, 100).addBox(1.0F, -1.0F, -7.0F, 1.0F, 1.0F, 1.0F, 0.0F, false);
 
         earR = new ModelRenderer(this);
-        earR.setPos(-3.0F, -4.0F, -1.5F);
+        earR.setPos(-3.5F, -4.0F, -2.0F);
         head.addChild(earR);
-        setRotationAngle(earR, 0.0F, 0.0F, -0.25F);
-        earR.texOffs(88, 86).addBox(-1.0F, -3.0F, -0.5F, 2.0F, 3.0F, 1.0F, 0.0F, false);
+        setRotationAngle(earR, 0.0F, 0.0F, -0.2F);
+        earR.texOffs(72, 92).addBox(-1.0F, -4.0F, -0.5F, 2.0F, 4.0F, 1.0F, 0.0F, false);
 
         earL = new ModelRenderer(this);
-        earL.setPos(3.0F, -4.0F, -1.5F);
+        earL.setPos(3.5F, -4.0F, -2.0F);
         head.addChild(earL);
-        setRotationAngle(earL, 0.0F, 0.0F, 0.25F);
-        earL.texOffs(94, 86).addBox(-1.0F, -3.0F, -0.5F, 2.0F, 3.0F, 1.0F, 0.0F, false);
-
-        cheekR = new ModelRenderer(this);
-        cheekR.setPos(-4.0F, 0.0F, -2.0F);
-        head.addChild(cheekR);
-        setRotationAngle(cheekR, 0.0F, -0.25F, 0.0F);
-        cheekR.texOffs(54, 77).addBox(-2.0F, -1.0F, -1.5F, 2.0F, 4.0F, 4.0F, 0.0F, false);
-
-        cheekL = new ModelRenderer(this);
-        cheekL.setPos(4.0F, 0.0F, -2.0F);
-        head.addChild(cheekL);
-        setRotationAngle(cheekL, 0.0F, 0.25F, 0.0F);
-        cheekL.texOffs(66, 77).addBox(0.0F, -1.0F, -1.5F, 2.0F, 4.0F, 4.0F, 0.0F, false);
+        setRotationAngle(earL, 0.0F, 0.0F, 0.2F);
+        earL.texOffs(78, 92).addBox(-1.0F, -4.0F, -0.5F, 2.0F, 4.0F, 1.0F, 0.0F, false);
 
         armR = new ModelRenderer(this);
-        armR.setPos(-7.5F, -18.8203F, -6.0F);
+        armR.setPos(-8.0F, -26.0F, -9.0F);
         all.addChild(armR);
-        setRotationAngle(armR, 0.15F, 0.0F, 0.0F);
-        armR.texOffs(0, 40).addBox(-3.0F, 0.0F, -3.0F, 6.0F, 8.0F, 6.0F, 0.0F, false);
+        setRotationAngle(armR, -0.15F, 0.0F, 0.0F);
+        armR.texOffs(0, 26).addBox(-3.0F, -1.0F, -3.0F, 6.0F, 11.0F, 6.0F, 0.0F, false);
 
         foreR = new ModelRenderer(this);
-        foreR.setPos(0.0F, 8.0F, 0.0F);
+        foreR.setPos(0.0F, 10.0F, 0.0F);
         armR.addChild(foreR);
-        setRotationAngle(foreR, -0.3F, 0.0F, 0.0F);
-        foreR.texOffs(100, 40).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 8.0F, 4.0F, 0.0F, false);
+        setRotationAngle(foreR, 0.3F, 0.0F, 0.0F);
+        foreR.texOffs(78, 26).addBox(-2.5F, 0.0F, -2.5F, 5.0F, 11.0F, 5.0F, 0.0F, false);
+
+        elbowR = new ModelRenderer(this);
+        elbowR.setPos(0.0F, 1.0F, 2.5F);
+        foreR.addChild(elbowR);
+        setRotationAngle(elbowR, 0.5F, 0.0F, 0.0F);
+        elbowR.texOffs(84, 83).addBox(-1.5F, -1.0F, 0.0F, 3.0F, 5.0F, 3.0F, 0.0F, false);
 
         handR = new ModelRenderer(this);
-        handR.setPos(0.0F, 8.0F, 0.0F);
+        handR.setPos(0.0F, 11.0F, 0.0F);
         foreR.addChild(handR);
-        setRotationAngle(handR, 0.15F, 0.0F, 0.0F);
-        handR.texOffs(0, 77).addBox(-2.5F, 0.0F, -3.5F, 5.0F, 3.0F, 6.0F, 0.0F, false);
-        handR.texOffs(100, 86).addBox(-2.0F, 1.5F, -6.5F, 1.0F, 1.0F, 3.0F, 0.0F, false);
-        handR.texOffs(108, 86).addBox(-0.5F, 1.5F, -6.5F, 1.0F, 1.0F, 3.0F, 0.0F, false);
-        handR.texOffs(116, 86).addBox(1.0F, 1.5F, -6.5F, 1.0F, 1.0F, 3.0F, 0.0F, false);
+        setRotationAngle(handR, -0.15F, 0.0F, 0.0F);
+        handR.texOffs(0, 83).addBox(-2.5F, 0.0F, -3.0F, 5.0F, 3.0F, 6.0F, 0.0F, false);
+        handR.texOffs(106, 92).addBox(-2.5F, 3.0F, -5.0F, 1.0F, 2.0F, 2.0F, 0.0F, false);
+        handR.texOffs(112, 92).addBox(-0.5F, 3.0F, -5.0F, 1.0F, 2.0F, 2.0F, 0.0F, false);
+        handR.texOffs(118, 92).addBox(1.5F, 3.0F, -5.0F, 1.0F, 2.0F, 2.0F, 0.0F, false);
 
         armL = new ModelRenderer(this);
-        armL.setPos(7.5F, -18.8203F, -6.0F);
+        armL.setPos(8.0F, -26.0F, -9.0F);
         all.addChild(armL);
-        setRotationAngle(armL, 0.15F, 0.0F, 0.0F);
-        armL.texOffs(24, 40).addBox(-3.0F, 0.0F, -3.0F, 6.0F, 8.0F, 6.0F, 0.0F, false);
+        setRotationAngle(armL, -0.15F, 0.0F, 0.0F);
+        armL.texOffs(24, 26).addBox(-3.0F, -1.0F, -3.0F, 6.0F, 11.0F, 6.0F, 0.0F, false);
 
         foreL = new ModelRenderer(this);
-        foreL.setPos(0.0F, 8.0F, 0.0F);
+        foreL.setPos(0.0F, 10.0F, 0.0F);
         armL.addChild(foreL);
-        setRotationAngle(foreL, -0.3F, 0.0F, 0.0F);
-        foreL.texOffs(0, 54).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 8.0F, 4.0F, 0.0F, false);
+        setRotationAngle(foreL, 0.3F, 0.0F, 0.0F);
+        foreL.texOffs(98, 26).addBox(-2.5F, 0.0F, -2.5F, 5.0F, 11.0F, 5.0F, 0.0F, false);
+
+        elbowL = new ModelRenderer(this);
+        elbowL.setPos(0.0F, 1.0F, 2.5F);
+        foreL.addChild(elbowL);
+        setRotationAngle(elbowL, 0.5F, 0.0F, 0.0F);
+        elbowL.texOffs(96, 83).addBox(-1.5F, -1.0F, 0.0F, 3.0F, 5.0F, 3.0F, 0.0F, false);
 
         handL = new ModelRenderer(this);
-        handL.setPos(0.0F, 8.0F, 0.0F);
+        handL.setPos(0.0F, 11.0F, 0.0F);
         foreL.addChild(handL);
-        setRotationAngle(handL, 0.15F, 0.0F, 0.0F);
-        handL.texOffs(22, 77).addBox(-2.5F, 0.0F, -3.5F, 5.0F, 3.0F, 6.0F, 0.0F, false);
-        handL.texOffs(0, 94).addBox(-2.0F, 1.5F, -6.5F, 1.0F, 1.0F, 3.0F, 0.0F, false);
-        handL.texOffs(8, 94).addBox(-0.5F, 1.5F, -6.5F, 1.0F, 1.0F, 3.0F, 0.0F, false);
-        handL.texOffs(16, 94).addBox(1.0F, 1.5F, -6.5F, 1.0F, 1.0F, 3.0F, 0.0F, false);
+        setRotationAngle(handL, -0.15F, 0.0F, 0.0F);
+        handL.texOffs(22, 83).addBox(-2.5F, 0.0F, -3.0F, 5.0F, 3.0F, 6.0F, 0.0F, false);
+        handL.texOffs(0, 100).addBox(-2.5F, 3.0F, -5.0F, 1.0F, 2.0F, 2.0F, 0.0F, false);
+        handL.texOffs(6, 100).addBox(-0.5F, 3.0F, -5.0F, 1.0F, 2.0F, 2.0F, 0.0F, false);
+        handL.texOffs(12, 100).addBox(1.5F, 3.0F, -5.0F, 1.0F, 2.0F, 2.0F, 0.0F, false);
 
         thighR = new ModelRenderer(this);
-        thighR.setPos(-5.5F, -17.8992F, 14.0F);
+        thighR.setPos(-5.5F, -18.0F, 11.5F);
         all.addChild(thighR);
         setRotationAngle(thighR, -0.6F, 0.0F, 0.0F);
-        thighR.texOffs(34, 24).addBox(-3.0F, -1.5F, -3.5F, 6.0F, 9.0F, 7.0F, 0.0F, false);
+        thighR.texOffs(0, 43).addBox(-3.0F, -1.0F, -3.5F, 6.0F, 9.0F, 7.0F, 0.0F, false);
 
         shinR = new ModelRenderer(this);
-        shinR.setPos(0.0F, 7.0F, 0.0F);
+        shinR.setPos(0.0F, 8.0F, 0.0F);
         thighR.addChild(shinR);
         setRotationAngle(shinR, 1.35F, 0.0F, 0.0F);
-        shinR.texOffs(0, 66).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 7.0F, 4.0F, 0.0F, false);
+        shinR.texOffs(50, 72).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 7.0F, 4.0F, 0.0F, false);
 
         metaR = new ModelRenderer(this);
         metaR.setPos(0.0F, 7.0F, 0.0F);
         shinR.addChild(metaR);
-        setRotationAngle(metaR, -0.75F, 0.0F, 0.0F);
-        metaR.texOffs(78, 77).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 5.0F, 3.0F, 0.0F, false);
+        setRotationAngle(metaR, -0.8F, 0.0F, 0.0F);
+        metaR.texOffs(108, 83).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 5.0F, 3.0F, 0.0F, false);
 
         footR = new ModelRenderer(this);
         footR.setPos(0.0F, 5.0F, 0.0F);
         metaR.addChild(footR);
-        footR.texOffs(90, 77).addBox(-2.0F, 0.0F, -4.0F, 4.0F, 2.0F, 6.0F, 0.0F, false);
-        footR.texOffs(40, 94).addBox(-1.5F, 0.5F, -6.0F, 1.0F, 1.0F, 2.0F, 0.0F, false);
-        footR.texOffs(46, 94).addBox(0.5F, 0.5F, -6.0F, 1.0F, 1.0F, 2.0F, 0.0F, false);
+        footR.texOffs(0, 92).addBox(-2.0F, 0.0F, -3.5F, 4.0F, 2.0F, 6.0F, 0.0F, false);
+        footR.texOffs(34, 100).addBox(-2.0F, 1.0F, -5.5F, 1.0F, 1.0F, 2.0F, 0.0F, false);
+        footR.texOffs(40, 100).addBox(-0.5F, 1.0F, -5.5F, 1.0F, 1.0F, 2.0F, 0.0F, false);
+        footR.texOffs(46, 100).addBox(1.0F, 1.0F, -5.5F, 1.0F, 1.0F, 2.0F, 0.0F, false);
 
         thighL = new ModelRenderer(this);
-        thighL.setPos(5.5F, -17.8992F, 14.0F);
+        thighL.setPos(5.5F, -18.0F, 11.5F);
         all.addChild(thighL);
         setRotationAngle(thighL, -0.6F, 0.0F, 0.0F);
-        thighL.texOffs(60, 24).addBox(-3.0F, -1.5F, -3.5F, 6.0F, 9.0F, 7.0F, 0.0F, false);
+        thighL.texOffs(26, 43).addBox(-3.0F, -1.0F, -3.5F, 6.0F, 9.0F, 7.0F, 0.0F, false);
 
         shinL = new ModelRenderer(this);
-        shinL.setPos(0.0F, 7.0F, 0.0F);
+        shinL.setPos(0.0F, 8.0F, 0.0F);
         thighL.addChild(shinL);
         setRotationAngle(shinL, 1.35F, 0.0F, 0.0F);
-        shinL.texOffs(16, 66).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 7.0F, 4.0F, 0.0F, false);
+        shinL.texOffs(66, 72).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 7.0F, 4.0F, 0.0F, false);
 
         metaL = new ModelRenderer(this);
         metaL.setPos(0.0F, 7.0F, 0.0F);
         shinL.addChild(metaL);
-        setRotationAngle(metaL, -0.75F, 0.0F, 0.0F);
-        metaL.texOffs(110, 77).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 5.0F, 3.0F, 0.0F, false);
+        setRotationAngle(metaL, -0.8F, 0.0F, 0.0F);
+        metaL.texOffs(20, 92).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 5.0F, 3.0F, 0.0F, false);
 
         footL = new ModelRenderer(this);
         footL.setPos(0.0F, 5.0F, 0.0F);
         metaL.addChild(footL);
-        footL.texOffs(0, 86).addBox(-2.0F, 0.0F, -4.0F, 4.0F, 2.0F, 6.0F, 0.0F, false);
-        footL.texOffs(52, 94).addBox(-1.5F, 0.5F, -6.0F, 1.0F, 1.0F, 2.0F, 0.0F, false);
-        footL.texOffs(58, 94).addBox(0.5F, 0.5F, -6.0F, 1.0F, 1.0F, 2.0F, 0.0F, false);
+        footL.texOffs(32, 92).addBox(-2.0F, 0.0F, -3.5F, 4.0F, 2.0F, 6.0F, 0.0F, false);
+        footL.texOffs(52, 100).addBox(-2.0F, 1.0F, -5.5F, 1.0F, 1.0F, 2.0F, 0.0F, false);
+        footL.texOffs(58, 100).addBox(-0.5F, 1.0F, -5.5F, 1.0F, 1.0F, 2.0F, 0.0F, false);
+        footL.texOffs(64, 100).addBox(1.0F, 1.0F, -5.5F, 1.0F, 1.0F, 2.0F, 0.0F, false);
 
         tail = new ModelRenderer(this);
-        tail.setPos(0.0F, -2.0F, 6.0F);
+        tail.setPos(0.0F, -1.0F, 5.0F);
         hips.addChild(tail);
         setRotationAngle(tail, 0.7F, 0.0F, 0.0F);
-        tail.texOffs(84, 40).addBox(-2.0F, -1.0F, -1.5F, 4.0F, 9.0F, 4.0F, 0.0F, false);
+        tail.texOffs(38, 59).addBox(-2.5F, -1.0F, 0.0F, 5.0F, 8.0F, 5.0F, 0.0F, false);
 
-        tailTip = new ModelRenderer(this);
-        tailTip.setPos(0.0F, 8.0F, 0.0F);
-        tail.addChild(tailTip);
-        setRotationAngle(tailTip, 0.25F, 0.0F, 0.0F);
-        tailTip.texOffs(40, 86).addBox(-1.5F, 0.0F, -1.0F, 3.0F, 4.0F, 3.0F, 0.0F, false);
+        tail2 = new ModelRenderer(this);
+        tail2.setPos(0.0F, 7.0F, 2.5F);
+        tail.addChild(tail2);
+        setRotationAngle(tail2, 0.25F, 0.0F, 0.0F);
+        tail2.texOffs(58, 59).addBox(-3.0F, 0.0F, -3.0F, 6.0F, 7.0F, 6.0F, 0.0F, false);
 
-        this.poseParts = new ModelRenderer[] { all, chest, abdomen, hips, ruff, mane, spikeA, spikeB, spikeC, tuftR, tuftL, spineD, spineE, spineF, flankR, flankL, neck, head, jaw, earR, earL, cheekR, cheekL, armR, foreR, handR, armL, foreL, handL, thighR, shinR, metaR, footR, thighL, shinL, metaL, footL, tail, tailTip };
+        tail3 = new ModelRenderer(this);
+        tail3.setPos(0.0F, 7.0F, 0.0F);
+        tail2.addChild(tail3);
+        setRotationAngle(tail3, 0.25F, 0.0F, 0.0F);
+        tail3.texOffs(44, 83).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F, 0.0F, false);
+
+        this.poseParts = new ModelRenderer[] { all, hips, abdomen, chest, hump, spikeA, spikeB, spikeC, spineD, spineE, neck, maneNeck, maneSideR, maneSideL, ruff, head, jaw, earR, earL, armR, foreR, elbowR, handR, armL, foreL, elbowL, handL, thighR, shinR, metaR, footR, thighL, shinL, metaL, footL, tail, tail2, tail3 };
         this.basePose = new float[this.poseParts.length][6];
         for (int i = 0; i < this.poseParts.length; i++) {
             ModelRenderer p = this.poseParts[i];
@@ -362,15 +355,17 @@ public class HispoWerewolfModel extends EntityModel<HispoWerewolfEntity> {
         head.yRot += yaw * 0.7F;
         head.xRot += pitch;
 
-        // respiração e pelagem viva (sempre)
+        // respiração (o peito sobe e desce, a juba acompanha) e pelagem viva
         chest.y += breath * 0.25F;
-        mane.y += breath * 0.3F;
+        maneNeck.y += breath * 0.2F;
         jaw.xRot += 0.05F + 0.03F * (breath + 1.0F) * 0.5F;
 
         float ph = limbSwing * 0.6662F * (aggro ? 1.25F : 1.0F);
         swayFur(t, speed, ph);
 
-        if (state == HispoWerewolfEntity.STATE_LEAPING) {
+        if (state == HispoWerewolfEntity.STATE_CROUCHING) {
+            animateCrouch(t);
+        } else if (state == HispoWerewolfEntity.STATE_LEAPING) {
             animateLeap(t);
         } else if (state == HispoWerewolfEntity.STATE_RECOVERING) {
             animateRecover(t);
@@ -381,10 +376,12 @@ public class HispoWerewolfModel extends EntityModel<HispoWerewolfEntity> {
                 neck.xRot += 0.18F;
                 head.xRot -= 0.12F;
                 jaw.xRot += 0.16F + 0.04F * MathHelper.sin(t * 0.9F);
-                mane.xRot -= 0.12F;
+                maneNeck.xRot -= 0.1F;
                 spikeA.xRot -= 0.2F;
                 spikeB.xRot -= 0.2F;
                 spikeC.xRot -= 0.25F;
+                earR.zRot += 0.2F;
+                earL.zRot -= 0.2F;
             } else if (speed < 0.02F) {
                 // parado: cabeça balança, orelhas e cauda se mexem
                 head.yRot += MathHelper.sin(t * 0.035F) * 0.08F;
@@ -445,11 +442,37 @@ public class HispoWerewolfModel extends EntityModel<HispoWerewolfEntity> {
         all.y -= Math.abs(c) * 0.7F * speed;
         chest.xRot -= 0.1F * aggroF * speed;
         hips.xRot += MathHelper.cos(ph * 2.0F) * 0.03F * speed;
+        hump.xRot += MathHelper.sin(ph) * 0.05F * speed;
 
-        // cauda estica para trás ao correr
-        tail.xRot -= speed * (0.3F + 0.5F * aggroF);
+        // cauda estica para trás ao correr, com balanço em cadeia
+        tail.xRot -= speed * (0.3F + 0.4F * aggroF);
         tail.yRot += s * 0.15F * speed;
-        tailTip.xRot += MathHelper.sin(ph * 2.0F + 1.0F) * 0.1F * speed;
+        tail2.yRot += MathHelper.sin(ph - 0.8F) * 0.2F * speed;
+        tail3.yRot += MathHelper.sin(ph - 1.6F) * 0.25F * speed;
+    }
+
+    /** Aviso da Investida: agachado, tremendo, mandíbula aberta, pelos eriçados e cauda erguida. */
+    private void animateCrouch(float t) {
+        all.y += 2.0F;
+        chest.xRot += 0.3F;
+        neck.xRot += 0.35F;
+        head.xRot -= 0.1F;
+        jaw.xRot += 0.45F + 0.05F * MathHelper.sin(t * 1.3F);
+        armR.xRot += 0.5F;
+        armL.xRot += 0.5F;
+        foreR.xRot += 0.25F;
+        foreL.xRot += 0.25F;
+        thighR.xRot -= 0.35F;
+        thighL.xRot -= 0.35F;
+        shinR.xRot += 0.5F;
+        shinL.xRot += 0.5F;
+        tail.xRot -= 0.45F;
+        chest.x += MathHelper.sin(t * 2.7F) * 0.25F;
+        spikeA.xRot -= 0.3F;
+        spikeB.xRot -= 0.3F;
+        spikeC.xRot -= 0.35F;
+        earR.zRot += 0.25F;
+        earL.zRot -= 0.25F;
     }
 
     /** Investida: salta de patas estendidas e mandíbula escancarada. */
@@ -471,7 +494,7 @@ public class HispoWerewolfModel extends EntityModel<HispoWerewolfEntity> {
         head.xRot -= 0.1F;
         jaw.xRot += 0.75F;
         tail.xRot -= 0.5F;
-        mane.xRot += 0.2F;
+        maneNeck.xRot += 0.2F;
         spikeA.xRot += 0.2F;
         spikeB.xRot += 0.2F;
         spikeC.xRot += 0.3F;
@@ -496,9 +519,12 @@ public class HispoWerewolfModel extends EntityModel<HispoWerewolfEntity> {
         spikeC.xRot += MathHelper.sin(t * 0.08F + 2.0F) * 0.03F + speed * 0.06F * MathHelper.sin(ph * 2.0F + 1.6F);
         spineD.xRot += MathHelper.sin(t * 0.07F + 0.5F) * 0.03F + speed * 0.05F * MathHelper.sin(ph * 2.0F + 2.4F);
         spineE.xRot += MathHelper.sin(t * 0.07F + 1.5F) * 0.03F + speed * 0.05F * MathHelper.sin(ph * 2.0F + 3.2F);
-        spineF.xRot += MathHelper.sin(t * 0.07F + 2.5F) * 0.03F + speed * 0.05F * MathHelper.sin(ph * 2.0F + 4.0F);
-        tuftR.zRot += MathHelper.sin(t * 0.06F) * 0.025F;
-        tuftL.zRot -= MathHelper.sin(t * 0.06F) * 0.025F;
+        maneSideR.zRot += MathHelper.sin(t * 0.06F) * 0.03F;
+        maneSideL.zRot -= MathHelper.sin(t * 0.06F) * 0.03F;
+        elbowR.xRot += MathHelper.sin(t * 0.07F) * 0.04F;
+        elbowL.xRot += MathHelper.sin(t * 0.07F + 1.0F) * 0.04F;
+        tail2.xRot += MathHelper.sin(t * 0.05F) * 0.04F;
+        tail3.xRot += MathHelper.sin(t * 0.05F + 0.9F) * 0.06F;
     }
 
     private void animateDeath(int deathTime) {
@@ -512,7 +538,7 @@ public class HispoWerewolfModel extends EntityModel<HispoWerewolfEntity> {
         tail.xRot += 0.6F * p;
         earR.zRot -= 0.4F * p;
         earL.zRot += 0.4F * p;
-        mane.xRot += 0.3F * p;
+        maneNeck.xRot += 0.3F * p;
         spikeA.xRot += 0.4F * p;
         spikeB.xRot += 0.4F * p;
         spikeC.xRot += 0.4F * p;

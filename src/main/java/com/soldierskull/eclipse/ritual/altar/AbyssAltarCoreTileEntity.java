@@ -29,10 +29,17 @@ public class AbyssAltarCoreTileEntity extends AltarTileEntity {
     private static final int LINK_CHECK_INTERVAL_TICKS = 40; // 2s
     // Offsets (dx, dz) relativos ao core, no mesmo Y - ver leiaute no
     // documento de especificação (Bloco D).
+    // Offsets (dx, dz) relativos ao core. Camadas: a FUNDACAO fica um nivel abaixo do core (o core assenta nela);
+    // runas, giz e cristais dos eixos ficam em cima da fundacao (mesmo nivel do core, rentes a ela); cada pilar
+    // comeca no nivel da fundacao (no chao, no lugar de um bloco de fundacao) e tem 3 blocos, com um cristal
+    // carregado no topo.
     private static final int[][] PILLAR_OFFSETS = {{-3, -3}, {3, -3}, {-3, 3}, {3, 3}};
     private static final int[][] NODE_OFFSETS = {{0, -3}, {-3, 0}, {3, 0}, {0, 3}};
     private static final int[][] RUNE_OFFSETS = {{-2, -2}, {2, -2}, {-2, 2}, {2, 2}};
-    private static final int PILLAR_HEIGHT = 4;
+    private static final int[][] CHALK_OFFSETS = {{-1, 0}, {-2, 0}, {1, 0}, {2, 0}, {0, -1}, {0, -2}, {0, 1}, {0, 2}};
+    private static final int PILLAR_HEIGHT = 3;
+    /** Totais esperados, na ordem de {@link #scan}: fundacao, pilares, cristais, runas, giz. */
+    private static final int[] TOTALS = {81, 12, 8, 4, 8};
 
     private boolean linked = false;
     private int linkCheckCooldown = 0;
@@ -53,8 +60,25 @@ public class AbyssAltarCoreTileEntity extends AltarTileEntity {
     }
 
     @Override
+    protected String altarKind() {
+        return "abyss";
+    }
+
+    @Override
     public boolean isCircleValid(World world, BlockPos pos, Ritual ritual) {
         return this.linked;
+    }
+
+    /** O altar do Abismo nao usa circulo: o que falta e a estrutura. */
+    @Override
+    public String describeCircleProblem(World world, BlockPos pos, Ritual ritual) {
+        int[] counts = scan(world, pos);
+        for (int i = 0; i < 5; i++) {
+            if (counts[i] < TOTALS[i]) {
+                return missingText(counts);
+            }
+        }
+        return null;
     }
 
     public boolean isLinked() {
@@ -68,71 +92,78 @@ public class AbyssAltarCoreTileEntity extends AltarTileEntity {
         }
         if (this.linkCheckCooldown <= 0) {
             this.linkCheckCooldown = LINK_CHECK_INTERVAL_TICKS;
-            this.linked = checkStructure(this.level, this.getBlockPos());
-            if (!this.linked && this.getState() != RitualState.RUNNING) {
-                this.setLastMessage(new StringTextComponent("Estrutura do Abyss Altar incompleta"));
-            }
+            int[] counts = scan(this.level, this.getBlockPos());
+            this.linked = java.util.Arrays.equals(counts, TOTALS);
         } else {
             this.linkCheckCooldown--;
         }
         RitualManager.tick(this, (ServerWorld) this.level);
     }
 
-    /** Scan binário dos 9x9 - qualquer peça fora do lugar já invalida a estrutura inteira. */
-    private static boolean checkStructure(World world, BlockPos core) {
-        for (int[] offset : PILLAR_OFFSETS) {
-            for (int height = 0; height < PILLAR_HEIGHT; height++) {
-                BlockPos pos = core.offset(offset[0], height, offset[1]);
-                if (!isBlock(world, pos, ModBlocks.ABYSSAL_PILLAR.get())) {
-                    return false;
-                }
-            }
-        }
-        for (int[] offset : NODE_OFFSETS) {
-            BlockPos pos = core.offset(offset[0], 0, offset[1]);
-            if (!isBlock(world, pos, ModBlocks.CHARGED_ABYSS_CRYSTAL.get())) {
-                return false;
-            }
-        }
-        for (int[] offset : RUNE_OFFSETS) {
-            BlockPos pos = core.offset(offset[0], 0, offset[1]);
-            if (!isBlock(world, pos, ModBlocks.ABYSSAL_RUNE.get())) {
-                return false;
-            }
-        }
-        return checkFoundation(world, core);
-    }
-
-    /** O piso 9x9 inteiro precisa ser a fundação, exceto onde há core/pilar/nó/rune. */
-    private static boolean checkFoundation(World world, BlockPos core) {
+    /**
+     * Conta as pecas certas da estrutura: {fundacao, pilares, cristais carregados, runas, giz ritualistico}.
+     * Fundacao: piso 9x9 um nivel abaixo do core, completo (81 blocos, inclusive sob o core e sob os pilares).
+     * Pilares: 3 blocos por coluna, apoiados sobre a fundacao (a partir do nivel do core). Cristais: 1 no topo de cada pilar + 4 nos eixos.
+     * Runas: 4 nas diagonais. Giz: cruz de 2 blocos em cada eixo entre o core e os cristais (8).
+     */
+    private static int[] scan(World world, BlockPos core) {
+        int foundation = 0;
+        int pillars = 0;
+        int crystals = 0;
+        int runes = 0;
+        int chalk = 0;
         for (int dx = -4; dx <= 4; dx++) {
             for (int dz = -4; dz <= 4; dz++) {
-                if (dx == 0 && dz == 0) {
-                    continue; // o próprio core
-                }
-                if (isSpecialCell(dx, dz)) {
-                    continue; // pilar/nó/rune, já verificado acima
-                }
-                if (!isBlock(world, core.offset(dx, 0, dz), ModBlocks.ABYSSAL_RUIN_FOUNDATION.get())) {
-                    return false;
+                if (isBlock(world, core.offset(dx, -1, dz), ModBlocks.ABYSSAL_RUIN_FOUNDATION.get())) {
+                    foundation++;
                 }
             }
         }
-        return true;
-    }
-
-    private static boolean isSpecialCell(int dx, int dz) {
         for (int[] offset : PILLAR_OFFSETS) {
-            if (offset[0] == dx && offset[1] == dz) {
-                return true;
+            for (int height = 0; height < PILLAR_HEIGHT; height++) {
+                if (isBlock(world, core.offset(offset[0], height, offset[1]), ModBlocks.ABYSSAL_PILLAR.get())) {
+                    pillars++;
+                }
+            }
+            if (isBlock(world, core.offset(offset[0], PILLAR_HEIGHT, offset[1]), ModBlocks.CHARGED_ABYSS_CRYSTAL.get())) {
+                crystals++;
             }
         }
         for (int[] offset : NODE_OFFSETS) {
-            if (offset[0] == dx && offset[1] == dz) {
-                return true;
+            if (isBlock(world, core.offset(offset[0], 0, offset[1]), ModBlocks.CHARGED_ABYSS_CRYSTAL.get())) {
+                crystals++;
             }
         }
         for (int[] offset : RUNE_OFFSETS) {
+            if (isBlock(world, core.offset(offset[0], 0, offset[1]), ModBlocks.ABYSSAL_RUNE.get())) {
+                runes++;
+            }
+        }
+        for (int[] offset : CHALK_OFFSETS) {
+            if (isBlock(world, core.offset(offset[0], 0, offset[1]), ModBlocks.RITUAL_CHALK.get())) {
+                chalk++;
+            }
+        }
+        return new int[] {foundation, pillars, crystals, runes, chalk};
+    }
+
+    /** Texto so com o que falta. */
+    private static String missingText(int[] counts) {
+        String[] names = {"Fundacao", "Pilar Abissal", "Cristal Carregado", "Runa Abissal", "Giz Ritualistico"};
+        StringBuilder sb = new StringBuilder("Altar do Abismo incompleto. Falta:");
+        boolean first = true;
+        for (int i = 0; i < names.length; i++) {
+            int missing = TOTALS[i] - counts[i];
+            if (missing > 0) {
+                sb.append(first ? " " : ", ").append(missing).append("x ").append(names[i]);
+                first = false;
+            }
+        }
+        return sb.toString();
+    }
+
+    private static boolean isPillarCell(int dx, int dz) {
+        for (int[] offset : PILLAR_OFFSETS) {
             if (offset[0] == dx && offset[1] == dz) {
                 return true;
             }

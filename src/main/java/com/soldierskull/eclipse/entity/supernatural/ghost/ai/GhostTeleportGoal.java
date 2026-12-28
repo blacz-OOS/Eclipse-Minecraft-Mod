@@ -22,7 +22,7 @@ public class GhostTeleportGoal extends Goal {
         if (target == null || !target.isAlive()) return false;
         
         int baseCooldown = this.ghost.isEclipseActive() ? 60 : 120;
-        return ++this.cooldown >= baseCooldown && this.ghost.distanceToSqr(target) > 16.0D;
+        return ++this.cooldown >= baseCooldown && this.ghost.distanceToSqr(target) > 100.0D;
     }
 
     @Override
@@ -35,6 +35,7 @@ public class GhostTeleportGoal extends Goal {
             double posZ = target.getZ() + (this.ghost.getRandom().nextDouble() - 0.5D) * 4.0D;
             
             this.ghost.teleportTo(posX, posY, posZ);
+            this.ghost.playSound(com.soldierskull.eclipse.entity.supernatural.ModMobSounds.GHOST_TELEPORT.get(), 0.6F, 1.0F);
             this.ghost.level.broadcastEntityEvent(this.ghost, (byte) 46);
         }
     }

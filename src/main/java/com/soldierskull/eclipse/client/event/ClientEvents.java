@@ -1,7 +1,6 @@
 package com.soldierskull.eclipse.client.event;
 
 import com.soldierskull.eclipse.client.KeyInit;
-import com.soldierskull.eclipse.client.SkillHotkeys;
 import com.soldierskull.eclipse.client.gui.StatsScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
@@ -58,28 +57,6 @@ public class ClientEvents {
             // NOT open over top of some other screen - e.g. the player's
             // inventory or a chest - only when the game itself has focus.)
             minecraft.setScreen(new StatsScreen());
-        }
-    }
-
-    /**
-     * As 5 teclas de habilidade. A tecla 1 e fixa na assinatura da raca/faccao;
-     * a 2..5 dispara o que o jogador atribuiu na Arvore de Habilidades (ou o
-     * padrao). Quem resolve slot -> habilidade e o SkillHotkeys; o servidor
-     * valida tudo (desbloqueada, cooldown, energia) via PacketActivateSkill.
-     */
-    @SubscribeEvent
-    public static void onKeyInputSkillSlots(InputEvent.KeyInputEvent event) {
-        if (event.getAction() != GLFW.GLFW_PRESS) {
-            return;
-        }
-        if (Minecraft.getInstance().screen != null) {
-            return; // nao dispara com alguma tela (inventario, GUI, etc.) aberta
-        }
-        for (int i = 0; i < KeyInit.skillKeys.length; i++) {
-            if (KeyInit.skillKeys[i] != null && event.getKey() == KeyInit.skillKeys[i].getKey().getValue()) {
-                SkillHotkeys.activate(i + 1);
-                return;
-            }
         }
     }
 

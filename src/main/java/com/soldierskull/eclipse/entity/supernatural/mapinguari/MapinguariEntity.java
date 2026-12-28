@@ -3,6 +3,7 @@ package com.soldierskull.eclipse.entity.supernatural.mapinguari;
 import com.soldierskull.eclipse.entity.supernatural.ISupernaturalMob;
 import com.soldierskull.eclipse.entity.supernatural.SupernaturalOrigin;
 import com.soldierskull.eclipse.entity.supernatural.SupernaturalRank;
+import com.soldierskull.eclipse.entity.supernatural.ai.SupernaturalAi;
 import com.soldierskull.eclipse.player.stats.PlayerStatsProvider;
 import com.soldierskull.eclipse.player.stats.ReputationFaction;
 import net.minecraft.entity.EntityType;
@@ -77,6 +78,10 @@ public class MapinguariEntity extends MonsterEntity implements ISupernaturalMob 
 
     @Override
     protected void registerGoals() {
+        this.goalSelector.addGoal(0, new net.minecraft.entity.ai.goal.SwimGoal(this));
+        this.targetSelector.addGoal(0, new net.minecraft.entity.ai.goal.HurtByTargetGoal(this));
+        this.goalSelector.addGoal(8, new net.minecraft.entity.ai.goal.LookAtGoal(this, net.minecraft.entity.player.PlayerEntity.class, 8.0F));
+        this.goalSelector.addGoal(9, new net.minecraft.entity.ai.goal.LookRandomlyGoal(this));
         this.goalSelector.addGoal(1, new StompGoal(this));
         this.goalSelector.addGoal(2, new RoarGoal(this));
         this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.0D, false));
@@ -133,7 +138,8 @@ public class MapinguariEntity extends MonsterEntity implements ISupernaturalMob 
     /** Pisada: levanta o pe, aviso sonoro, ~0.7s, pisada em area. Cooldown 5-8s. */
     static class StompGoal extends Goal {
         private final MapinguariEntity mob;
-        private int cooldown = 0;
+        /** Tick (do mob) a partir do qual a pisada pode ser usada de novo. */
+        private int nextAllowedTick = 0;
         private int windupTicks = -1;
 
         StompGoal(MapinguariEntity mob) {
@@ -143,15 +149,17 @@ public class MapinguariEntity extends MonsterEntity implements ISupernaturalMob 
 
         @Override
         public boolean canUse() {
-            return mob.getTarget() != null && mob.distanceTo(mob.getTarget()) <= 4.0D;
+            // BUGFIX: o cooldown era gravado mas nunca consultado, então o Mapinguari pisava sem parar
+            // (a cada 0,7s) e o golpe corpo a corpo nunca era usado.
+            return mob.tickCount >= nextAllowedTick
+                    && mob.getTarget() != null && mob.distanceTo(mob.getTarget()) <= 4.0D;
         }
 
         @Override
         public void start() {
-            cooldown = 0;
             windupTicks = 14; // ~0.7s
             mob.entityData.set(STOMP_WINDUP, windupTicks);
-            mob.playSound(net.minecraft.util.SoundEvents.RAVAGER_ROAR, 1.0F, 0.6F);
+            mob.playSound(com.soldierskull.eclipse.entity.supernatural.ModMobSounds.MAPINGUARI_STOMP_WINDUP.get(), 1.0F, 1.0F);
             mob.getNavigation().stop();
         }
 
@@ -162,7 +170,7 @@ public class MapinguariEntity extends MonsterEntity implements ISupernaturalMob 
                 mob.entityData.set(STOMP_WINDUP, windupTicks);
                 if (windupTicks == 0) {
                     stomp();
-                    cooldown = (5 + mob.random.nextInt(4)) * 20;
+                    nextAllowedTick = mob.tickCount + (5 + mob.random.nextInt(4)) * 20;
                 }
             }
         }
@@ -176,13 +184,13 @@ public class MapinguariEntity extends MonsterEntity implements ISupernaturalMob 
             List<LivingEntity> hit = mob.level.getEntitiesOfClass(LivingEntity.class,
                     mob.getBoundingBox().inflate(4.0D));
             for (LivingEntity entity : hit) {
-                if (entity == mob) continue;
+                if (!SupernaturalAi.isValidAoeTarget(mob, entity) || SupernaturalAi.jumpedOver(mob, entity)) continue;
                 entity.hurt(DamageSource.mobAttack(mob), 10.0F);
                 double dx = entity.getX() - mob.getX();
                 double dz = entity.getZ() - mob.getZ();
                 entity.knockback(1.2F, -dx, -dz);
             }
-            mob.playSound(net.minecraft.util.SoundEvents.GENERIC_BIG_FALL, 1.2F, 0.7F);
+            mob.playSound(com.soldierskull.eclipse.entity.supernatural.ModMobSounds.MAPINGUARI_STOMP.get(), 1.2F, 1.0F);
         }
     }
 
@@ -206,12 +214,12 @@ public class MapinguariEntity extends MonsterEntity implements ISupernaturalMob 
 
         @Override
         public void start() {
-            mob.playSound(net.minecraft.util.SoundEvents.RAVAGER_ROAR, 1.5F, 0.4F);
+            mob.playSound(com.soldierskull.eclipse.entity.supernatural.ModMobSounds.MAPINGUARI_ROAR.get(), 1.5F, 1.0F);
             mob.entityData.set(ROAR_TICKS, ROAR_DURATION);
             List<LivingEntity> hit = mob.level.getEntitiesOfClass(LivingEntity.class,
                     mob.getBoundingBox().inflate(12.0D));
             for (LivingEntity entity : hit) {
-                if (entity == mob) continue;
+                if (!SupernaturalAi.isValidAoeTarget(mob, entity) || !mob.canSee(entity)) continue;
                 entity.addEffect(new EffectInstance(Effects.POISON, 5 * 20, 0));
             }
             cooldown = 10 * 20;
@@ -221,5 +229,25 @@ public class MapinguariEntity extends MonsterEntity implements ISupernaturalMob 
         public boolean canContinueToUse() {
             return false; // acao instantanea
         }
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getAmbientSound() {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.MAPINGUARI_AMBIENT.get();
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getHurtSound(net.minecraft.util.DamageSource source) {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.MAPINGUARI_HURT.get();
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getDeathSound() {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.MAPINGUARI_DEATH.get();
+    }
+
+    @Override
+    protected void playStepSound(net.minecraft.util.math.BlockPos pos, net.minecraft.block.BlockState state) {
+        this.playSound(com.soldierskull.eclipse.entity.supernatural.ModMobSounds.MAPINGUARI_STEP.get(), 0.6F, 1.0F);
     }
 }

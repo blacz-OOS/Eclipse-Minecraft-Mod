@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#eclipse:tools/swords",
+      "required": false
+    },
+    {
+      "id": "#eclipse:tools/axes",
+      "required": false
+    },
+    {
+      "id": "#eclipse:tools/pickaxes",
+      "required": false
+    },
+    {
+      "id": "#eclipse:tools/shovels",
+      "required": false
+    },
+    {
+      "id": "#eclipse:tools/hoes",
+      "required": false
+    }
+  ]
+}

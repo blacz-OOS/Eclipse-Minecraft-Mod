@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#eclipse:spawn_eggs/monsters",
+      "required": false
+    },
+    {
+      "id": "#eclipse:spawn_eggs/npcs",
+      "required": false
+    }
+  ]
+}

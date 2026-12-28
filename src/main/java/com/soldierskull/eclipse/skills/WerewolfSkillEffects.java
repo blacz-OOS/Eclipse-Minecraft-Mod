@@ -97,6 +97,30 @@ public final class WerewolfSkillEffects {
         return true;
     }
 
+    /** jogador -> epoch millis em que a forma Glabro (transformação base da noite) termina. */
+    private static final java.util.Map<UUID, Long> GLABRO_UNTIL = new java.util.HashMap<>();
+
+    /** True enquanto o jogador está na forma Glabro. */
+    public static boolean isGlabro(UUID playerId) {
+        Long until = GLABRO_UNTIL.get(playerId);
+        if (until == null) {
+            return false;
+        }
+        if (System.currentTimeMillis() >= until) {
+            GLABRO_UNTIL.remove(playerId);
+            return false;
+        }
+        return true;
+    }
+
+    /** Buffs da forma Glabro: a versão fraca da Transformação (força x1,5, resistência x1,3, velocidade x1,3). */
+    private static void startGlabro(ServerPlayerEntity player, long duration) {
+        GLABRO_UNTIL.put(player.getUUID(), System.currentTimeMillis() + duration);
+        BuffManager.applyTimedMultiplier(player, Attributes.ATTACK_DAMAGE, uuid("lobisomem_glabro_dano"), "eclipse.glabro.dano", 1.5D, duration);
+        DamageReduction.applyTimed(player, "lobisomem_glabro", 1.3D, duration);
+        BuffManager.applyTimedMultiplier(player, Attributes.MOVEMENT_SPEED, uuid("lobisomem_glabro_vel"), "eclipse.glabro.vel", 1.3D, duration);
+    }
+
     /** jogador -> epoch millis em que a Forma Alfa termina (o modelo da Forma Alfa é separado do da Transformação). */
     private static final java.util.Map<UUID, Long> ALPHA_FORM_UNTIL = new java.util.HashMap<>();
 
@@ -121,7 +145,7 @@ public final class WerewolfSkillEffects {
         }
     };
 
-    /** Liga a Transformação (modelo + buffs) por `duration` ms. Usada pela habilidade e pela forma forçada da noite. */
+    /** Liga a Transformação (modelo + buffs) por `duration` ms. Usada pela habilidade (a noite impõe a forma Glabro, ver forceNightTransformation). */
     private static void startPartialTransformation(ServerPlayerEntity player, long duration) {
         PARTIAL_TRANSFORMATION_UNTIL.put(player.getUUID(), System.currentTimeMillis() + duration);
         BuffManager.applyTimedMultiplier(player, Attributes.ATTACK_DAMAGE, uuid("lobisomem_transf_parcial_dano"), "eclipse.transf_parcial.dano", 3.0D, duration);
@@ -130,20 +154,19 @@ public final class WerewolfSkillEffects {
     }
 
     /**
-     * Transformação FORÇADA da noite: chamada 1x/segundo enquanto for noite. Mantém a forma por
-     * ~3s a cada chamada (então ela some sozinha logo após o amanhecer). Se a habilidade já
-     * deixou a forma ativa por mais tempo que isso, não mexe (não encurta os 60s da habilidade).
+     * Transformação FORÇADA da noite (forma Glabro: orelhas e semi-focinho, buffs fracos): chamada
+     * 1x/segundo enquanto for noite. Mantém a forma por ~3s a cada chamada (então ela some sozinha
+     * logo após o amanhecer). Se a Transformação (habilidade) ou a Forma Alfa estiverem ativas, não
+     * faz nada: elas são mais fortes e têm o próprio modelo.
      *
      * @return true se o jogador JÁ estava transformado antes desta chamada (false = acabou de transformar)
      */
     public static boolean forceNightTransformation(ServerPlayerEntity player) {
-        long now = System.currentTimeMillis();
-        Long until = PARTIAL_TRANSFORMATION_UNTIL.get(player.getUUID());
-        boolean already = until != null && now < until;
-        if (already && until - now > 3_000L) {
+        if (isPartialTransformed(player.getUUID()) || isAlphaForm(player.getUUID())) {
             return true;
         }
-        startPartialTransformation(player, 3_000L);
+        boolean already = isGlabro(player.getUUID());
+        startGlabro(player, 3_000L);
         return already;
     }
 

@@ -1,0 +1,37 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:aetherite_sword",
+      "required": false
+    },
+    {
+      "id": "eclipse:cinderite_sword",
+      "required": false
+    },
+    {
+      "id": "eclipse:espectum_sword",
+      "required": false
+    },
+    {
+      "id": "eclipse:florium_sword",
+      "required": false
+    },
+    {
+      "id": "eclipse:lunar_sword",
+      "required": false
+    },
+    {
+      "id": "eclipse:ruby_sword",
+      "required": false
+    },
+    {
+      "id": "eclipse:tenebrium_sword",
+      "required": false
+    },
+    {
+      "id": "eclipse:silver_sword",
+      "required": false
+    }
+  ]
+}

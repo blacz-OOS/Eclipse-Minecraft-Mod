@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:lunar_helmet",
+      "required": false
+    },
+    {
+      "id": "eclipse:lunar_chestplate",
+      "required": false
+    },
+    {
+      "id": "eclipse:lunar_leggings",
+      "required": false
+    },
+    {
+      "id": "eclipse:lunar_boots",
+      "required": false
+    }
+  ]
+}

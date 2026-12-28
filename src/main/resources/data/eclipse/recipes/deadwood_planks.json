@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "eclipse:deadwood_log"
+    }
+  ],
+  "result": {
+    "item": "eclipse:deadwood_planks",
+    "count": 4
+  }
+}

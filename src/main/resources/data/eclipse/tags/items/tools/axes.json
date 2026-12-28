@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:aetherite_axe",
+      "required": false
+    },
+    {
+      "id": "eclipse:cinderite_axe",
+      "required": false
+    },
+    {
+      "id": "eclipse:espectum_axe",
+      "required": false
+    },
+    {
+      "id": "eclipse:florium_axe",
+      "required": false
+    },
+    {
+      "id": "eclipse:lunar_axe",
+      "required": false
+    },
+    {
+      "id": "eclipse:ruby_axe",
+      "required": false
+    },
+    {
+      "id": "eclipse:tenebrium_axe",
+      "required": false
+    }
+  ]
+}

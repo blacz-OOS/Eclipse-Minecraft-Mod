@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:cultist_mask",
+      "required": false
+    },
+    {
+      "id": "eclipse:cultist_mark",
+      "required": false
+    },
+    {
+      "id": "eclipse:cultist_idol",
+      "required": false
+    }
+  ]
+}

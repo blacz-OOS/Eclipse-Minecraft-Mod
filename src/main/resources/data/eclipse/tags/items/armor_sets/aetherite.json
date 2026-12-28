@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:aetherite_helmet",
+      "required": false
+    },
+    {
+      "id": "eclipse:aetherite_chestplate",
+      "required": false
+    },
+    {
+      "id": "eclipse:aetherite_leggings",
+      "required": false
+    },
+    {
+      "id": "eclipse:aetherite_boots",
+      "required": false
+    }
+  ]
+}

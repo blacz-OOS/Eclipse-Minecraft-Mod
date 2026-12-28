@@ -1,15 +1,717 @@
 {
+  "entity.abyssal_hand.death": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.wither_skeleton.death",
+        "type": "event",
+        "pitch": 0.517,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.wither_skeleton.death",
+        "type": "event",
+        "pitch": 0.583,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.abyssal_hand.grab": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.zombie.attack_iron_door",
+        "type": "event",
+        "pitch": 0.564,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.zombie.attack_iron_door",
+        "type": "event",
+        "pitch": 0.636,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.abyssal_hand.hurt": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.wither_skeleton.hurt",
+        "type": "event",
+        "pitch": 0.564,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.wither_skeleton.hurt",
+        "type": "event",
+        "pitch": 0.636,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.aether_parasite.ambient": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.silverfish.ambient",
+        "type": "event",
+        "pitch": 1.692,
+        "volume": 0.5
+      },
+      {
+        "name": "entity.silverfish.ambient",
+        "type": "event",
+        "pitch": 1.908,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.aether_parasite.attach": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.bee.sting",
+        "type": "event",
+        "pitch": 1.128,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.bee.sting",
+        "type": "event",
+        "pitch": 1.272,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.aether_parasite.death": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.bee.death",
+        "type": "event",
+        "pitch": 1.222,
+        "volume": 0.8
+      },
+      {
+        "name": "entity.bee.death",
+        "type": "event",
+        "pitch": 1.378,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.aether_parasite.hurt": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.bee.hurt",
+        "type": "event",
+        "pitch": 1.316,
+        "volume": 0.8
+      },
+      {
+        "name": "entity.bee.hurt",
+        "type": "event",
+        "pitch": 1.484,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.ash_ghoul.ambient": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.stray.ambient",
+        "type": "event",
+        "pitch": 0.658,
+        "volume": 0.9
+      },
+      {
+        "name": "entity.stray.ambient",
+        "type": "event",
+        "pitch": 0.742,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.ash_ghoul.death": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.stray.death",
+        "type": "event",
+        "pitch": 0.658,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.stray.death",
+        "type": "event",
+        "pitch": 0.742,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.ash_ghoul.detect": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.zombie.ambient",
+        "type": "event",
+        "pitch": 1.41,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.zombie.ambient",
+        "type": "event",
+        "pitch": 1.59,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.ash_ghoul.hurt": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.stray.hurt",
+        "type": "event",
+        "pitch": 0.705,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.stray.hurt",
+        "type": "event",
+        "pitch": 0.795,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.blood_worm.dash": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.evoker_fangs.attack",
+        "type": "event",
+        "pitch": 1.222,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.evoker_fangs.attack",
+        "type": "event",
+        "pitch": 1.378,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.blood_worm.death": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.silverfish.death",
+        "type": "event",
+        "pitch": 0.564,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.silverfish.death",
+        "type": "event",
+        "pitch": 0.636,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.blood_worm.emerge": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.zombie.infect",
+        "type": "event",
+        "pitch": 0.658,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.zombie.infect",
+        "type": "event",
+        "pitch": 0.742,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.blood_worm.hurt": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.silverfish.hurt",
+        "type": "event",
+        "pitch": 0.564,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.silverfish.hurt",
+        "type": "event",
+        "pitch": 0.636,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.brasilian_werewolf.ambient": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.wolf.growl",
+        "type": "event",
+        "pitch": 0.329,
+        "volume": 1.2
+      },
+      {
+        "name": "entity.wolf.growl",
+        "type": "event",
+        "pitch": 0.371,
+        "volume": 1.2
+      }
+    ]
+  },
+  "entity.brasilian_werewolf.death": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.wolf.death",
+        "type": "event",
+        "pitch": 0.329,
+        "volume": 1.4
+      },
+      {
+        "name": "entity.wolf.death",
+        "type": "event",
+        "pitch": 0.371,
+        "volume": 1.4
+      }
+    ]
+  },
+  "entity.brasilian_werewolf.hurt": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.wolf.hurt",
+        "type": "event",
+        "pitch": 0.376,
+        "volume": 1.2
+      },
+      {
+        "name": "entity.wolf.hurt",
+        "type": "event",
+        "pitch": 0.424,
+        "volume": 1.2
+      }
+    ]
+  },
+  "entity.brasilian_werewolf.roar": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.wolf.howl",
+        "type": "event",
+        "pitch": 0.376,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.wolf.howl",
+        "type": "event",
+        "pitch": 0.424,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.brasilian_werewolf.step": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.iron_golem.step",
+        "type": "event",
+        "pitch": 0.47,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.iron_golem.step",
+        "type": "event",
+        "pitch": 0.53,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.brasilian_werewolf.stomp": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.generic.big_fall",
+        "type": "event",
+        "pitch": 0.47,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.generic.big_fall",
+        "type": "event",
+        "pitch": 0.53,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.brasilian_werewolf.stomp_windup": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.ravager.roar",
+        "type": "event",
+        "pitch": 0.47,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.ravager.roar",
+        "type": "event",
+        "pitch": 0.53,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.corrupted_saci.ambient": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.fox.ambient",
+        "type": "event",
+        "pitch": 0.658,
+        "volume": 0.8
+      },
+      {
+        "name": "entity.fox.ambient",
+        "type": "event",
+        "pitch": 0.742,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.corrupted_saci.death": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.fox.death",
+        "type": "event",
+        "pitch": 0.658,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.fox.death",
+        "type": "event",
+        "pitch": 0.742,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.corrupted_saci.hurt": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.fox.hurt",
+        "type": "event",
+        "pitch": 0.752,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.fox.hurt",
+        "type": "event",
+        "pitch": 0.848,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.corrupted_saci.steal": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.fox.screech",
+        "type": "event",
+        "pitch": 1.316,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.fox.screech",
+        "type": "event",
+        "pitch": 1.484,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dry_body.ambient": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.husk.ambient",
+        "type": "event",
+        "pitch": 0.564,
+        "volume": 0.9
+      },
+      {
+        "name": "entity.husk.ambient",
+        "type": "event",
+        "pitch": 0.636,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.dry_body.death": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.husk.death",
+        "type": "event",
+        "pitch": 0.564,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.husk.death",
+        "type": "event",
+        "pitch": 0.636,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.dry_body.hurt": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.husk.hurt",
+        "type": "event",
+        "pitch": 0.611,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.husk.hurt",
+        "type": "event",
+        "pitch": 0.689,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.ember_imp.ambient": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.blaze.ambient",
+        "type": "event",
+        "pitch": 1.41,
+        "volume": 0.6
+      },
+      {
+        "name": "entity.blaze.ambient",
+        "type": "event",
+        "pitch": 1.59,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.ember_imp.death": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.blaze.death",
+        "type": "event",
+        "pitch": 1.41,
+        "volume": 0.8
+      },
+      {
+        "name": "entity.blaze.death",
+        "type": "event",
+        "pitch": 1.59,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.ember_imp.hurt": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.blaze.hurt",
+        "type": "event",
+        "pitch": 1.504,
+        "volume": 0.8
+      },
+      {
+        "name": "entity.blaze.hurt",
+        "type": "event",
+        "pitch": 1.696,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.ember_imp.ignite": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.blaze.shoot",
+        "type": "event",
+        "pitch": 1.222,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.blaze.shoot",
+        "type": "event",
+        "pitch": 1.378,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.forest_specter.ambient": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.phantom.ambient",
+        "type": "event",
+        "pitch": 1.128,
+        "volume": 0.6
+      },
+      {
+        "name": "entity.phantom.ambient",
+        "type": "event",
+        "pitch": 1.272,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.forest_specter.death": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.phantom.death",
+        "type": "event",
+        "pitch": 1.128,
+        "volume": 0.9
+      },
+      {
+        "name": "entity.phantom.death",
+        "type": "event",
+        "pitch": 1.272,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.forest_specter.hurt": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.phantom.hurt",
+        "type": "event",
+        "pitch": 1.222,
+        "volume": 0.9
+      },
+      {
+        "name": "entity.phantom.hurt",
+        "type": "event",
+        "pitch": 1.378,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.forest_specter.pulse": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.generic.explode",
+        "type": "event",
+        "pitch": 1.692,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.generic.explode",
+        "type": "event",
+        "pitch": 1.908,
+        "volume": 1.0
+      }
+    ]
+  },
   "entity.ghost.ambient": {
     "category": "hostile",
-    "sounds": []
-  },
-  "entity.ghost.hurt": {
-    "category": "hostile",
-    "sounds": []
+    "sounds": [
+      {
+        "name": "entity.vex.ambient",
+        "type": "event",
+        "pitch": 0.564,
+        "volume": 0.9
+      },
+      {
+        "name": "entity.vex.ambient",
+        "type": "event",
+        "pitch": 0.636,
+        "volume": 0.9
+      }
+    ]
   },
   "entity.ghost.death": {
     "category": "hostile",
-    "sounds": []
+    "sounds": [
+      {
+        "name": "entity.vex.death",
+        "type": "event",
+        "pitch": 0.517,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.vex.death",
+        "type": "event",
+        "pitch": 0.583,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.ghost.hurt": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.vex.hurt",
+        "type": "event",
+        "pitch": 0.658,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.vex.hurt",
+        "type": "event",
+        "pitch": 0.742,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.ghost.summon": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.evoker.prepare_summon",
+        "type": "event",
+        "pitch": 0.658,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.evoker.prepare_summon",
+        "type": "event",
+        "pitch": 0.742,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.ghost.teleport": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.enderman.teleport",
+        "type": "event",
+        "pitch": 1.41,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.enderman.teleport",
+        "type": "event",
+        "pitch": 1.59,
+        "volume": 1.0
+      }
+    ]
   },
   "entity.hispo_werewolf.ambient": {
     "category": "hostile",
@@ -17,18 +719,13 @@
       {
         "name": "entity.wolf.growl",
         "type": "event",
-        "pitch": 0.55,
+        "pitch": 0.517,
         "volume": 1.0
-      }
-    ]
-  },
-  "entity.hispo_werewolf.hurt": {
-    "category": "hostile",
-    "sounds": [
+      },
       {
-        "name": "entity.wolf.hurt",
+        "name": "entity.wolf.growl",
         "type": "event",
-        "pitch": 0.6,
+        "pitch": 0.583,
         "volume": 1.0
       }
     ]
@@ -39,7 +736,30 @@
       {
         "name": "entity.wolf.death",
         "type": "event",
-        "pitch": 0.5,
+        "pitch": 0.47,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.wolf.death",
+        "type": "event",
+        "pitch": 0.53,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.hispo_werewolf.hurt": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.wolf.hurt",
+        "type": "event",
+        "pitch": 0.564,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.wolf.hurt",
+        "type": "event",
+        "pitch": 0.636,
         "volume": 1.0
       }
     ]
@@ -50,8 +770,473 @@
       {
         "name": "entity.wolf.howl",
         "type": "event",
-        "pitch": 0.8,
+        "pitch": 0.752,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.wolf.howl",
+        "type": "event",
+        "pitch": 0.848,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.mapinguari.ambient": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.ravager.ambient",
+        "type": "event",
+        "pitch": 0.376,
+        "volume": 1.1
+      },
+      {
+        "name": "entity.ravager.ambient",
+        "type": "event",
+        "pitch": 0.424,
+        "volume": 1.1
+      }
+    ]
+  },
+  "entity.mapinguari.death": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.ravager.death",
+        "type": "event",
+        "pitch": 0.423,
+        "volume": 1.2
+      },
+      {
+        "name": "entity.ravager.death",
+        "type": "event",
+        "pitch": 0.477,
+        "volume": 1.2
+      }
+    ]
+  },
+  "entity.mapinguari.hurt": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.ravager.hurt",
+        "type": "event",
+        "pitch": 0.47,
+        "volume": 1.1
+      },
+      {
+        "name": "entity.ravager.hurt",
+        "type": "event",
+        "pitch": 0.53,
+        "volume": 1.1
+      }
+    ]
+  },
+  "entity.mapinguari.roar": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.ravager.roar",
+        "type": "event",
+        "pitch": 0.376,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.ravager.roar",
+        "type": "event",
+        "pitch": 0.424,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.mapinguari.step": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.iron_golem.step",
+        "type": "event",
+        "pitch": 0.564,
+        "volume": 0.8
+      },
+      {
+        "name": "entity.iron_golem.step",
+        "type": "event",
+        "pitch": 0.636,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.mapinguari.stomp": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.generic.big_fall",
+        "type": "event",
+        "pitch": 0.658,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.generic.big_fall",
+        "type": "event",
+        "pitch": 0.742,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.mapinguari.stomp_windup": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.ravager.roar",
+        "type": "event",
+        "pitch": 0.564,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.ravager.roar",
+        "type": "event",
+        "pitch": 0.636,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.mist_ghoulin.ambient": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.drowned.ambient",
+        "type": "event",
+        "pitch": 0.752,
+        "volume": 0.9
+      },
+      {
+        "name": "entity.drowned.ambient",
+        "type": "event",
+        "pitch": 0.848,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.mist_ghoulin.death": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.drowned.death",
+        "type": "event",
+        "pitch": 0.705,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.drowned.death",
+        "type": "event",
+        "pitch": 0.795,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.mist_ghoulin.hurt": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.drowned.hurt",
+        "type": "event",
+        "pitch": 0.752,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.drowned.hurt",
+        "type": "event",
+        "pitch": 0.848,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.sulfur_hound.alert": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.wolf.howl",
+        "type": "event",
+        "pitch": 1.034,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.wolf.howl",
+        "type": "event",
+        "pitch": 1.166,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.sulfur_hound.ambient": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.wolf.growl",
+        "type": "event",
+        "pitch": 0.705,
+        "volume": 0.9
+      },
+      {
+        "name": "entity.wolf.growl",
+        "type": "event",
+        "pitch": 0.795,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.sulfur_hound.death": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.wolf.death",
+        "type": "event",
+        "pitch": 0.705,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.wolf.death",
+        "type": "event",
+        "pitch": 0.795,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.sulfur_hound.hurt": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.wolf.hurt",
+        "type": "event",
+        "pitch": 0.752,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.wolf.hurt",
+        "type": "event",
+        "pitch": 0.848,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.vampire.ambient": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.zombie_villager.ambient",
+        "type": "event",
+        "pitch": 0.705,
+        "volume": 0.9
+      },
+      {
+        "name": "entity.zombie_villager.ambient",
+        "type": "event",
+        "pitch": 0.795,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.vampire.bite": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.generic.eat",
+        "type": "event",
+        "pitch": 0.564,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.generic.eat",
+        "type": "event",
+        "pitch": 0.636,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.vampire.death": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.zombie_villager.death",
+        "type": "event",
+        "pitch": 0.658,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.zombie_villager.death",
+        "type": "event",
+        "pitch": 0.742,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.vampire.hurt": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.zombie_villager.hurt",
+        "type": "event",
+        "pitch": 0.752,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.zombie_villager.hurt",
+        "type": "event",
+        "pitch": 0.848,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.void_observer.ambient": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.shulker.ambient",
+        "type": "event",
+        "pitch": 0.564,
         "volume": 0.7
+      },
+      {
+        "name": "entity.shulker.ambient",
+        "type": "event",
+        "pitch": 0.636,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.void_observer.charge": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "block.beacon.activate",
+        "type": "event",
+        "pitch": 1.692,
+        "volume": 1.0
+      },
+      {
+        "name": "block.beacon.activate",
+        "type": "event",
+        "pitch": 1.908,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.void_observer.death": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.shulker.death",
+        "type": "event",
+        "pitch": 0.564,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.shulker.death",
+        "type": "event",
+        "pitch": 0.636,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.void_observer.hurt": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.shulker.hurt",
+        "type": "event",
+        "pitch": 0.658,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.shulker.hurt",
+        "type": "event",
+        "pitch": 0.742,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.void_observer.shoot": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.guardian.attack",
+        "type": "event",
+        "pitch": 1.41,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.guardian.attack",
+        "type": "event",
+        "pitch": 1.59,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.wendigo.ambient": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.ravager.ambient",
+        "type": "event",
+        "pitch": 0.47,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.ravager.ambient",
+        "type": "event",
+        "pitch": 0.53,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.wendigo.death": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.ravager.death",
+        "type": "event",
+        "pitch": 0.564,
+        "volume": 1.1
+      },
+      {
+        "name": "entity.ravager.death",
+        "type": "event",
+        "pitch": 0.636,
+        "volume": 1.1
+      }
+    ]
+  },
+  "entity.wendigo.hurt": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.ravager.hurt",
+        "type": "event",
+        "pitch": 0.658,
+        "volume": 1.0
+      },
+      {
+        "name": "entity.ravager.hurt",
+        "type": "event",
+        "pitch": 0.742,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.wendigo.step": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "entity.ravager.step",
+        "type": "event",
+        "pitch": 0.752,
+        "volume": 0.5
+      },
+      {
+        "name": "entity.ravager.step",
+        "type": "event",
+        "pitch": 0.848,
+        "volume": 0.5
       }
     ]
   }

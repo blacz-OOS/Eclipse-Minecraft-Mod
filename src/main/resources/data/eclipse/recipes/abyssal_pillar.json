@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "TOT",
+    "TOT"
+  ],
+  "key": {
+    "C": {
+      "item": "eclipse:abyss_core"
+    },
+    "T": {
+      "item": "eclipse:tenebrium_ingot"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    }
+  },
+  "result": {
+    "item": "eclipse:abyssal_pillar",
+    "count": 2
+  }
+}

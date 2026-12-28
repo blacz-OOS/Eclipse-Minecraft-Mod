@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:aetherite_shovel",
+      "required": false
+    },
+    {
+      "id": "eclipse:cinderite_shovel",
+      "required": false
+    },
+    {
+      "id": "eclipse:espectum_shovel",
+      "required": false
+    },
+    {
+      "id": "eclipse:florium_shovel",
+      "required": false
+    },
+    {
+      "id": "eclipse:lunar_shovel",
+      "required": false
+    },
+    {
+      "id": "eclipse:ruby_shovel",
+      "required": false
+    },
+    {
+      "id": "eclipse:tenebrium_shovel",
+      "required": false
+    }
+  ]
+}

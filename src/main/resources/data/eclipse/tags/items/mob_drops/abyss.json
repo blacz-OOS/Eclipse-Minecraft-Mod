@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:corrupted_bone",
+      "required": false
+    },
+    {
+      "id": "eclipse:corrupted_leather",
+      "required": false
+    },
+    {
+      "id": "eclipse:ectoplasmic_dust",
+      "required": false
+    },
+    {
+      "id": "eclipse:spectral_shroud",
+      "required": false
+    },
+    {
+      "id": "eclipse:mapinguari_tongue",
+      "required": false
+    },
+    {
+      "id": "eclipse:wendigo_horn",
+      "required": false
+    }
+  ]
+}

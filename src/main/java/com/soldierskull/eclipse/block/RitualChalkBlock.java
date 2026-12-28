@@ -3,6 +3,7 @@ package com.soldierskull.eclipse.block;
 import java.util.Set;
 
 import com.soldierskull.eclipse.ritual.RitualCategory;
+import com.soldierskull.eclipse.ritual.RitualRing;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -40,8 +41,8 @@ import javax.annotation.Nullable;
  * chão. O contorno de seleção (pra mirar/quebrar o bloco) continua
  * funcionando normal - só a colisão física foi zerada.
  *
- * FEATURE (marca aleatória): a propriedade MARK (0-4) escolhe qual das
- * 5 texturas/variantes de desenho (sun/abyss_signal/cross/spiral/vine)
+ * FEATURE (marca aleatória): a propriedade MARK (0-7) escolhe qual dos
+ * 8 glifos rúnicos
  * este bloco usa. Sorteada uma vez, na colocação (getStateForPlacement),
  * e depois fica fixa naquele bloco - dois Ritual Chalk colocados lado a
  * lado podem sortear marcas diferentes, mas cada um mantém a marca dele
@@ -49,7 +50,7 @@ import javax.annotation.Nullable;
  */
 public class RitualChalkBlock extends Block {
 
-    public static final IntegerProperty MARK = IntegerProperty.create("mark", 0, 4);
+    public static final IntegerProperty MARK = IntegerProperty.create("mark", 0, 7);
 
     /**
      * Contorno de selecao (hitbox de mirar/quebrar): fino, colado no chao,
@@ -59,10 +60,12 @@ public class RitualChalkBlock extends Block {
     private static final VoxelShape SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 1.0D, 16.0D);
 
     private final Set<RitualCategory> categories;
+    private final RitualRing.Tone tone;
 
-    public RitualChalkBlock(Properties properties, Set<RitualCategory> categories) {
+    public RitualChalkBlock(Properties properties, Set<RitualCategory> categories, RitualRing.Tone tone) {
         super(properties);
         this.categories = categories;
+        this.tone = tone;
         this.registerDefaultState(this.stateDefinition.any().setValue(MARK, 0));
     }
 
@@ -76,13 +79,18 @@ public class RitualChalkBlock extends Block {
     public BlockState getStateForPlacement(BlockItemUseContext context) {
         // Sorteio individual por colocação - cada chalk decide sua propria
         // marca, independente de qualquer chalk vizinho.
-        int roll = context.getLevel().getRandom().nextInt(5);
+        int roll = context.getLevel().getRandom().nextInt(8);
         return this.defaultBlockState().setValue(MARK, roll);
     }
 
     @Override
     public VoxelShape getShape(BlockState state, IBlockReader world, BlockPos pos, ISelectionContext context) {
         return SHAPE;
+    }
+
+    /** Cor do giz (branco/roxo/vermelho): decide em qual anel dos círculos cumulativos ele serve. */
+    public RitualRing.Tone getTone() {
+        return this.tone;
     }
 
     public boolean supports(RitualCategory category) {

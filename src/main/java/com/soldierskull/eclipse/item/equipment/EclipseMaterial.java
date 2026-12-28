@@ -23,20 +23,20 @@ import net.minecraft.util.SoundEvents;
  * assets/eclipse/textures/models/armor/tenebrium_layer_1.png e _layer_2.png.
  *
  * Numeros de balanceamento oficiais: florium < cinderite ~
- * lunar ~ espectum < rubi < aetherite < tenebrium (topo, nivel netherite).
+ * lunar ~ espectum < rubi < aetherite < tenebrium (topo, nivel de mineracao 5 - acima do netherite).
  */
 public enum EclipseMaterial implements IItemTier, IArmorMaterial {
 
     //          chave       nivel usos  veloc dano  ench  mult  {botas, calca, peito, capacete}  rigidez resist.kb  som                            reparo
-    FLORIUM  ("florium",   1,  190, 5.5F, 1.5F, 20, 11, new int[]{2, 3, 4, 2}, 0.0F, 0.0F, SoundEvents.ARMOR_EQUIP_LEATHER,   () -> Ingredient.of(ModOres.FLORIUM.ingot.get())),
-    CINDERITE("cinderite", 2,  350, 6.5F, 2.5F, 12, 18, new int[]{2, 5, 6, 2}, 0.5F, 0.0F, SoundEvents.ARMOR_EQUIP_IRON,      () -> Ingredient.of(ModOres.CINDERITE.ingot.get())),
-    LUNAR    ("lunar",     2,  300, 7.0F, 2.0F, 22, 16, new int[]{2, 5, 6, 2}, 0.0F, 0.0F, SoundEvents.ARMOR_EQUIP_GOLD,      () -> Ingredient.of(ModOres.LUNAR.ingot.get())),
-    ESPECTUM ("espectum",  2,  280, 7.5F, 2.0F, 25, 14, new int[]{2, 4, 5, 2}, 0.0F, 0.0F, SoundEvents.ARMOR_EQUIP_CHAIN,     () -> Ingredient.of(ModOres.ESPECTUM.ingot.get())),
-    RUBY     ("ruby",      3,  800, 7.5F, 2.8F, 16, 24, new int[]{3, 6, 7, 3}, 1.0F, 0.0F, SoundEvents.ARMOR_EQUIP_DIAMOND,   () -> Ingredient.of(ModOres.RUBY.drop.get())),
-    AETHERITE("aetherite", 3,  900, 8.0F, 3.0F, 18, 27, new int[]{3, 6, 8, 3}, 1.5F, 0.0F, SoundEvents.ARMOR_EQUIP_DIAMOND,   () -> Ingredient.of(ModOres.AETHERITE.ingot.get())),
-    TENEBRIUM("tenebrium", 4, 1800, 8.5F, 4.0F, 15, 34, new int[]{3, 6, 8, 3}, 3.0F, 0.1F, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(ModOres.TENEBRIUM.ingot.get())),
+    FLORIUM  ("florium",   2,  190, 5.5F, 1.5F, 20, 11, new int[]{2, 3, 4, 2}, 0.0F, 0.0F, SoundEvents.ARMOR_EQUIP_LEATHER,   () -> Ingredient.of(ModOres.FLORIUM.ingot.get())),
+    CINDERITE("cinderite", 3,  350, 6.5F, 2.5F, 12, 18, new int[]{2, 5, 6, 2}, 0.5F, 0.0F, SoundEvents.ARMOR_EQUIP_IRON,      () -> Ingredient.of(ModOres.CINDERITE.ingot.get())),
+    LUNAR    ("lunar",     3,  300, 7.0F, 2.0F, 22, 16, new int[]{2, 5, 6, 2}, 0.0F, 0.0F, SoundEvents.ARMOR_EQUIP_GOLD,      () -> Ingredient.of(ModOres.LUNAR.ingot.get())),
+    ESPECTUM ("espectum",  3,  280, 7.5F, 2.0F, 25, 14, new int[]{2, 4, 5, 2}, 0.0F, 0.0F, SoundEvents.ARMOR_EQUIP_CHAIN,     () -> Ingredient.of(ModOres.ESPECTUM.ingot.get())),
+    RUBY     ("ruby",      4,  800, 7.5F, 2.8F, 16, 24, new int[]{3, 6, 7, 3}, 1.0F, 0.0F, SoundEvents.ARMOR_EQUIP_DIAMOND,   () -> Ingredient.of(ModOres.RUBY.drop.get())),
+    AETHERITE("aetherite", 4,  900, 8.0F, 3.0F, 18, 27, new int[]{3, 6, 8, 3}, 1.5F, 0.0F, SoundEvents.ARMOR_EQUIP_DIAMOND,   () -> Ingredient.of(ModOres.AETHERITE.ingot.get())),
+    TENEBRIUM("tenebrium", 5, 1800, 8.5F, 4.0F, 15, 34, new int[]{3, 6, 8, 3}, 3.0F, 0.1F, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(ModOres.TENEBRIUM.ingot.get())),
     // So armadura (sem ferramentas): ver isArmorOnly(). Os numeros de ferramenta abaixo nao sao usados.
-    PURE_SILVER("pure_silver", 2, 300, 6.0F, 2.0F, 25, 20, new int[]{2, 5, 6, 2}, 0.5F, 0.0F, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(ModItems.PURE_SILVER_INGOT.get()));
+    PURE_SILVER("pure_silver", 3, 300, 6.0F, 2.0F, 25, 20, new int[]{2, 5, 6, 2}, 0.5F, 0.0F, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(ModItems.PURE_SILVER_INGOT.get()));
 
     /** Durabilidade base por slot (botas, calca, peito, capacete), igual a vanilla. */
     private static final int[] BASE_DURABILITY = {13, 15, 16, 11};

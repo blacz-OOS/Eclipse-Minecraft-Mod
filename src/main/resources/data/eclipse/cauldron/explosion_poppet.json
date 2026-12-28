@@ -1,0 +1,22 @@
+{
+  "inputs": [
+    {
+      "item": "eclipse:poppet",
+      "count": 1
+    },
+    {
+      "item": "minecraft:obsidian",
+      "count": 1
+    },
+    {
+      "item": "minecraft:gunpowder",
+      "count": 2
+    }
+  ],
+  "output": {
+    "item": "eclipse:explosion_poppet",
+    "count": 1
+  },
+  "power": 80,
+  "time": 300
+}

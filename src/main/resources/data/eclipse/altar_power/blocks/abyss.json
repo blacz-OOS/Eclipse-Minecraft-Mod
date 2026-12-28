@@ -1,0 +1,47 @@
+{
+  "altars": [
+    "abyss"
+  ],
+  "sources": [
+    {
+      "block": "minecraft:soul_sand",
+      "power": 2,
+      "limit": 60
+    },
+    {
+      "block": "minecraft:soul_soil",
+      "power": 2,
+      "limit": 60
+    },
+    {
+      "block": "minecraft:bone_block",
+      "power": 3,
+      "limit": 30
+    },
+    {
+      "block": "minecraft:crying_obsidian",
+      "power": 5,
+      "limit": 25
+    },
+    {
+      "block": "minecraft:obsidian",
+      "power": 2,
+      "limit": 30
+    },
+    {
+      "block": "minecraft:blackstone",
+      "power": 1,
+      "limit": 40
+    },
+    {
+      "block": "eclipse:death_grass_block",
+      "power": 3,
+      "limit": 40
+    },
+    {
+      "block": "minecraft:soul_lantern",
+      "power": 4,
+      "limit": 16
+    }
+  ]
+}

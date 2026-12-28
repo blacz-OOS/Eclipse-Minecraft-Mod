@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:lunar_essence",
+      "required": false
+    },
+    {
+      "id": "eclipse:lunar_ingot",
+      "required": false
+    }
+  ]
+}

@@ -36,6 +36,10 @@ public final class RaceVisualSync {
             return;
         }
         LAST_SENT.put(player.getUUID(), visual);
+        int alpha = RaceVisual.ALPHA_FORM.ordinal();
+        if ((last != null && last == alpha) || visual == alpha) {
+            player.refreshDimensions(); // Forma Alfa começou/terminou: hitbox e olhos (ver AlphaFormSize)
+        }
         PacketHandler.INSTANCE.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
                 new PacketSyncRaceVisual(player.getUUID(), visual));
     }

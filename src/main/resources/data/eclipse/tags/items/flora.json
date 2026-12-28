@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:ghost_cap",
+      "required": false
+    },
+    {
+      "id": "eclipse:soul_blossom",
+      "required": false
+    },
+    {
+      "id": "eclipse:murk_reed",
+      "required": false
+    },
+    {
+      "id": "eclipse:crystal_thistle",
+      "required": false
+    }
+  ]
+}

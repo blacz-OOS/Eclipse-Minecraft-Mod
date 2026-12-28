@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:vampire_fang",
+      "required": false
+    },
+    {
+      "id": "eclipse:vampire_heart",
+      "required": false
+    },
+    {
+      "id": "eclipse:bat_wing",
+      "required": false
+    },
+    {
+      "id": "eclipse:sanguine_gland",
+      "required": false
+    },
+    {
+      "id": "eclipse:blood_bowl",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:florium_ingot",
+      "required": false
+    }
+  ]
+}

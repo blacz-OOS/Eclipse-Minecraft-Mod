@@ -1,6 +1,14 @@
 {
   "replace": false,
   "values": [
-    "minecraft:iron_sword"
+    "minecraft:iron_sword",
+    {
+      "id": "eclipse:silver_sword",
+      "required": false
+    },
+    {
+      "id": "eclipse:silver_dagger",
+      "required": false
+    }
   ]
 }

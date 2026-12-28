@@ -1,0 +1,29 @@
+{
+  "altars": [
+    "abyss",
+    "altar",
+    "blood"
+  ],
+  "sources": [
+    {
+      "block": "eclipse:ghost_cap",
+      "power": 3,
+      "limit": 15
+    },
+    {
+      "block": "eclipse:soul_blossom",
+      "power": 4,
+      "limit": 20
+    },
+    {
+      "block": "eclipse:murk_reed",
+      "power": 2,
+      "limit": 16
+    },
+    {
+      "block": "eclipse:crystal_thistle",
+      "power": 3,
+      "limit": 15
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "inputs": [
+    {
+      "item": "eclipse:pure_silver_ingot",
+      "count": 1
+    }
+  ],
+  "jars": 2,
+  "outputs": [
+    {
+      "item": "eclipse:holy_water",
+      "count": 2
+    },
+    {
+      "item": "minecraft:iron_nugget",
+      "count": 1
+    }
+  ],
+  "power": 12,
+  "time": 200
+}

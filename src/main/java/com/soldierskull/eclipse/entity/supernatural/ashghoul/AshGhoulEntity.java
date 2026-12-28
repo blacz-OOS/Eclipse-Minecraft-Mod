@@ -45,6 +45,8 @@ public class AshGhoulEntity extends MonsterEntity implements ISupernaturalMob {
             EntityDataManager.defineId(AshGhoulEntity.class, DataSerializers.INT);
 
     private int stillTicks = 0;
+    private int noSightTicks = 0;
+    private int ignoreUntilTick = 0;
     private double lastX, lastY, lastZ;
     private int regenTimer = 0;
 
@@ -65,6 +67,7 @@ public class AshGhoulEntity extends MonsterEntity implements ISupernaturalMob {
         super.setTarget(target);
         if (acquiring && !this.level.isClientSide) {
             this.entityData.set(DETECTION_PULSE, DETECTION_PULSE_DURATION);
+            this.playSound(com.soldierskull.eclipse.entity.supernatural.ModMobSounds.ASH_GHOUL_DETECT.get(), 0.8F, 1.0F);
         }
     }
 
@@ -78,6 +81,8 @@ public class AshGhoulEntity extends MonsterEntity implements ISupernaturalMob {
 
     @Override
     protected void registerGoals() {
+        this.goalSelector.addGoal(0, new net.minecraft.entity.ai.goal.SwimGoal(this));
+        this.targetSelector.addGoal(0, new net.minecraft.entity.ai.goal.HurtByTargetGoal(this));
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.15D, true));
         this.goalSelector.addGoal(2, new net.minecraft.entity.ai.goal.WaterAvoidingRandomWalkingGoal(this, 0.8D));
         this.goalSelector.addGoal(3, new net.minecraft.entity.ai.goal.LookAtGoal(this, PlayerEntity.class, 8.0F));
@@ -106,6 +111,22 @@ public class AshGhoulEntity extends MonsterEntity implements ISupernaturalMob {
             updateHearing();
         }
 
+        // desiste de quem fugiu para longe ou ficou fora de vista por 10s (antes perseguia para sempre)
+        LivingEntity current = this.getTarget();
+        if (current != null) {
+            if (this.distanceToSqr(current) > 32.0D * 32.0D) {
+                this.setTarget(null);
+            } else if (!this.getSensing().canSee(current)) {
+                if (++noSightTicks > 200) {
+                    this.setTarget(null);
+                    noSightTicks = 0;
+                    ignoreUntilTick = this.tickCount + 60;
+                }
+            } else {
+                noSightTicks = 0;
+            }
+        }
+
         // "jogador parado 3s despista" - so conta enquanto e o alvo atual
         if (this.getTarget() instanceof PlayerEntity) {
             PlayerEntity target = (PlayerEntity) this.getTarget();
@@ -115,6 +136,7 @@ public class AshGhoulEntity extends MonsterEntity implements ISupernaturalMob {
                 if (stillTicks >= LOSE_TARGET_STILL_TICKS) {
                     this.setTarget(null);
                     stillTicks = 0;
+                    ignoreUntilTick = this.tickCount + 100; // não o "ouve" de novo na hora (antes reacquirava em 0,5s)
                 }
             } else {
                 stillTicks = 0;
@@ -126,7 +148,7 @@ public class AshGhoulEntity extends MonsterEntity implements ISupernaturalMob {
     }
 
     private void updateHearing() {
-        if (this.getTarget() != null) return; // ja tem alvo, nao precisa procurar
+        if (this.getTarget() != null || this.tickCount < ignoreUntilTick) return; // ja tem alvo / acabou de ser despistado
         for (PlayerEntity player : this.level.getEntitiesOfClass(PlayerEntity.class,
                 this.getBoundingBox().inflate(20))) {
             if (player.isSpectator() || player.isCreative()) continue;
@@ -173,5 +195,20 @@ public class AshGhoulEntity extends MonsterEntity implements ISupernaturalMob {
 
     public int getDeathTime() {
         return this.deathTime;
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getAmbientSound() {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.ASH_GHOUL_AMBIENT.get();
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getHurtSound(net.minecraft.util.DamageSource source) {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.ASH_GHOUL_HURT.get();
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getDeathSound() {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.ASH_GHOUL_DEATH.get();
     }
 }

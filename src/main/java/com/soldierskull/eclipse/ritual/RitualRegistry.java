@@ -76,6 +76,15 @@ public final class RitualRegistry {
     public static final ResourceLocation VAMPIRE_ANCESTRAL_FEAST_ID = new ResourceLocation("eclipse", "vampire_ancestral_feast");
     public static final ResourceLocation WEREWOLF_FULL_MOON_HUNT_ID = new ResourceLocation("eclipse", "werewolf_full_moon_hunt");
 
+    // Rituais gerais extras (Altar comum)
+    public static final ResourceLocation PURIFICATION_ID = new ResourceLocation("eclipse", "purification");
+    public static final ResourceLocation HEALING_ID = new ResourceLocation("eclipse", "healing");
+    public static final ResourceLocation SANCTUARY_ID = new ResourceLocation("eclipse", "sanctuary");
+    public static final ResourceLocation CLEAR_SKIES_ID = new ResourceLocation("eclipse", "clear_skies");
+    public static final ResourceLocation ANCHORING_ID = new ResourceLocation("eclipse", "anchoring");
+    public static final ResourceLocation NIGHT_SIGHT_ID = new ResourceLocation("eclipse", "night_sight");
+    public static final ResourceLocation RESTORATION_ID = new ResourceLocation("eclipse", "restoration");
+
     /**
      * Balanceamento do Channel Power (unico ritual que cria Ritual Power do zero). Antes: 50 de
      * Corruption -> +25 de power (2:1, e exigia a barra base INTEIRA, que e 50). Agora 1:1 com
@@ -110,6 +119,13 @@ public final class RitualRegistry {
         register(buildVampireHeartOffering());
         register(buildVampireAncestralFeast());
         register(buildWerewolfFullMoonHunt());
+        register(buildPurification());
+        register(buildHealing());
+        register(buildSanctuary());
+        register(buildClearSkies());
+        register(buildAnchoring());
+        register(buildNightSight());
+        register(buildRestoration());
     }
 
     private static Ritual register(Ritual ritual) {
@@ -486,6 +502,7 @@ public final class RitualRegistry {
     private static Ritual buildVampireAncestralFeast() {
         return Ritual.builder(VAMPIRE_ANCESTRAL_FEAST_ID, "Ancestral Feast", RitualCategory.VAMPIRE)
                 .circleSize(RitualCircleSize.MEDIUM)
+                .cumulativeRings(true) // ritual maior: exige o anel branco (7x7) E o roxo (11x11)
                 .durationTicks(200) // 10s
                 .ritualPowerCost(60)
                 .primaryIngredient(RitualIngredient.of(Ingredient.of(ModItems.VAMPIRE_HEART.get()), 1))
@@ -503,6 +520,7 @@ public final class RitualRegistry {
     private static Ritual buildWerewolfFullMoonHunt() {
         return Ritual.builder(WEREWOLF_FULL_MOON_HUNT_ID, "Full Moon Hunt", RitualCategory.WEREWOLF)
                 .circleSize(RitualCircleSize.MEDIUM)
+                .cumulativeRings(true) // ritual maior: anel de pedra 7x7 E 11x11
                 .durationTicks(200) // 10s
                 .ritualPowerCost(60)
                 .primaryIngredient(RitualIngredient.of(Ingredient.of(ModItems.LUNAR_ESSENCE.get()), 1))
@@ -513,6 +531,101 @@ public final class RitualRegistry {
                 .requirement(new AffinityRequirement(AffinityType.LUPINE, 35))
                 .requiresInitiatorNearby(true)
                 .effect(new AddRacialXpEffect(120))
+                .build();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Rituais gerais extras: qualquer um faz, no Altar comum, em circulo 7x7. Utilidades do dia a dia.
+    // ---------------------------------------------------------------------------------------------
+
+    /** Purificacao: 1 Agua Benta remove 25 de Corrupcao do iniciador. */
+    private static Ritual buildPurification() {
+        return Ritual.builder(PURIFICATION_ID, "Purification", RitualCategory.GENERAL)
+                .circleSize(RitualCircleSize.SMALL)
+                .durationTicks(100)
+                .ritualPowerCost(15)
+                .primaryIngredient(RitualIngredient.of(Ingredient.of(ModItems.HOLY_WATER.get()), 1))
+                .requiresInitiatorNearby(true)
+                .effect(new ConsumeCorruptionEffect(25))
+                .build();
+    }
+
+    /** Cura Ritual: Maca Dourada restaura toda a vida e remove efeitos nocivos. */
+    private static Ritual buildHealing() {
+        return Ritual.builder(HEALING_ID, "Healing Rite", RitualCategory.GENERAL)
+                .circleSize(RitualCircleSize.SMALL)
+                .durationTicks(100)
+                .ritualPowerCost(30)
+                .primaryIngredient(RitualIngredient.of(Ingredient.of(net.minecraft.item.Items.GOLDEN_APPLE), 1))
+                .requiresInitiatorNearby(true)
+                .effect(new com.soldierskull.eclipse.ritual.effect.HealInitiatorEffect())
+                .build();
+    }
+
+    /** Bencao do Santuario: Resistencia, Regeneracao e Absorcao por 5 min para quem esta a 8 blocos do altar. */
+    private static Ritual buildSanctuary() {
+        return Ritual.builder(SANCTUARY_ID, "Sanctuary Blessing", RitualCategory.GENERAL)
+                .circleSize(RitualCircleSize.SMALL)
+                .durationTicks(100)
+                .ritualPowerCost(40)
+                .primaryIngredient(RitualIngredient.of(Ingredient.of(ModItems.SILVER_INGOT.get()), 1))
+                .offering(RitualIngredient.of(Ingredient.of(ModItems.HOLY_WATER.get()), 1))
+                .requiresInitiatorNearby(true)
+                .effect(new com.soldierskull.eclipse.ritual.effect.BlessingEffect(8, 6000,
+                        new com.soldierskull.eclipse.ritual.effect.BlessingEffect.Spec(net.minecraft.potion.Effects.DAMAGE_RESISTANCE, 0),
+                        new com.soldierskull.eclipse.ritual.effect.BlessingEffect.Spec(net.minecraft.potion.Effects.REGENERATION, 0),
+                        new com.soldierskull.eclipse.ritual.effect.BlessingEffect.Spec(net.minecraft.potion.Effects.ABSORPTION, 1)))
+                .build();
+    }
+
+    /** Ceu Limpo: Pena + 2 Lapis afastam chuva e tempestade. */
+    private static Ritual buildClearSkies() {
+        return Ritual.builder(CLEAR_SKIES_ID, "Clear Skies", RitualCategory.GENERAL)
+                .circleSize(RitualCircleSize.SMALL)
+                .durationTicks(60)
+                .ritualPowerCost(20)
+                .primaryIngredient(RitualIngredient.of(Ingredient.of(net.minecraft.item.Items.FEATHER), 1))
+                .offering(RitualIngredient.of(Ingredient.of(net.minecraft.item.Items.LAPIS_LAZULI), 2))
+                .effect(new com.soldierskull.eclipse.ritual.effect.ClearWeatherEffect())
+                .build();
+    }
+
+    /** Ancoragem: Perola do Ender + Prata definem o renascimento no altar. */
+    private static Ritual buildAnchoring() {
+        return Ritual.builder(ANCHORING_ID, "Anchoring", RitualCategory.GENERAL)
+                .circleSize(RitualCircleSize.SMALL)
+                .durationTicks(100)
+                .ritualPowerCost(30)
+                .primaryIngredient(RitualIngredient.of(Ingredient.of(net.minecraft.item.Items.ENDER_PEARL), 1))
+                .offering(RitualIngredient.of(Ingredient.of(ModItems.SILVER_INGOT.get()), 1))
+                .requiresInitiatorNearby(true)
+                .effect(new com.soldierskull.eclipse.ritual.effect.SetRespawnEffect())
+                .build();
+    }
+
+    /** Olhos da Noite: Cenoura Dourada concede Visao Noturna por 10 min. */
+    private static Ritual buildNightSight() {
+        return Ritual.builder(NIGHT_SIGHT_ID, "Night Sight", RitualCategory.GENERAL)
+                .circleSize(RitualCircleSize.SMALL)
+                .durationTicks(60)
+                .ritualPowerCost(10)
+                .primaryIngredient(RitualIngredient.of(Ingredient.of(net.minecraft.item.Items.GOLDEN_CARROT), 1))
+                .requiresInitiatorNearby(true)
+                .effect(new com.soldierskull.eclipse.ritual.effect.BlessingEffect(0, 12000,
+                        new com.soldierskull.eclipse.ritual.effect.BlessingEffect.Spec(net.minecraft.potion.Effects.NIGHT_VISION, 0)))
+                .build();
+    }
+
+    /** Restauracao: Garrafa de Experiencia + 4 Lapis reparam por completo o item da mao principal. */
+    private static Ritual buildRestoration() {
+        return Ritual.builder(RESTORATION_ID, "Restoration", RitualCategory.GENERAL)
+                .circleSize(RitualCircleSize.SMALL)
+                .durationTicks(100)
+                .ritualPowerCost(40)
+                .primaryIngredient(RitualIngredient.of(Ingredient.of(net.minecraft.item.Items.EXPERIENCE_BOTTLE), 1))
+                .offering(RitualIngredient.of(Ingredient.of(net.minecraft.item.Items.LAPIS_LAZULI), 4))
+                .requiresInitiatorNearby(true)
+                .effect(new com.soldierskull.eclipse.ritual.effect.RepairHeldItemEffect())
                 .build();
     }
 }

@@ -29,7 +29,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
  * ConfiguredFeature registrada no setup e adicionada aos biomas certos no
  * BiomeLoadingEvent, no estagio UNDERGROUND_ORES.
  *
- * Os minerios do Abismo so nascem no bioma eclipse:abyss; os demais, no
+ * Os minerios do Abismo nascem nos 4 biomas da dimensao (ver AbyssBiomes); os demais, no
  * mundo comum (todos os biomas, ou so as categorias listadas). Todos
  * substituem pedra natural (stone/granite/diorite/andesite).
  *
@@ -37,8 +37,6 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
  * todos na lista GENS abaixo: ajuste ali para balancear.
  */
 public final class OreGeneration {
-
-    private static final ResourceLocation ABYSS_BIOME = new ResourceLocation(Eclipse.MOD_ID, "abyss");
 
     private enum Where { OVERWORLD, ABYSS }
 
@@ -87,8 +85,8 @@ public final class OreGeneration {
 
         // ---- Abismo ----
         GENS.add(new Gen("tenebrium_ore", ModOres.TENEBRIUM.ore::get, 3, 2, 4, 40, Where.ABYSS, null));
-        GENS.add(new Gen("cinderite_ore", ModOres.CINDERITE.ore::get, 7, 8, 8, 100, Where.ABYSS, null));
-        GENS.add(new Gen("aetherite_ore", ModOres.AETHERITE.ore::get, 4, 3, 30, 110, Where.ABYSS, null));
+        GENS.add(new Gen("cinderite_ore", ModOres.CINDERITE.ore::get, 7, 8, 8, 90, Where.ABYSS, null));
+        GENS.add(new Gen("aetherite_ore", ModOres.AETHERITE.ore::get, 4, 3, 40, 140, Where.ABYSS, null));
     }
 
     private OreGeneration() {
@@ -123,8 +121,7 @@ public final class OreGeneration {
             return;
         }
 
-        boolean abyss = name.equals(ABYSS_BIOME)
-                || name.equals(com.soldierskull.eclipse.world.biome.DeathLands.DEATH_LANDS_ABYSS);
+        boolean abyss = com.soldierskull.eclipse.world.biome.AbyssBiomes.isAbyssBiome(name);
         boolean overworldLike = !abyss
                 && category != Biome.Category.NETHER
                 && category != Biome.Category.THEEND

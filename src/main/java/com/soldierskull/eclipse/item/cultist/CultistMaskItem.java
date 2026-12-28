@@ -52,6 +52,6 @@ public class CultistMaskItem extends ArmorItem {
             EquipmentSlotType slot,
             String type) {
 
-        return "eclipse:textures/models/armor/cultist_mask.png";
+        return "eclipse:textures/armor/cultist_mask.png";
     }
 }

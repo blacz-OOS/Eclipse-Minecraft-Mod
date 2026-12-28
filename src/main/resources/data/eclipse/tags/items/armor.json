@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#eclipse:armor/helmets",
+      "required": false
+    },
+    {
+      "id": "#eclipse:armor/chestplates",
+      "required": false
+    },
+    {
+      "id": "#eclipse:armor/leggings",
+      "required": false
+    },
+    {
+      "id": "#eclipse:armor/boots",
+      "required": false
+    }
+  ]
+}

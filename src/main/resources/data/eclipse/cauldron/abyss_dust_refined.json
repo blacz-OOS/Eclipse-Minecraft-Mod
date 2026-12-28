@@ -1,0 +1,18 @@
+{
+  "inputs": [
+    {
+      "item": "eclipse:abyss_shard",
+      "count": 1
+    },
+    {
+      "item": "minecraft:bone_meal",
+      "count": 2
+    }
+  ],
+  "output": {
+    "item": "eclipse:abyss_dust",
+    "count": 6
+  },
+  "power": 10,
+  "time": 160
+}

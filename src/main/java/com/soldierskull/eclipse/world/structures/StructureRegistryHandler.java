@@ -379,14 +379,7 @@ public final class StructureRegistryHandler {
             return;
         }
 
-        ResourceLocation abyssBiome =
-                new ResourceLocation(
-                        Eclipse.MOD_ID,
-                        "abyss"
-                );
-
-        if (!biomeName.equals(abyssBiome)
-                && !biomeName.equals(com.soldierskull.eclipse.world.biome.DeathLands.DEATH_LANDS_ABYSS)) {
+        if (!com.soldierskull.eclipse.world.biome.AbyssBiomes.isAbyssBiome(biomeName)) {
             addHunterCampIfSuitable(event, biomeName);
             addAbyssalRiftIfSuitable(event, biomeName);
             for (ExtraStructure extra : EXTRA_STRUCTURES) {

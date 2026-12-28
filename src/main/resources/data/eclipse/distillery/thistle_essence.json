@@ -1,0 +1,21 @@
+{
+  "inputs": [
+    {
+      "item": "eclipse:crystal_thistle",
+      "count": 2
+    }
+  ],
+  "jars": 1,
+  "outputs": [
+    {
+      "item": "eclipse:lunar_essence",
+      "count": 1
+    },
+    {
+      "item": "eclipse:abyss_dust",
+      "count": 1
+    }
+  ],
+  "power": 12,
+  "time": 260
+}

@@ -4,6 +4,7 @@ import java.util.EnumSet;
 
 import com.soldierskull.eclipse.item.ModItemGroup;
 import com.soldierskull.eclipse.ritual.RitualCategory;
+import com.soldierskull.eclipse.ritual.RitualRing;
 import com.soldierskull.eclipse.ritual.altar.AbyssAltarCoreBlock;
 import com.soldierskull.eclipse.ritual.altar.AltarBlock;
 import com.soldierskull.eclipse.ritual.altar.BloodAltarBlock;
@@ -40,12 +41,26 @@ public class ModBlocks {
     public static final RegistryObject<Item> CHARGED_ABYSS_CRYSTAL_ITEM;
 
     // Altares e blocos relacionados a rituais.
+    public static final RegistryObject<Block> GHOST_CAP;
+    public static final RegistryObject<Item> GHOST_CAP_ITEM;
+    public static final RegistryObject<Block> SOUL_BLOSSOM;
+    public static final RegistryObject<Item> SOUL_BLOSSOM_ITEM;
+    public static final RegistryObject<Block> MURK_REED;
+    public static final RegistryObject<Item> MURK_REED_ITEM;
+    public static final RegistryObject<Block> CRYSTAL_THISTLE;
+    public static final RegistryObject<Item> CRYSTAL_THISTLE_ITEM;
+    public static final RegistryObject<Block> ECLIPSE_DISTILLERY;
+    public static final RegistryObject<Item> ECLIPSE_DISTILLERY_ITEM;
+    public static final RegistryObject<Block> ECLIPSE_CAULDRON;
+    public static final RegistryObject<Item> ECLIPSE_CAULDRON_ITEM;
     public static final RegistryObject<Block> ALTAR;
     public static final RegistryObject<Item> ALTAR_ITEM;
     public static final RegistryObject<Block> RITUAL_CHALK;
     public static final RegistryObject<Item> RITUAL_CHALK_ITEM;
     public static final RegistryObject<Block> BLOOD_CHALK;
     public static final RegistryObject<Item> BLOOD_CHALK_ITEM;
+    public static final RegistryObject<Block> LUNAR_CHALK;
+    public static final RegistryObject<Item> LUNAR_CHALK_ITEM;
     public static final RegistryObject<Block> BLOOD_ALTAR;
     public static final RegistryObject<Item> BLOOD_ALTAR_ITEM;
     public static final RegistryObject<Block> MOON_ALTAR;
@@ -153,7 +168,7 @@ public class ModBlocks {
                         .sound(SoundType.STONE)
                         .noOcclusion()
                         .noCollission(),
-                EnumSet.of(RitualCategory.GENERAL, RitualCategory.HUNTER)));
+                EnumSet.of(RitualCategory.GENERAL, RitualCategory.HUNTER), RitualRing.Tone.WHITE));
         RITUAL_CHALK_ITEM = ITEMS.register("ritual_chalk", () -> new BlockItem(
                 RITUAL_CHALK.get(), new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
 
@@ -164,9 +179,21 @@ public class ModBlocks {
                         .sound(SoundType.STONE)
                         .noOcclusion()
                         .noCollission(),
-                EnumSet.of(RitualCategory.BLOOD, RitualCategory.VAMPIRE)));
+                EnumSet.of(RitualCategory.BLOOD, RitualCategory.VAMPIRE), RitualRing.Tone.RED));
         BLOOD_CHALK_ITEM = ITEMS.register("blood_chalk", () -> new BlockItem(
                 BLOOD_CHALK.get(), new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
+
+        // Giz lunar (roxo): anel do meio dos círculos cumulativos e rituais lunares/abissais.
+        LUNAR_CHALK = BLOCKS.register("lunar_chalk", () -> new RitualChalkBlock(
+                AbstractBlock.Properties.of(Material.STONE)
+                        .strength(0.5F)
+                        .sound(SoundType.STONE)
+                        .noOcclusion()
+                        .noCollission(),
+                EnumSet.of(RitualCategory.GENERAL, RitualCategory.LUNAR, RitualCategory.WEREWOLF, RitualCategory.ABYSSAL,
+                        RitualCategory.CULTIST, RitualCategory.ECLIPSE, RitualCategory.ENDGAME), RitualRing.Tone.PURPLE));
+        LUNAR_CHALK_ITEM = ITEMS.register("lunar_chalk", () -> new BlockItem(
+                LUNAR_CHALK.get(), new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
 
         // Altar de sangue.
         BLOOD_ALTAR = BLOCKS.register("blood_altar", () -> new BloodAltarBlock(
@@ -216,7 +243,7 @@ public class ModBlocks {
                         .strength(2.5F)
                         .sound(SoundType.WOOD)
                         .noOcclusion()));
-        COFFIN_ITEM = ITEMS.register("coffin", () -> new BlockItem(
+        COFFIN_ITEM = ITEMS.register("coffin", () -> new net.minecraft.item.BedItem(
                 COFFIN.get(), new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(1)));
 
         ABYSSAL_PILLAR = BLOCKS.register("abyssal_pillar", () -> new RotatedPillarBlock(
@@ -240,9 +267,61 @@ public class ModBlocks {
                 AbstractBlock.Properties.of(Material.STONE)
                         .strength(4.0F)
                         .sound(SoundType.STONE)
-                        .harvestTool(ToolType.PICKAXE), 8.0D));
+                        .harvestTool(ToolType.PICKAXE), 16.0D));
         ABYSSAL_RUIN_FOUNDATION_ITEM = ITEMS.register("abyssal_ruin_foundation", () -> new BlockItem(
                 ABYSSAL_RUIN_FOUNDATION.get(), new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
+
+        // Caldeirao do Eclipse (alquimia): receitas em data/eclipse/cauldron.
+        ECLIPSE_CAULDRON = BLOCKS.register("eclipse_cauldron", () -> new com.soldierskull.eclipse.alchemy.EclipseCauldronBlock(
+                AbstractBlock.Properties.of(Material.METAL)
+                        .strength(2.0F)
+                        .sound(SoundType.METAL)
+                        .harvestTool(ToolType.PICKAXE)
+                        .noOcclusion()));
+        ECLIPSE_CAULDRON_ITEM = ITEMS.register("eclipse_cauldron", () -> new BlockItem(
+                ECLIPSE_CAULDRON.get(), new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
+
+        // Destilaria do Eclipse (alquimia): receitas em data/eclipse/distillery.
+        ECLIPSE_DISTILLERY = BLOCKS.register("eclipse_distillery", () -> new com.soldierskull.eclipse.alchemy.EclipseDistilleryBlock(
+                AbstractBlock.Properties.of(Material.METAL)
+                        .strength(2.5F)
+                        .sound(SoundType.METAL)
+                        .harvestTool(ToolType.PICKAXE)
+                        .lightLevel(state -> state.getValue(com.soldierskull.eclipse.alchemy.EclipseDistilleryBlock.LIT) ? 10 : 0)
+                        .noOcclusion()));
+        ECLIPSE_DISTILLERY_ITEM = ITEMS.register("eclipse_distillery", () -> new BlockItem(
+                ECLIPSE_DISTILLERY.get(), new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
+
+        // Flora do Abismo: plantas cross com chao especifico (ver AbyssFloraBlock / ModFeatures).
+        GHOST_CAP = BLOCKS.register("ghost_cap", () -> new com.soldierskull.eclipse.block.AbyssFloraBlock(
+                AbstractBlock.Properties.of(Material.PLANT).noCollission().instabreak().sound(SoundType.GRASS)
+                        .lightLevel(s -> 5),
+                s -> s.is(DEATH_GRASS_BLOCK.get()) || s.is(net.minecraft.block.Blocks.DIRT)
+                        || s.is(net.minecraft.block.Blocks.COARSE_DIRT) || s.is(net.minecraft.block.Blocks.GRASS_BLOCK)
+                        || s.is(net.minecraft.block.Blocks.PODZOL) || s.is(net.minecraft.block.Blocks.STONE)));
+        GHOST_CAP_ITEM = ITEMS.register("ghost_cap", () -> new BlockItem(
+                GHOST_CAP.get(), new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
+        SOUL_BLOSSOM = BLOCKS.register("soul_blossom", () -> new com.soldierskull.eclipse.block.AbyssFloraBlock(
+                AbstractBlock.Properties.of(Material.PLANT).noCollission().instabreak().sound(SoundType.GRASS)
+                        .lightLevel(s -> 7),
+                s -> s.is(net.minecraft.block.Blocks.SOUL_SAND) || s.is(net.minecraft.block.Blocks.SOUL_SOIL)));
+        SOUL_BLOSSOM_ITEM = ITEMS.register("soul_blossom", () -> new BlockItem(
+                SOUL_BLOSSOM.get(), new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
+        MURK_REED = BLOCKS.register("murk_reed", () -> new com.soldierskull.eclipse.block.AbyssFloraBlock(
+                AbstractBlock.Properties.of(Material.PLANT).noCollission().instabreak().sound(SoundType.GRASS),
+                s -> s.is(net.minecraft.block.Blocks.DIRT) || s.is(net.minecraft.block.Blocks.COARSE_DIRT)
+                        || s.is(net.minecraft.block.Blocks.GRASS_BLOCK) || s.is(net.minecraft.block.Blocks.CLAY)
+                        || s.is(net.minecraft.block.Blocks.SAND) || s.is(DEATH_GRASS_BLOCK.get())));
+        MURK_REED_ITEM = ITEMS.register("murk_reed", () -> new BlockItem(
+                MURK_REED.get(), new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
+        CRYSTAL_THISTLE = BLOCKS.register("crystal_thistle", () -> new com.soldierskull.eclipse.block.AbyssFloraBlock(
+                AbstractBlock.Properties.of(Material.PLANT).noCollission().instabreak().sound(SoundType.GLASS)
+                        .lightLevel(s -> 4),
+                s -> s.is(net.minecraft.block.Blocks.STONE) || s.is(net.minecraft.block.Blocks.GRAVEL)
+                        || s.is(net.minecraft.block.Blocks.COBBLESTONE) || s.is(net.minecraft.block.Blocks.ANDESITE)
+                        || s.is(net.minecraft.block.Blocks.DIORITE) || s.is(net.minecraft.block.Blocks.GRANITE)));
+        CRYSTAL_THISTLE_ITEM = ITEMS.register("crystal_thistle", () -> new BlockItem(
+                CRYSTAL_THISTLE.get(), new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
 
         // Armadilha do caçador: colocada/removida via código, sem BlockItem.
         TRAP = BLOCKS.register("trap", () -> new TrapBlock(

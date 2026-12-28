@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "level=0,brewing=false": {
+      "model": "eclipse:block/eclipse_cauldron_level0"
+    },
+    "level=0,brewing=true": {
+      "model": "eclipse:block/eclipse_cauldron_level0"
+    },
+    "level=1,brewing=false": {
+      "model": "eclipse:block/eclipse_cauldron_level1"
+    },
+    "level=1,brewing=true": {
+      "model": "eclipse:block/eclipse_cauldron_level1_brewing"
+    },
+    "level=2,brewing=false": {
+      "model": "eclipse:block/eclipse_cauldron_level2"
+    },
+    "level=2,brewing=true": {
+      "model": "eclipse:block/eclipse_cauldron_level2_brewing"
+    },
+    "level=3,brewing=false": {
+      "model": "eclipse:block/eclipse_cauldron_level3"
+    },
+    "level=3,brewing=true": {
+      "model": "eclipse:block/eclipse_cauldron_level3_brewing"
+    }
+  }
+}

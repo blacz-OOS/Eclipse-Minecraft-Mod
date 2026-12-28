@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "TDT",
+    "DFD",
+    "TDT"
+  ],
+  "key": {
+    "T": {
+      "item": "eclipse:tenebrium_ingot"
+    },
+    "D": {
+      "item": "eclipse:abyss_dust"
+    },
+    "F": {
+      "item": "eclipse:eclipse_fragment"
+    }
+  },
+  "result": {
+    "item": "eclipse:abyssal_rune",
+    "count": 1
+  }
+}

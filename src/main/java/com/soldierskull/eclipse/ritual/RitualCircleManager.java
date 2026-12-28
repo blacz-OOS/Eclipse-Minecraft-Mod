@@ -19,53 +19,68 @@ public final class RitualCircleManager {
     }
 
     /**
-     * Testa o perímetro (borda do quadrado, não o interior) na mesma
-     * altura Y do centro. Todo bloco do perímetro precisa ser um
-     * {@link RitualChalkBlock} que suporte a categoria pedida.
+     * Validação de um ritual: se for cumulativo, todos os anéis até o seu tamanho (branco/roxo/vermelho);
+     * senão, só o anel do seu tamanho, com qualquer giz que suporte a categoria.
+     */
+    public static boolean isCircleValid(World world, BlockPos center, Ritual ritual) {
+        if (ritual.isCumulativeRings()) {
+            for (RitualRing.Tone tone : RitualRing.tonesUpTo(ritual.getCircleSize())) {
+                if (!ringMatches(world, center, tone.getRadius(), tone, null)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return isCircleValid(world, center, ritual.getCircleSize(), ritual.getCategory());
+    }
+
+    /**
+     * Anel único (redondo) do tamanho pedido: todo bloco precisa ser um {@link RitualChalkBlock} que
+     * suporte a categoria.
      */
     public static boolean isCircleValid(World world, BlockPos center, RitualCircleSize size, RitualCategory category) {
-        int radius = size.getRadius();
-        BlockPos.Mutable cursor = new BlockPos.Mutable();
+        return ringMatches(world, center, size.getRadius(), null, category);
+    }
 
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dz = -radius; dz <= radius; dz++) {
-                boolean onPerimeter = Math.max(Math.abs(dx), Math.abs(dz)) == radius;
-                if (!onPerimeter) {
-                    continue;
-                }
-                cursor.set(center.getX() + dx, center.getY(), center.getZ() + dz);
-                if (!(world.getBlockState(cursor).getBlock() instanceof RitualChalkBlock)) {
-                    return false;
-                }
-                RitualChalkBlock chalk = (RitualChalkBlock) world.getBlockState(cursor).getBlock();
-                if (!chalk.supports(category)) {
-                    return false;
-                }
+    /** Todos os blocos do anel de raio {@code radius} são giz do tom (ou da categoria) pedido. */
+    private static boolean ringMatches(World world, BlockPos center, int radius, RitualRing.Tone tone, RitualCategory category) {
+        BlockPos.Mutable cursor = new BlockPos.Mutable();
+        for (int[] offset : RitualRing.positions(radius)) {
+            cursor.set(center.getX() + offset[0], center.getY(), center.getZ() + offset[1]);
+            if (!(world.getBlockState(cursor).getBlock() instanceof RitualChalkBlock)) {
+                return false;
+            }
+            RitualChalkBlock chalk = (RitualChalkBlock) world.getBlockState(cursor).getBlock();
+            if (tone != null ? chalk.getTone() != tone : !chalk.supports(category)) {
+                return false;
             }
         }
         return true;
     }
 
     /**
-     * Variante usada pelo Moon Altar (Bloco A/D) - o círculo é o próprio
-     * anel de pedra da estrutura, não chalk, e não depende da
-     * categoria do ritual (a estrutura já é fixa, sempre a mesma pra
-     * qualquer ritual GENERAL/LUNAR/WEREWOLF).
+     * Variante usada pelo Moon Altar: o círculo é feito do bloco de pedra da estrutura (não de giz), com a
+     * mesma geometria redonda. Ritual cumulativo exige todos os anéis até o seu tamanho; os demais, só o do seu tamanho.
      */
-    public static boolean isNaturalRingValid(World world, BlockPos center, RitualCircleSize size, net.minecraft.block.Block ringBlock) {
-        int radius = size.getRadius();
-        BlockPos.Mutable cursor = new BlockPos.Mutable();
-
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dz = -radius; dz <= radius; dz++) {
-                boolean onPerimeter = Math.max(Math.abs(dx), Math.abs(dz)) == radius;
-                if (!onPerimeter) {
-                    continue;
-                }
-                cursor.set(center.getX() + dx, center.getY(), center.getZ() + dz);
-                if (world.getBlockState(cursor).getBlock() != ringBlock) {
+    public static boolean isNaturalRingValid(World world, BlockPos center, Ritual ritual, net.minecraft.block.Block ringBlock) {
+        if (ritual.isCumulativeRings()) {
+            for (RitualRing.Tone tone : RitualRing.tonesUpTo(ritual.getCircleSize())) {
+                if (!isNaturalRingValid(world, center, tone.getRadius(), ringBlock)) {
                     return false;
                 }
+            }
+            return true;
+        }
+        return isNaturalRingValid(world, center, ritual.getCircleSize().getRadius(), ringBlock);
+    }
+
+    /** Todo bloco do anel redondo de raio {@code radius} é {@code ringBlock}. */
+    public static boolean isNaturalRingValid(World world, BlockPos center, int radius, net.minecraft.block.Block ringBlock) {
+        BlockPos.Mutable cursor = new BlockPos.Mutable();
+        for (int[] offset : RitualRing.positions(radius)) {
+            cursor.set(center.getX() + offset[0], center.getY(), center.getZ() + offset[1]);
+            if (world.getBlockState(cursor).getBlock() != ringBlock) {
+                return false;
             }
         }
         return true;

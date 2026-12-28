@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:abyss_shard",
+      "required": false
+    },
+    {
+      "id": "eclipse:abyss_dust",
+      "required": false
+    },
+    {
+      "id": "eclipse:abyss_core",
+      "required": false
+    },
+    {
+      "id": "eclipse:abyss_crystal",
+      "required": false
+    },
+    {
+      "id": "eclipse:charged_abyss_crystal",
+      "required": false
+    }
+  ]
+}

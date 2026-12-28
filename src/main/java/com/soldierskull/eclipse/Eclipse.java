@@ -57,6 +57,8 @@ public class Eclipse {
         com.soldierskull.eclipse.world.biome.ModBiomes.register(eventBus);
         com.soldierskull.eclipse.block.ModOres.register(eventBus);
         ModTileEntities.register(eventBus);
+        com.soldierskull.eclipse.alchemy.AlchemyTileEntities.register(eventBus);
+        com.soldierskull.eclipse.item.poppet.ModPoppets.register(eventBus);
         ModContainers.register(eventBus);
         GhostSounds.register(eventBus);
         com.soldierskull.eclipse.entity.supernatural.hispowerewolf.HispoSounds.register(eventBus);
@@ -168,6 +170,36 @@ public class Eclipse {
                 HunterBadgeScreen::new
         ));
 
+        event.enqueueWork(() -> net.minecraft.client.gui.ScreenManager.register(
+                ModContainers.DISTILLERY.get(),
+                com.soldierskull.eclipse.client.gui.DistilleryScreen::new
+        ));
+
+        RenderTypeLookup.setRenderLayer(
+                ModBlocks.GHOST_CAP.get(),
+                RenderType.cutout()
+        );
+
+        RenderTypeLookup.setRenderLayer(
+                ModBlocks.SOUL_BLOSSOM.get(),
+                RenderType.cutout()
+        );
+
+        RenderTypeLookup.setRenderLayer(
+                ModBlocks.MURK_REED.get(),
+                RenderType.cutout()
+        );
+
+        RenderTypeLookup.setRenderLayer(
+                ModBlocks.CRYSTAL_THISTLE.get(),
+                RenderType.cutout()
+        );
+
+        RenderTypeLookup.setRenderLayer(
+                ModBlocks.ECLIPSE_DISTILLERY.get(),
+                RenderType.cutout()
+        );
+
         RenderTypeLookup.setRenderLayer(
                 ModBlocks.ABYSS_CRYSTAL.get(),
                 RenderType.cutout()
@@ -205,6 +237,11 @@ public class Eclipse {
 
         RenderTypeLookup.setRenderLayer(
                 ModBlocks.BLOOD_CHALK.get(),
+                RenderType.cutout()
+        );
+
+        RenderTypeLookup.setRenderLayer(
+                ModBlocks.LUNAR_CHALK.get(),
                 RenderType.cutout()
         );
 

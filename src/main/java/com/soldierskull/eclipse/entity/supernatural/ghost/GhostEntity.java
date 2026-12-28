@@ -28,6 +28,10 @@ public class GhostEntity extends FlyingEntity implements ISupernaturalMob {
     private static final DataParameter<Boolean> CHASING = EntityDataManager.defineId(GhostEntity.class, DataSerializers.BOOLEAN);
 
     private int targetLostTimer = 0;
+    /** Fantasma invocado por outro: vive pouco, não invoca e não conta como "novo" fantasma. */
+    private boolean summoned = false;
+    private int summonedAge = 0;
+    private static final int SUMMONED_LIFETIME = 25 * 20;
 
     public GhostEntity(EntityType<? extends FlyingEntity> type, World world) {
         super(type, world);
@@ -81,6 +85,10 @@ public class GhostEntity extends FlyingEntity implements ISupernaturalMob {
         this.setNoGravity(true);
 
         if (!this.level.isClientSide) {
+            if (this.summoned && ++this.summonedAge >= SUMMONED_LIFETIME) {
+                this.remove(); // lacaios se dissipam
+                return;
+            }
             if (this.getTarget() != null && !this.getTarget().isAlive()) {
                 this.setTarget(null);
             }
@@ -107,6 +115,24 @@ public class GhostEntity extends FlyingEntity implements ISupernaturalMob {
             ((LivingEntity) entity).addEffect(new EffectInstance(Effects.MOVEMENT_SLOWDOWN, 80, 0));
         }
         return hurt;
+    }
+
+    public boolean isSummoned() {
+        return this.summoned;
+    }
+
+    public void setSummoned(boolean value) {
+        this.summoned = value;
+    }
+
+    /** Ao sofrer dano o fantasma se revela (não dá pra bater em quem não se vê). */
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        boolean result = super.hurt(source, amount);
+        if (result && !this.level.isClientSide && this.isGhostInvisible()) {
+            this.setGhostInvisible(false);
+        }
+        return result;
     }
 
     public boolean isEclipseActive() {

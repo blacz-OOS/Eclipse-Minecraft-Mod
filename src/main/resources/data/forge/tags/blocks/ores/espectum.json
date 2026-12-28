@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:espectum_ore",
+      "required": false
+    }
+  ]
+}

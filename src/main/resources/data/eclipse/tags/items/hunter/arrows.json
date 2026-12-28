@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:hunter_special_arrow",
+      "required": false
+    },
+    {
+      "id": "eclipse:hunter_horn_arrow",
+      "required": false
+    }
+  ]
+}

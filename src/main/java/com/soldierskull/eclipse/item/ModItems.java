@@ -70,6 +70,10 @@ public class ModItems {
     public static final RegistryObject<Item> SILVER_DAGGER = ITEMS.register("silver_dagger",
             () -> new com.soldierskull.eclipse.item.weapon.SilverDaggerItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(1)));
 
+    /** Frasco de Sangue: sai de mobs vivos mortos por um jogador com um Frasco de Vidro na mao secundaria (BloodBottleEvents). */
+    public static final RegistryObject<Item> BLOOD_BOTTLE = ITEMS.register("blood_bottle",
+            () -> new Item(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(16)));
+
     public static final RegistryObject<Item> HOLY_WATER = ITEMS.register("holy_water",
             () -> new com.soldierskull.eclipse.item.consumable.HolyWaterItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP).stacksTo(16)));
 
@@ -176,6 +180,10 @@ public class ModItems {
     /** Livro de Rituais: explica todos os rituais (ver RitualBookItem). */
     public static final RegistryObject<Item> RITUAL_BOOK = ITEMS.register("ritual_book",
             () -> new com.soldierskull.eclipse.item.book.RitualBookItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
+
+    /** Livro de Alquimia: ensina o Caldeirão e a Destilaria e lista as receitas (ver AlchemyBookItem). */
+    public static final RegistryObject<Item> ALCHEMY_BOOK = ITEMS.register("alchemy_book",
+            () -> new com.soldierskull.eclipse.item.book.AlchemyBookItem(new Item.Properties().tab(ModItemGroup.ECLIPSE_GROUP)));
 
     /** Munição da habilidade Munição Especial (Caçadores): ver HunterSpecialArrowItem. */
     public static final RegistryObject<Item> HUNTER_SPECIAL_ARROW = ITEMS.register("hunter_special_arrow",

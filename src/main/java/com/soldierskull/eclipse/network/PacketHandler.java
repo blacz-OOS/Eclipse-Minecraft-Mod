@@ -61,6 +61,11 @@ public class PacketHandler {
                 PacketOpenQuestBook::encode, PacketOpenQuestBook::decode, PacketOpenQuestBook::handle,
                 java.util.Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
+        // Abre o Livro de Alquimia (receitas do caldeirão e da destilaria) no cliente.
+        INSTANCE.registerMessage(id++, PacketOpenAlchemyBook.class,
+                PacketOpenAlchemyBook::encode, PacketOpenAlchemyBook::decode, PacketOpenAlchemyBook::handle,
+                java.util.Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
         // Tela de conversa com NPCs: abrir/atualizar (S2C) e ação do jogador (C2S).
         INSTANCE.registerMessage(id++, PacketOpenNpcScreen.class,
                 PacketOpenNpcScreen::encode, PacketOpenNpcScreen::decode, PacketOpenNpcScreen::handle,

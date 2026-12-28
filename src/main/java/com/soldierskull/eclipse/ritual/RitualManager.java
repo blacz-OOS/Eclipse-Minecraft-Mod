@@ -39,6 +39,8 @@ public final class RitualManager {
     public static void tick(AltarTileEntity altar, ServerWorld world) {
         BlockPos pos = altar.getBlockPos();
 
+        altar.tickPassivePower(world); // recarga passiva a partir do ambiente (data/eclipse/altar_power)
+
         // Reconstrução do contexto depois de um load() (altar sobreviveu a um restart com ritual RUNNING).
         if (altar.getState() == RitualState.RUNNING && altar.getActiveContext() == null) {
             Ritual ritual = altar.getCandidateRitual();
@@ -158,8 +160,8 @@ public final class RitualManager {
 
         if (!circleOk(altar, world, pos, candidate)) {
             altar.setState(RitualState.INACTIVE);
-            altar.setLastMessage(new StringTextComponent("Circulo invalido (precisa "
-                    + candidate.getCircleSize().getSize() + "x" + candidate.getCircleSize().getSize() + ")"));
+            String problem = altar.describeCircleProblem(world, pos, candidate);
+            altar.setLastMessage(problem == null ? null : new StringTextComponent(problem));
             return;
         }
 
@@ -186,7 +188,7 @@ public final class RitualManager {
         if (!candidate.getOfferings().isEmpty() && !RitualOfferingScanner.allOfferingsPresent(
                 world, pos, candidate.getCircleSize().getRadius(), candidate.getOfferings())) {
             altar.setState(RitualState.INACTIVE);
-            altar.setLastMessage(new StringTextComponent("Oferendas faltando no circulo"));
+            altar.setLastMessage(new StringTextComponent("Oferendas faltando"));
             return;
         }
 
@@ -277,7 +279,7 @@ public final class RitualManager {
         Ritual ritual = context.getRitual();
 
         if (!circleOk(altar, world, pos, ritual)) {
-            fail(altar, world, new StringTextComponent("Circulo foi quebrado"));
+            fail(altar, world, new StringTextComponent("Ritual interrompido"));
             return;
         }
 

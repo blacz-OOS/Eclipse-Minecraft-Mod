@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#eclipse:altars",
+      "required": false
+    },
+    {
+      "id": "#eclipse:chalks",
+      "required": false
+    },
+    {
+      "id": "eclipse:moon_altar_stone",
+      "required": false
+    }
+  ]
+}

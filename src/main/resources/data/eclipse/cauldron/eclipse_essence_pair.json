@@ -1,0 +1,23 @@
+{
+  "inputs": [
+    {
+      "item": "eclipse:eclipse_crystal",
+      "count": 1
+    },
+    {
+      "item": "eclipse:abyss_core",
+      "count": 2
+    },
+    {
+      "item": "eclipse:abyss_dust",
+      "count": 2
+    }
+  ],
+  "output": {
+    "item": "eclipse:eclipse_essence",
+    "count": 2
+  },
+  "power": 150,
+  "time": 400,
+  "night": true
+}

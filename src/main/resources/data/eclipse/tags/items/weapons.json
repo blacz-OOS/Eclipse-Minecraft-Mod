@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#eclipse:tools/swords",
+      "required": false
+    },
+    {
+      "id": "eclipse:silver_dagger",
+      "required": false
+    },
+    {
+      "id": "eclipse:werewolf_fang_knuckles",
+      "required": false
+    },
+    {
+      "id": "eclipse:hunter_special_bow",
+      "required": false
+    },
+    {
+      "id": "eclipse:wendigo_horn_trumpet",
+      "required": false
+    }
+  ]
+}

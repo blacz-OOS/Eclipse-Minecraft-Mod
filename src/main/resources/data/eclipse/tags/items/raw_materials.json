@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:raw_aetherite",
+      "required": false
+    },
+    {
+      "id": "eclipse:raw_cinderite",
+      "required": false
+    },
+    {
+      "id": "eclipse:raw_espectum",
+      "required": false
+    },
+    {
+      "id": "eclipse:raw_florium",
+      "required": false
+    },
+    {
+      "id": "eclipse:raw_lunar",
+      "required": false
+    },
+    {
+      "id": "eclipse:raw_silver",
+      "required": false
+    },
+    {
+      "id": "eclipse:raw_tenebrium",
+      "required": false
+    }
+  ]
+}

@@ -10,9 +10,9 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Braço em primeira pessoa da forma de lobisomem: pelagem e garras sobre o braço do jogador.
- * A pelagem é um pouco maior que o braço, então aparece por cima dele mesmo sendo desenhada
- * antes do braço do jogo (o teste de profundidade decide).
+ * Braço em primeira pessoa das formas de lobisomem. Transformação: pelagem e garras sobre o braço
+ * do jogador (a pelagem é um pouco maior que o braço, então aparece por cima dele). Forma Alfa: o
+ * braço do jogador é substituído pelo braço do modelo Crinos (render vanilla cancelado).
  */
 @Mod.EventBusSubscriber(modid = "eclipse", value = Dist.CLIENT)
 public final class RaceFirstPersonHandler {
@@ -24,7 +24,15 @@ public final class RaceFirstPersonHandler {
 
     @SubscribeEvent
     public static void onRenderArm(RenderArmEvent event) {
-        if (ClientRaceVisuals.get(event.getPlayer()) != RaceVisual.WEREWOLF_FORM) {
+        RaceVisual visual = ClientRaceVisuals.get(event.getPlayer());
+        if (visual == RaceVisual.ALPHA_FORM) {
+            event.setCanceled(true);
+            AlphaFormRenderer.model().renderFirstPersonArm(event.getPoseStack(),
+                    event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(AlphaFormRenderer.TEXTURE)),
+                    event.getPackedLight(), OverlayTexture.NO_OVERLAY, event.getArm());
+            return;
+        }
+        if (visual != RaceVisual.WEREWOLF_FORM) {
             return;
         }
         if (model == null) {
@@ -32,6 +40,6 @@ public final class RaceFirstPersonHandler {
         }
         model.renderFirstPersonArm(event.getPoseStack(),
                 event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(RacePlayerLayer.WEREWOLF_TEXTURE)),
-                event.getPackedLight(), OverlayTexture.NO_OVERLAY, event.getArm());
+                event.getPackedLight(), OverlayTexture.NO_OVERLAY, event.getArm(), event.getPlayer());
     }
 }

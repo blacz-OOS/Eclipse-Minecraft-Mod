@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:aetherite_hoe",
+      "required": false
+    },
+    {
+      "id": "eclipse:cinderite_hoe",
+      "required": false
+    },
+    {
+      "id": "eclipse:espectum_hoe",
+      "required": false
+    },
+    {
+      "id": "eclipse:florium_hoe",
+      "required": false
+    },
+    {
+      "id": "eclipse:lunar_hoe",
+      "required": false
+    },
+    {
+      "id": "eclipse:ruby_hoe",
+      "required": false
+    },
+    {
+      "id": "eclipse:tenebrium_hoe",
+      "required": false
+    }
+  ]
+}

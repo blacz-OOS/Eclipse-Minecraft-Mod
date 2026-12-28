@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#eclipse:mob_drops/werewolf",
+      "required": false
+    },
+    {
+      "id": "#eclipse:mob_drops/vampire",
+      "required": false
+    },
+    {
+      "id": "#eclipse:mob_drops/abyss",
+      "required": false
+    }
+  ]
+}

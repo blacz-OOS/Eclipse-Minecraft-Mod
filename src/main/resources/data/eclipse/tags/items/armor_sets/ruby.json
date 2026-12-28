@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:ruby_helmet",
+      "required": false
+    },
+    {
+      "id": "eclipse:ruby_chestplate",
+      "required": false
+    },
+    {
+      "id": "eclipse:ruby_leggings",
+      "required": false
+    },
+    {
+      "id": "eclipse:ruby_boots",
+      "required": false
+    }
+  ]
+}

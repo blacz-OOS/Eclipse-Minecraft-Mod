@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:abyss_elixir",
+      "required": false
+    },
+    {
+      "id": "eclipse:aether_elixir",
+      "required": false
+    },
+    {
+      "id": "eclipse:ember_elixir",
+      "required": false
+    },
+    {
+      "id": "eclipse:florium_elixir",
+      "required": false
+    },
+    {
+      "id": "eclipse:lunar_elixir",
+      "required": false
+    },
+    {
+      "id": "eclipse:specter_elixir",
+      "required": false
+    }
+  ]
+}

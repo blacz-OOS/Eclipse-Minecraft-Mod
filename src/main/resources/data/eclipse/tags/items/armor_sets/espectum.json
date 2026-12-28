@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:espectum_helmet",
+      "required": false
+    },
+    {
+      "id": "eclipse:espectum_chestplate",
+      "required": false
+    },
+    {
+      "id": "eclipse:espectum_leggings",
+      "required": false
+    },
+    {
+      "id": "eclipse:espectum_boots",
+      "required": false
+    }
+  ]
+}

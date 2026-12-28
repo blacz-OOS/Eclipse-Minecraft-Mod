@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:cinderite_helmet",
+      "required": false
+    },
+    {
+      "id": "eclipse:cinderite_chestplate",
+      "required": false
+    },
+    {
+      "id": "eclipse:cinderite_leggings",
+      "required": false
+    },
+    {
+      "id": "eclipse:cinderite_boots",
+      "required": false
+    }
+  ]
+}

@@ -185,6 +185,7 @@ public class BloodWormEntity extends MonsterEntity implements ISupernaturalMob {
     static class EmergeAndChargeGoal extends Goal {
         private final BloodWormEntity worm;
         private PlayerEntity target;
+        private int repath;
 
         EmergeAndChargeGoal(BloodWormEntity worm) {
             this.worm = worm;
@@ -207,7 +208,7 @@ public class BloodWormEntity extends MonsterEntity implements ISupernaturalMob {
         public void start() {
             if (worm.state == BloodWormEntity.STATE_BURIED) {
                 worm.setState(BloodWormEntity.STATE_EMERGING);
-                worm.playSound(net.minecraft.util.SoundEvents.ZOMBIE_INFECT, 1.0F, 0.7F);
+                worm.playSound(com.soldierskull.eclipse.entity.supernatural.ModMobSounds.BLOOD_WORM_EMERGE.get(), 1.0F, 1.0F);
                 if (worm.level instanceof net.minecraft.world.server.ServerWorld) {
                     ((net.minecraft.world.server.ServerWorld) worm.level).sendParticles(
                             net.minecraft.particles.ParticleTypes.CRIMSON_SPORE,
@@ -237,7 +238,10 @@ public class BloodWormEntity extends MonsterEntity implements ISupernaturalMob {
                     worm.getNavigation().stop();
                     if (worm.getStateProgress() >= 1.0F) {
                         worm.setState(BloodWormEntity.STATE_DASH);
-                        if (worm.pendingChargeTarget != null && !worm.pendingChargeTarget.isDeadOrDying()) {
+                        worm.playSound(com.soldierskull.eclipse.entity.supernatural.ModMobSounds.BLOOD_WORM_DASH.get(), 0.8F, 1.0F);
+                        // só acerta se o alvo ainda estiver ao alcance: quem se afastou durante o aviso esquiva
+                        if (worm.pendingChargeTarget != null && !worm.pendingChargeTarget.isDeadOrDying()
+                                && worm.distanceToSqr(worm.pendingChargeTarget) <= 3.2D * 3.2D) {
                             worm.doHurtTarget(worm.pendingChargeTarget);
                             double dx = worm.pendingChargeTarget.getX() - worm.getX();
                             double dz = worm.pendingChargeTarget.getZ() - worm.getZ();
@@ -266,7 +270,10 @@ public class BloodWormEntity extends MonsterEntity implements ISupernaturalMob {
                 return;
             }
             worm.getLookControl().setLookAt(target, 30F, 30F);
-            worm.getNavigation().moveTo(target, 1.1D);
+            if (--repath <= 0 || worm.getNavigation().isDone()) {   // A* por tick é caro: refaz a cada 10 ticks
+                repath = 10;
+                worm.getNavigation().moveTo(target, 1.1D);
+            }
 
             double distSq = worm.distanceToSqr(target);
             if (distSq < 2.2D * 2.2D && worm.canCharge()) {
@@ -279,5 +286,15 @@ public class BloodWormEntity extends MonsterEntity implements ISupernaturalMob {
         public boolean canContinueToUse() {
             return worm.state != BloodWormEntity.STATE_BURIED;
         }
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getHurtSound(net.minecraft.util.DamageSource source) {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.BLOOD_WORM_HURT.get();
+    }
+
+    @Override
+    protected net.minecraft.util.SoundEvent getDeathSound() {
+        return com.soldierskull.eclipse.entity.supernatural.ModMobSounds.BLOOD_WORM_DEATH.get();
     }
 }

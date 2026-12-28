@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "eclipse:werewolf_fang",
+      "required": false
+    },
+    {
+      "id": "eclipse:werewolf_fur",
+      "required": false
+    },
+    {
+      "id": "eclipse:werewolf_liver",
+      "required": false
+    },
+    {
+      "id": "eclipse:alpha_fang",
+      "required": false
+    }
+  ]
+}

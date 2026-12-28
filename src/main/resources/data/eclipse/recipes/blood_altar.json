@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "eclipse:altar"
+    },
+    {
+      "item": "eclipse:vampire_heart"
+    },
+    {
+      "item": "eclipse:blood_bottle"
+    },
+    {
+      "item": "eclipse:blood_bottle"
+    }
+  ],
+  "result": {
+    "item": "eclipse:blood_altar",
+    "count": 1
+  }
+}
